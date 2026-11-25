@@ -21,12 +21,16 @@ fail=0
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 
+# check <label> <filter> [value-path]: with a value path, the actual value is shown after the label.
 check() {
-  local label="$1" filter="$2"
+  local label="$1" filter="$2" value_path="${3:-}" shown=""
+  if [ -n "$value_path" ]; then
+    shown=" -> $(jq -c "$value_path" "$tmp" 2>/dev/null)"
+  fi
   if jq -e "$filter" "$tmp" >/dev/null 2>&1; then
-    echo "PASS $label"; pass=$((pass + 1))
+    echo "PASS $label$shown"; pass=$((pass + 1))
   else
-    echo "FAIL $label"; fail=$((fail + 1))
+    echo "FAIL $label$shown"; fail=$((fail + 1))
   fi
 }
 
@@ -87,21 +91,21 @@ if [ -n "$AUTH_TOKEN" ]; then
   request "$PI" valid
   expect_status "GET $PI" 200
   ok_envelope "GET $PI" 'Personal information fetched successfully'
-  check "GET $PI: firstName string" '(.data.firstName | type) == "string"'
-  check "GET $PI: lastName string|null" '(.data.lastName | type) as $t | $t == "string" or $t == "null"'
-  check "GET $PI: email string" '(.data.email | type) == "string"'
-  check "GET $PI: gender enum|null" '.data | has("gender") and (.gender | IN(null, "Male", "Female", "Transgender"))'
+  check "GET $PI: firstName string" '(.data.firstName | type) == "string"' '.data.firstName'
+  check "GET $PI: lastName string|null" '(.data.lastName | type) as $t | $t == "string" or $t == "null"' '.data.lastName'
+  check "GET $PI: email string" '(.data.email | type) == "string"' '.data.email'
+  check "GET $PI: gender enum|null" '.data | has("gender") and (.gender | IN(null, "Male", "Female", "Transgender"))' '.data.gender'
 
   request "$PR" valid
   expect_status "GET $PR" 200
   ok_envelope "GET $PR" 'User preferences fetched successfully'
-  check "GET $PR: programLevel enum|null" '.data | has("programLevel") and (.programLevel | IN(null, "UG", "PG"))'
-  check "GET $PR: targetExams string[]" '(.data.targetExams | type) == "array" and all(.data.targetExams[]; type == "string")'
+  check "GET $PR: programLevel enum|null" '.data | has("programLevel") and (.programLevel | IN(null, "UG", "PG"))' '.data.programLevel'
+  check "GET $PR: targetExams string[]" '(.data.targetExams | type) == "array" and all(.data.targetExams[]; type == "string")' '.data.targetExams'
   check "GET $PR: location object|null" \
     '.data | has("location") and (.location == null or (
        (.location | type) == "object" and (.location.city | type) == "string"
        and ((.location.state | type) as $t | $t == "string" or $t == "null")
-       and ((.location.country | type) as $t | $t == "string" or $t == "null")))'
+       and ((.location.country | type) as $t | $t == "string" or $t == "null")))' '.data.location'
 else
   echo "FAIL AUTH_TOKEN not set: skipped 200 checks for $PI and $PR"
   fail=$((fail + 1))
