@@ -1,0 +1,189 @@
+openapi: 3.0.3
+info:
+  title: HelloMentor auth-service API
+  version: c4a8a3d
+  description: >-
+    Partial spec. Covers only GET /v2/users/me/personal-info and GET /v2/users/me/preferences
+    (added in fa7782f), documented from HelloMentor/hm origin/development at
+    c4a8a3daa6034d67627382992ddb381c10206c1c. No full auth-service baseline yet.
+servers:
+  - url: '{baseUrl}'
+    variables:
+      baseUrl:
+        default: http://localhost:8005
+security:
+  - bearerAuth: []
+tags:
+  - name: users
+paths:
+  /v2/users/me/personal-info:
+    get:
+      tags: [users]
+      operationId: handleGetPersonalInfo
+      summary: Get the authenticated user's personal info
+      responses:
+        '200':
+          description: Personal information fetched successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PersonalInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/UserNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v2/users/me/preferences:
+    get:
+      tags: [users]
+      operationId: handleGetUserPreferences
+      summary: Get the authenticated user's preferences
+      responses:
+        '200':
+          description: User preferences fetched successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/UserPreferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/UserNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiEnvelope:
+      type: object
+      required: [success, code, status, message, data, errors]
+      properties:
+        success:
+          type: boolean
+        code:
+          type: integer
+          example: 200
+        status:
+          type: string
+          example: OK
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiFieldError'
+    ApiFieldError:
+      type: object
+      properties:
+        field:
+          type: string
+          nullable: true
+        message:
+          type: string
+    PersonalInfo:
+      type: object
+      required: [firstName, lastName, email, gender]
+      properties:
+        firstName:
+          type: string
+          example: Jane
+        lastName:
+          type: string
+          nullable: true
+          example: Doe
+        email:
+          type: string
+          example: user@example.com
+        gender:
+          type: string
+          nullable: true
+          enum: [Male, Female, Transgender, null]
+    Location:
+      type: object
+      required: [city, state, country]
+      properties:
+        city:
+          type: string
+          example: Delhi
+        state:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+    UserPreferences:
+      type: object
+      required: [programLevel, targetExams, location]
+      properties:
+        programLevel:
+          type: string
+          nullable: true
+          enum: [UG, PG, null]
+        targetExams:
+          type: array
+          items:
+            type: string
+          example: [NEET_PG]
+        location:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Location'
+  responses:
+    Unauthorized:
+      description: UNAUTHORIZED (no Bearer token) or INVALID_TOKEN (invalid or expired token)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiEnvelope'
+          examples:
+            noToken:
+              value:
+                success: false
+                code: 401
+                status: UNAUTHORIZED
+                message: No token provided
+                data: null
+                errors:
+                  - field: null
+                    message: No token provided
+            invalidToken:
+              value:
+                success: false
+                code: 401
+                status: INVALID_TOKEN
+                message: Invalid or expired token
+                data: null
+                errors:
+                  - field: null
+                    message: Invalid or expired token
+    UserNotFound:
+      description: USER_NOT_FOUND
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiEnvelope'
+    InternalError:
+      description: INTERNAL_SERVER_ERROR
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiEnvelope'

@@ -1,0 +1,314 @@
+{
+  "info": {
+    "_postman_id": "bc0995f6-cb4c-5548-a337-74787e3314b8",
+    "name": "HelloMentor auth-service",
+    "description": "Partial: GET /v2/users/me/personal-info and /v2/users/me/preferences (hm fa7782f, synced at c4a8a3d).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "users",
+      "item": [
+        {
+          "_postman_id": "a44f88da-66a8-57a6-aa91-f1bce7d32e90",
+          "name": "Get Personal Info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.code).to.eql(200);",
+                  "  pm.expect(body.status).to.eql('OK');",
+                  "  pm.expect(body.message).to.eql('Personal information fetched successfully');",
+                  "  pm.expect(body.errors).to.be.an('array').that.is.empty;",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "});",
+                  "const d = body.data || {};",
+                  "pm.test('firstName string', () => pm.expect(d.firstName).to.be.a('string'));",
+                  "pm.test('lastName string|null', () => pm.expect(d.lastName === null || typeof d.lastName === 'string').to.be.true);",
+                  "pm.test('email string', () => pm.expect(d.email).to.be.a('string'));",
+                  "pm.test('gender enum|null', () => pm.expect([null, 'Male', 'Female', 'Transgender']).to.include(d.gender));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/personal-info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "personal-info"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "b96d4775-5ee2-5448-adee-ae9b3174a668",
+          "name": "Get Personal Info - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error envelope UNAUTHORIZED', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.code).to.eql(401);",
+                  "  pm.expect(body.status).to.eql('UNAUTHORIZED');",
+                  "  pm.expect(body.message).to.eql('No token provided');",
+                  "  pm.expect(body.data).to.eql(null);",
+                  "  pm.expect(body.errors).to.be.an('array').with.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/personal-info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "personal-info"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "124b6e0c-439a-5f24-a06e-3946d3970509",
+          "name": "Get Personal Info - invalid token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error envelope INVALID_TOKEN', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.code).to.eql(401);",
+                  "  pm.expect(body.status).to.eql('INVALID_TOKEN');",
+                  "  pm.expect(body.message).to.eql('Invalid or expired token');",
+                  "  pm.expect(body.data).to.eql(null);",
+                  "  pm.expect(body.errors).to.be.an('array').with.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/personal-info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "personal-info"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid.token.value",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "78e79e61-6c1a-56b8-a837-ccc2560e6730",
+          "name": "Get Preferences",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.code).to.eql(200);",
+                  "  pm.expect(body.status).to.eql('OK');",
+                  "  pm.expect(body.message).to.eql('User preferences fetched successfully');",
+                  "  pm.expect(body.errors).to.be.an('array').that.is.empty;",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "});",
+                  "const d = body.data || {};",
+                  "pm.test('programLevel enum|null', () => pm.expect([null, 'UG', 'PG']).to.include(d.programLevel));",
+                  "pm.test('targetExams string[]', () => {",
+                  "  pm.expect(d.targetExams).to.be.an('array');",
+                  "  d.targetExams.forEach((e) => pm.expect(e).to.be.a('string'));",
+                  "});",
+                  "pm.test('location object|null', () => {",
+                  "  if (d.location === null) return;",
+                  "  pm.expect(d.location).to.be.an('object');",
+                  "  pm.expect(d.location.city).to.be.a('string');",
+                  "  ['state', 'country'].forEach((k) => pm.expect(d.location[k] === null || typeof d.location[k] === 'string').to.be.true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "preferences"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "4c504321-0f96-59dd-af97-b2d235f608ae",
+          "name": "Get Preferences - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error envelope UNAUTHORIZED', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.code).to.eql(401);",
+                  "  pm.expect(body.status).to.eql('UNAUTHORIZED');",
+                  "  pm.expect(body.message).to.eql('No token provided');",
+                  "  pm.expect(body.data).to.eql(null);",
+                  "  pm.expect(body.errors).to.be.an('array').with.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "preferences"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "aa6917e1-b900-5db6-a293-4970b34f4a82",
+          "name": "Get Preferences - invalid token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error envelope INVALID_TOKEN', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.code).to.eql(401);",
+                  "  pm.expect(body.status).to.eql('INVALID_TOKEN');",
+                  "  pm.expect(body.message).to.eql('Invalid or expired token');",
+                  "  pm.expect(body.data).to.eql(null);",
+                  "  pm.expect(body.errors).to.be.an('array').with.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid.token.value",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
