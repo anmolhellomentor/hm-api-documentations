@@ -1,0 +1,6050 @@
+{
+  "info": {
+    "_postman_id": "efd80343-774f-5b55-a502-eae156bfe6bb",
+    "name": "HelloMentor medical-service",
+    "description": "Generated from HelloMentor/hm@81aac72952a0d7da0329ba77ddbe6f367fa9c366 (origin/development). Set `baseUrl` and `accessToken` in the hm environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "predictor-rank-score",
+      "item": [
+        {
+          "_postman_id": "dfe5a16e-16ec-5864-a971-bd6004ff065c",
+          "name": "POST /predict-rank-score/upload",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/predict-rank-score/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict-rank-score",
+                "upload"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "degreeType",
+                  "type": "text",
+                  "value": "<degreeType>"
+                },
+                {
+                  "key": "excelFile",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "ec4ec758-5ede-50e2-972b-0ef8c7d7a7af",
+          "name": "GET /predict-rank-score/rank",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/predict-rank-score/rank?score=%3Cscore%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict-rank-score",
+                "rank"
+              ],
+              "query": [
+                {
+                  "key": "score",
+                  "value": "<score>",
+                  "disabled": false,
+                  "description": "Validation: Score is required"
+                },
+                {
+                  "key": "degreeType",
+                  "value": "UG",
+                  "disabled": true,
+                  "description": "Validation: degreeType must be either UG or PG"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "_postman_id": "1c8bfce5-30b8-5307-8395-a1a64e7ff53b",
+          "name": "GET /predict-rank-score/score",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/predict-rank-score/score?rank=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict-rank-score",
+                "score"
+              ],
+              "query": [
+                {
+                  "key": "rank",
+                  "value": "1",
+                  "disabled": false,
+                  "description": "Validation: Rank is required; Rank must be a positive integer and value must be greater than 0"
+                },
+                {
+                  "key": "degreeType",
+                  "value": "UG",
+                  "disabled": true,
+                  "description": "Validation: degreeType must be either UG or PG"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "_postman_id": "fda988ef-2829-5827-91c7-8c4e8db77dc3",
+          "name": "DELETE /predict-rank-score",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/predict-rank-score?year=%3Cyear%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict-rank-score"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "<year>",
+                  "disabled": false,
+                  "description": "Validation: year query param is required"
+                },
+                {
+                  "key": "degreeType",
+                  "value": "UG",
+                  "disabled": true,
+                  "description": "Validation: degreeType must be either UG or PG"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "providers",
+      "item": [
+        {
+          "_postman_id": "09b2b596-0b8f-5bf9-bb5a-5b3a3ae9b121",
+          "name": "GET /providers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "providers"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "aaeeb68a-88e3-5525-bed0-ec3e8aff2eae",
+          "name": "GET /providers/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/providers/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "providers",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "50db68bd-840a-54c4-ae57-a4b228ff2d33",
+          "name": "POST /providers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "providers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "94938c77-9421-5c8f-b1e4-28c432a89d70",
+          "name": "PUT /providers/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/providers/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "providers",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "f2642822-e465-5d74-8208-c70b0e149313",
+          "name": "DELETE /providers/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/providers/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "providers",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "classes",
+      "item": [
+        {
+          "_postman_id": "b63910cc-82ce-51db-9625-41c5b1e58ced",
+          "name": "GET /classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classes"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "a641978f-b044-5e1d-af17-d22503531805",
+          "name": "GET /classes/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "013e7a0d-db6d-5596-a27e-af1dbf600419",
+          "name": "POST /classes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "9fbb4050-e36d-5543-ab37-2ef3848e4314",
+          "name": "PUT /classes/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/classes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "dca9a1eb-550a-5f3a-ba8c-c2db00f7e44c",
+          "name": "DELETE /classes/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/classes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "classes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "subjects",
+      "item": [
+        {
+          "_postman_id": "4b4fbf92-ff6f-5465-b987-a01a68823497",
+          "name": "GET /subjects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subjects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subjects"
+              ],
+              "query": [
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "596d92a7-ba90-50ad-a636-e7acfce61794",
+          "name": "GET /subjects/:subjectId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subjects/:subjectId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subjects",
+                ":subjectId"
+              ],
+              "variable": [
+                {
+                  "key": "subjectId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "7c85ee2f-bd86-56fb-b2da-244e764ee35c",
+          "name": "POST /subjects",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subjects",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subjects"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\",\n  \"description\": \"<description>\",\n  \"classId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "e46e661c-9f04-5c48-9a03-75f05f5b5076",
+          "name": "PUT /subjects/:subjectId",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/subjects/:subjectId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subjects",
+                ":subjectId"
+              ],
+              "variable": [
+                {
+                  "key": "subjectId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\",\n  \"description\": \"<description>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "84ae7e21-f4b6-5e99-9718-7df2474b6f21",
+          "name": "DELETE /subjects/:subjectId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subjects/:subjectId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subjects",
+                ":subjectId"
+              ],
+              "variable": [
+                {
+                  "key": "subjectId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "chapters",
+      "item": [
+        {
+          "_postman_id": "b06cd814-d17e-5510-be7f-04dbdf39ac26",
+          "name": "GET /chapters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapters"
+              ],
+              "query": [
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: classIds must be comma-separated UUIDs Comma-separated list."
+                },
+                {
+                  "key": "subjectIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: subjectIds must be comma-separated UUIDs Comma-separated list."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "ac280502-1cc4-5c9d-ae71-d8965c76d379",
+          "name": "POST /chapters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chapters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapters"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"description\": \"<description>\",\n  \"subjectId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "389cb056-07f8-5090-a618-588ee6d6aeb8",
+          "name": "GET /chapters/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapters/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapters",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "59532c31-2390-58f3-b465-95a62b6addb2",
+          "name": "PUT /chapters/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chapters/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapters",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"description\": \"<description>\",\n  \"subjectId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "8f0686c6-9912-5d4d-bfab-f618c2b8060e",
+          "name": "DELETE /chapters/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapters/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapters",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "topics",
+      "item": [
+        {
+          "_postman_id": "fd2a2331-3cec-550b-8081-6a466f3be7e7",
+          "name": "GET /topics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topics"
+              ],
+              "query": [
+                {
+                  "key": "subjectIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Comma-separated UUIDs. Not validated."
+                },
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Comma-separated UUIDs. Not validated."
+                },
+                {
+                  "key": "chapterIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Comma-separated UUIDs. Not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "27d64228-2c6e-5440-aa39-0d4e6f2c70b2",
+          "name": "GET /topics/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topics/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topics",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "e7e6cb39-41b4-5ae0-90fc-de63fbd3551b",
+          "name": "POST /topics",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/topics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"subjectId\": \"<subjectId>\",\n  \"shortName\": \"<shortName>\",\n  \"description\": \"<description>\",\n  \"chapterId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "c0111f18-0f28-5312-b9c1-00303bfbe19b",
+          "name": "PUT /topics/:id",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topics/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topics",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "6ce45e28-36c0-5f79-a54d-b9dfae8721b9",
+          "name": "DELETE /topics/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topics/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topics",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "questions",
+      "item": [
+        {
+          "_postman_id": "f0a5b469-5195-5ae9-87ac-7e6a8a6acfd7",
+          "name": "GET /questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: Page must be a positive integer."
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: Limit must be an integer between 1 and 100."
+                },
+                {
+                  "key": "search",
+                  "value": "<search>",
+                  "disabled": true,
+                  "description": "Validation: Search must be a string of at most 200 characters."
+                },
+                {
+                  "key": "subjectIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                },
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                },
+                {
+                  "key": "source",
+                  "value": "<source>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "755d15d6-6a3a-5f32-aec2-3c80517c3330",
+          "name": "GET /questions/search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/questions/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questions",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "questionText",
+                  "value": "<questionText>",
+                  "disabled": true,
+                  "description": "Validation: Question text must be a string.; Question text must be have some characters."
+                },
+                {
+                  "key": "text",
+                  "value": "<text>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "fdacafcc-d885-53f3-a49b-a5d31c42f65c",
+          "name": "GET /questions/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/questions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "653bb991-4cd5-56ee-9e84-07b540500ad4",
+          "name": "POST /questions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionText\": \"<questionText>\",\n  \"questionImageUrl\": \"https://example.com\",\n  \"explanationText\": \"<explanationText>\",\n  \"explanationImageUrl\": \"https://example.com\",\n  \"hintText\": \"<hintText>\",\n  \"hintImageUrl\": \"https://example.com\",\n  \"difficultyLevel\": \"easy\",\n  \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n  \"classId\": \"00000000-0000-0000-0000-000000000000\",\n  \"providerId\": \"00000000-0000-0000-0000-000000000000\",\n  \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n  \"topicId\": \"00000000-0000-0000-0000-000000000000\",\n  \"examYear\": 1900,\n  \"examSession\": \"<examSession>\",\n  \"paperSet\": \"<paperSet>\",\n  \"options\": [\n    {\n      \"optionText\": \"<optionText>\",\n      \"optionImageUrl\": \"https://example.com\",\n      \"optionLabel\": \"<optionLabel>\",\n      \"optionSequence\": 1,\n      \"isCorrect\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "05d1fcc3-fe21-5401-ae0d-70648357b52e",
+          "name": "PUT /questions/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/questions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionText\": \"<questionText>\",\n  \"questionImageUrl\": \"https://example.com\",\n  \"explanationText\": \"<explanationText>\",\n  \"explanationImageUrl\": \"https://example.com\",\n  \"hintText\": \"<hintText>\",\n  \"hintImageUrl\": \"https://example.com\",\n  \"difficultyLevel\": \"easy\",\n  \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n  \"classId\": \"00000000-0000-0000-0000-000000000000\",\n  \"providerId\": \"00000000-0000-0000-0000-000000000000\",\n  \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n  \"topicId\": \"00000000-0000-0000-0000-000000000000\",\n  \"examYear\": 1900,\n  \"examSession\": \"<examSession>\",\n  \"paperSet\": \"<paperSet>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "5f6d8ffa-c741-5132-b374-25a22c2cbf11",
+          "name": "DELETE /questions/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/questions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "questions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "options",
+      "item": [
+        {
+          "_postman_id": "419e748a-0bfd-598c-8cee-40b3eefff5b2",
+          "name": "GET /options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "options"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Parsed with parseInt; defaults to 1. Not validated."
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Parsed with parseInt; defaults to 10. Not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "05d8dc8d-e0c3-59c5-856b-a2d679aaebc2",
+          "name": "GET /options/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/options/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "options",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "daa8d0de-1c5d-55a7-a1dd-44720d6791a5",
+          "name": "POST /options",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "options"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"optionText\": \"<optionText>\",\n  \"optionImageUrl\": \"<optionImageUrl>\",\n  \"optionLabel\": \"<optionLabel>\",\n  \"optionSequence\": 1,\n  \"isCorrect\": false,\n  \"questionId\": \"<questionId>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "ad1dfc05-6b89-5800-ab1f-9b56f66036c2",
+          "name": "PUT /options/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/options/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "options",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"optionText\": \"<optionText>\",\n  \"optionImageUrl\": \"<optionImageUrl>\",\n  \"optionLabel\": \"<optionLabel>\",\n  \"optionSequence\": 1,\n  \"isCorrect\": false,\n  \"questionId\": \"<questionId>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "78461b6b-cdad-53d4-bce5-6a100c7736ee",
+          "name": "DELETE /options/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/options/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "options",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "images",
+      "item": [
+        {
+          "_postman_id": "bac45386-79d8-539b-847c-ab2257f3ab6d",
+          "name": "POST /images/upload",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/images/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images",
+                "upload"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "mock-tests",
+      "item": [
+        {
+          "_postman_id": "871e8102-f053-5c8a-a813-2e6081ccde50",
+          "name": "GET /mock-tests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: Page must be a positive integer."
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: Limit must be an integer between 1 and 100."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "f058637d-2ed4-5c97-90bc-b5458f29c43a",
+          "name": "GET /mock-tests/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "18b4c58c-9ec8-59c2-8cc5-05e5a3098fa5",
+          "name": "POST /mock-tests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"mockTestType\": \"<mockTestType>\",\n  \"mct_institute\": \"<mct_institute>\",\n  \"testMode\": \"CHAPTER\",\n  \"test_taken_date\": \"<test_taken_date>\",\n  \"testTime\": \"<testTime>\",\n  \"isFullLength\": false,\n  \"classIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"subjectStats\": [\n    {\n      \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n      \"totalQuestions\": 1,\n      \"attemptedQuestions\": 1,\n      \"correctAnswers\": 1,\n      \"incorrectAnswers\": 1\n    }\n  ],\n  \"chapterStats\": [\n    {\n      \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n      \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n      \"totalQuestions\": 1,\n      \"attemptedQuestions\": 1,\n      \"correctAnswers\": 1,\n      \"incorrectAnswers\": 1\n    }\n  ],\n  \"topicStats\": [\n    {\n      \"topicId\": \"00000000-0000-0000-0000-000000000000\",\n      \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n      \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n      \"totalQuestions\": 1,\n      \"attemptedQuestions\": 1,\n      \"correctAnswers\": 1,\n      \"incorrectAnswers\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "912b9809-65eb-590b-9faf-3b41b0406b42",
+          "name": "PUT /mock-tests/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"mockTestType\": \"<mockTestType>\",\n  \"mct_institute\": \"<mct_institute>\",\n  \"testMode\": \"CHAPTER\",\n  \"test_taken_date\": \"<test_taken_date>\",\n  \"testTime\": \"<testTime>\",\n  \"isFullLength\": false,\n  \"classIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"subjectStats\": [\n    {\n      \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n      \"totalQuestions\": 1,\n      \"attemptedQuestions\": 1,\n      \"correctAnswers\": 1,\n      \"incorrectAnswers\": 1\n    }\n  ],\n  \"chapterStats\": [\n    {\n      \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n      \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n      \"totalQuestions\": 1,\n      \"attemptedQuestions\": 1,\n      \"correctAnswers\": 1,\n      \"incorrectAnswers\": 1\n    }\n  ],\n  \"topicStats\": [\n    {\n      \"topicId\": \"00000000-0000-0000-0000-000000000000\",\n      \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n      \"subjectId\": \"00000000-0000-0000-0000-000000000000\",\n      \"totalQuestions\": 1,\n      \"attemptedQuestions\": 1,\n      \"correctAnswers\": 1,\n      \"incorrectAnswers\": 1\n    }\n  ],\n  \"totalQuestions\": \"<totalQuestions>\",\n  \"durationMinutes\": \"<durationMinutes>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "41a29206-6cce-55cb-b132-26282f49b40c",
+          "name": "DELETE /mock-tests/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "mock-test-engine",
+      "item": [
+        {
+          "_postman_id": "f3e974e7-bf4e-50dd-84ce-580d7d521213",
+          "name": "GET /mock-tests-live/active-attempt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/active-attempt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "active-attempt"
+              ],
+              "query": [
+                {
+                  "key": "mockTestId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: mockTestId must be a valid UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "b633b48e-d423-5e57-b9b8-4637d5d011ec",
+          "name": "GET /mock-tests-live/history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Parsed with parseInt; defaults to 1. Not validated."
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Parsed with parseInt; defaults to 10. Not validated."
+                },
+                {
+                  "key": "sortBy",
+                  "value": "<sortBy>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                },
+                {
+                  "key": "order",
+                  "value": "<order>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                },
+                {
+                  "key": "type",
+                  "value": "<type>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "9f60213e-e37d-52ff-a52d-c0c2e07b4983",
+          "name": "GET /mock-tests-live/mock-test-tracker",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/mock-test-tracker",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "mock-test-tracker"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "ab9c5ee3-4d33-52c9-9998-7c804270b43f",
+          "name": "GET /mock-tests-live/readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/readiness",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "readiness"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "8bd338c3-5edf-52fe-baf8-1debdb8597f8",
+          "name": "PATCH /mock-tests-live/set-goals",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/set-goals?setGoal=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "set-goals"
+              ],
+              "query": [
+                {
+                  "key": "setGoal",
+                  "value": "1",
+                  "disabled": false,
+                  "description": "Converted with Number(). Not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "5be57cfc-e548-59fb-9dfe-774dda61940b",
+          "name": "GET /mock-tests-live/attempts/details/:attemptId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempts/details/:attemptId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempts",
+                "details",
+                ":attemptId"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "attemptId",
+                  "disabled": true,
+                  "description": "Validation: type must be either attemptId or mockTestId"
+                },
+                {
+                  "key": "includeQuestions",
+                  "value": "false",
+                  "disabled": true,
+                  "description": "Validation: includeQuestions must be a boolean"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "d1c1e804-d703-5d63-8676-60df4a25c919",
+          "name": "GET /mock-tests-live/attempts/review/:attemptId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempts/review/:attemptId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempts",
+                "review",
+                ":attemptId"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "ALL",
+                  "disabled": true,
+                  "description": "Validation: filter must be ALL | CORRECT | INCORRECT | UNATTEMPTED"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "28408cd5-955f-5492-8004-c3c10b32d249",
+          "name": "GET /mock-tests-live/analysis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "analysis"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "OVERALL",
+                  "disabled": true,
+                  "description": "Validation: source must be OVERALL, MANUAL, NEET_PYQ, or PREMIUM"
+                },
+                {
+                  "key": "timeRange",
+                  "value": "1Y",
+                  "disabled": true,
+                  "description": "Validation: timeRange must be 1Y, 6M, 3M, or 1M"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "NEET_ORDER",
+                  "disabled": true,
+                  "description": "Validation: sortBy must be NEET_ORDER, LOWEST_ACCURACY, HIGHEST_ACCURACY, or MOST_ATTEMPTED"
+                },
+                {
+                  "key": "sortOrderSubject",
+                  "value": "ASC",
+                  "disabled": true,
+                  "description": "Validation: sortOrderSubject must be ASC or DESC"
+                },
+                {
+                  "key": "sortOrderChapter",
+                  "value": "ASC",
+                  "disabled": true,
+                  "description": "Validation: sortOrderChapter must be ASC or DESC"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "7aa3a040-110c-579d-b501-b1a6c38845f1",
+          "name": "GET /mock-tests-live/mark-analysis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/mark-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "mark-analysis"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "3674207b-ec5c-53fc-b1e9-96de4fbe8d16",
+          "name": "GET /mock-tests-live/rank-analysis-card",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/rank-analysis-card",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "rank-analysis-card"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "52fac407-8892-5e39-8897-b79bc41cc8f3",
+          "name": "GET /mock-tests-live/reported-questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/reported-questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "reported-questions"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "b83fbf78-f60e-5d21-9054-f03c40d9064e",
+          "name": "GET /mock-tests-live/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "0d9f99b9-508d-5457-868d-323f0197db8a",
+          "name": "POST /mock-tests-live/nta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/nta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "nta"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"testMode\": \"SUBJECT\",\n  \"classIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"subjectIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"chapterIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"totalQuestions\": 1,\n  \"durationMinutes\": 1,\n  \"mockTestType\": \"<mockTestType>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "6744e13c-0c64-5fdc-b85b-282d7a28e4da",
+          "name": "POST /mock-tests-live/start/:mockTestId",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/start/:mockTestId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "start",
+                ":mockTestId"
+              ],
+              "variable": [
+                {
+                  "key": "mockTestId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "462ca2d3-be50-5000-835e-c887e4ef2e78",
+          "name": "GET /mock-tests-live/attempt/:attemptId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempt/:attemptId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempt",
+                ":attemptId"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "64cc9f07-7e84-522d-ac0e-c922176bc288",
+          "name": "PATCH /mock-tests-live/attempts/:attemptId/questions/:questionId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempts/:attemptId/questions/:questionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempts",
+                ":attemptId",
+                "questions",
+                ":questionId"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                },
+                {
+                  "key": "questionId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selectedOptionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"isMarkedForReview\": \"<isMarkedForReview>\",\n  \"timeTakenSeconds\": \"<timeTakenSeconds>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "754c1c2a-debd-5cfd-8050-271d5bb0a12c",
+          "name": "POST /mock-tests-live/attempts/submit/:attemptId",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempts/submit/:attemptId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempts",
+                "submit",
+                ":attemptId"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "129ab484-0f01-54d8-b746-553b0c157af1",
+          "name": "DELETE /mock-tests-live/delete/:mockTestId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/delete/:mockTestId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "delete",
+                ":mockTestId"
+              ],
+              "variable": [
+                {
+                  "key": "mockTestId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "cb4d4d73-a23a-5c00-a58e-9c4ffc17ebb5",
+          "name": "POST /mock-tests-live/attempts/:attemptId/questions/:questionId/report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempts/:attemptId/questions/:questionId/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempts",
+                ":attemptId",
+                "questions",
+                ":questionId",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                },
+                {
+                  "key": "questionId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"issueType\": \"<issueType>\",\n  \"suggestedAnswer\": \"<suggestedAnswer>\",\n  \"comment\": \"<comment>\",\n  \"platform\": \"<platform>\",\n  \"appVersion\": \"<appVersion>\",\n  \"pageSource\": \"<pageSource>\",\n  \"browserDevice\": \"<browserDevice>\",\n  \"screenshotUrl\": \"<screenshotUrl>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "73c79dee-c4da-55aa-8633-1040f07dfac1",
+          "name": "GET /mock-tests-live/attempts/:attemptId/questions/:questionId/report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/mock-tests-live/attempts/:attemptId/questions/:questionId/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "mock-tests-live",
+                "attempts",
+                ":attemptId",
+                "questions",
+                ":questionId",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": "",
+                  "description": "UUID"
+                },
+                {
+                  "key": "questionId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "user-chapter-progress",
+      "item": [
+        {
+          "_postman_id": "46f6a76e-4da2-56fe-85eb-3945a67d390f",
+          "name": "GET /chapter-progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-progress"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "80d4f4aa-0702-5839-8658-9e76621bb1c9",
+          "name": "GET /chapter-progress/completion-forecast",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-progress/completion-forecast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-progress",
+                "completion-forecast"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "c4f5905e-616a-5eb7-a83e-4272458ae310",
+          "name": "GET /chapter-progress/:chapterId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-progress/:chapterId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-progress",
+                ":chapterId"
+              ],
+              "variable": [
+                {
+                  "key": "chapterId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "59e220ed-3727-50a8-82aa-a35ad7dc73e7",
+          "name": "POST /chapter-progress/:chapterId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-progress/:chapterId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-progress",
+                ":chapterId"
+              ],
+              "variable": [
+                {
+                  "key": "chapterId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"not_started\",\n  \"difficulty\": \"easy\",\n  \"priority\": \"low\",\n  \"revisionCount\": \"<revisionCount>\",\n  \"completedStages\": \"<completedStages>\",\n  \"isFavorite\": \"<isFavorite>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "user-topic-progress",
+      "item": [
+        {
+          "_postman_id": "d9301b82-e529-525e-9a8c-ee8f5db52f1c",
+          "name": "GET /topic-progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-progress"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "4627042c-b46c-56b2-9a6f-433ee54cc125",
+          "name": "GET /topic-progress/chapter/:chapterId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-progress/chapter/:chapterId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-progress",
+                "chapter",
+                ":chapterId"
+              ],
+              "variable": [
+                {
+                  "key": "chapterId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "2742ab1b-aea6-5b06-b572-5010a0bfaf18",
+          "name": "GET /topic-progress/:topicId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-progress/:topicId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-progress",
+                ":topicId"
+              ],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "f87fdb27-21e9-5478-ae89-e947f037cc23",
+          "name": "PATCH /topic-progress",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/topic-progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-progress"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topics\": [\n    {\n      \"topicId\": \"<topicId>\",\n      \"status\": \"not_started\",\n      \"difficulty\": \"easy\",\n      \"priority\": \"medium\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "study-activity",
+      "item": [
+        {
+          "_postman_id": "86b24db7-0a94-5f85-8fa7-6048c54e9091",
+          "name": "GET /study-activity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/study-activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-activity"
+              ],
+              "query": [
+                {
+                  "key": "weeks",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: weeks must be an integer between 1 and 52"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "topic-revision",
+      "item": [
+        {
+          "_postman_id": "58904097-453e-5ef7-81af-701b9d838caf",
+          "name": "GET /topic-revision",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-revision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-revision"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "due",
+                  "disabled": true,
+                  "description": "Validation: tab must be one of due, upcoming, all, revised3x"
+                },
+                {
+                  "key": "subjectIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: subjectIds must be comma-separated UUIDs Comma-separated list."
+                },
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: classIds must be comma-separated UUIDs Comma-separated list."
+                },
+                {
+                  "key": "stages",
+                  "value": "<stages>",
+                  "disabled": true,
+                  "description": "Validation: stages must be any of 0, 1, 2, 3 Comma-separated list."
+                },
+                {
+                  "key": "dueStates",
+                  "value": "<dueStates>",
+                  "disabled": true,
+                  "description": "Validation: dueStates must be any of overdue, dueToday, upcoming Comma-separated list."
+                },
+                {
+                  "key": "priorities",
+                  "value": "<priorities>",
+                  "disabled": true,
+                  "description": "Validation: priorities must be any of low, medium, high Comma-separated list."
+                },
+                {
+                  "key": "difficulties",
+                  "value": "<difficulties>",
+                  "disabled": true,
+                  "description": "Validation: difficulties must be any of easy, medium, hard Comma-separated list."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "f70d6bc4-88de-5a45-85ac-c5e722cd1afc",
+          "name": "GET /topic-revision/overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-revision/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-revision",
+                "overview"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "b13e3adc-7116-57ca-8658-4c9ce12c5e14",
+          "name": "GET /topic-revision/due",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-revision/due",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-revision",
+                "due"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "4dc5c8ac-d384-564c-9c1f-612606f28073",
+          "name": "POST /topic-revision/:topicId",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/topic-revision/:topicId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "topic-revision",
+                ":topicId"
+              ],
+              "variable": [
+                {
+                  "key": "topicId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "chapter-notes",
+      "item": [
+        {
+          "_postman_id": "598ac329-a58b-53ff-88ad-fbf1cb9795d2",
+          "name": "POST /chapter-notes/:chapterId/notes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-notes/:chapterId/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-notes",
+                ":chapterId",
+                "notes"
+              ],
+              "variable": [
+                {
+                  "key": "chapterId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"<note>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "c9bbf994-70af-5bda-8e49-d56440829547",
+          "name": "GET /chapter-notes/:chapterId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-notes/:chapterId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-notes",
+                ":chapterId"
+              ],
+              "variable": [
+                {
+                  "key": "chapterId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "74e75e63-d8a7-5aa8-8121-f3e77089c773",
+          "name": "PATCH /chapter-notes/notes/:noteId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-notes/notes/:noteId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-notes",
+                "notes",
+                ":noteId"
+              ],
+              "variable": [
+                {
+                  "key": "noteId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"<note>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "d9f9cccb-54ac-5f4b-b094-bea79bebcf25",
+          "name": "DELETE /chapter-notes/notes",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/chapter-notes/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chapter-notes",
+                "notes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noteIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "state",
+      "item": [
+        {
+          "_postman_id": "a799f1ec-2728-521a-93ca-291123f3f624",
+          "name": "GET /states/:stateId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/states/:stateId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "states",
+                ":stateId"
+              ],
+              "variable": [
+                {
+                  "key": "stateId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "f19e3e4b-785c-542e-907c-674f57c7ca74",
+          "name": "GET /states",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/states",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "states"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "9fceaa27-290a-578f-a4c5-5bfdfdd83404",
+          "name": "POST /states/create-post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/states/create-post",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "states",
+                "create-post"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "1d06b469-a1bb-5ed8-a211-b6b36437853c",
+          "name": "PATCH /states/:stateId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/states/:stateId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "states",
+                ":stateId"
+              ],
+              "variable": [
+                {
+                  "key": "stateId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "d1a2e937-1515-5dde-a8fa-2a25b68f7922",
+          "name": "DELETE /states/:stateId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/states/:stateId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "states",
+                ":stateId"
+              ],
+              "variable": [
+                {
+                  "key": "stateId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "flashcard-practice",
+      "item": [
+        {
+          "_postman_id": "d12e2613-2ab6-588c-ac44-233b9596de91",
+          "name": "GET /flashcard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/flashcard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flashcard"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "6b8a08aa-3b9f-5568-8501-3fde05f86861",
+          "name": "POST /flashcard/questions/count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/flashcard/questions/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flashcard",
+                "questions",
+                "count"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"subjectIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"difficultyLevel\": [\n    \"easy\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "e2de4174-071f-53b6-946c-928a27a28bef",
+          "name": "POST /flashcard/start",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/flashcard/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flashcard",
+                "start"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"subjectIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"difficulty\": \"easy\",\n  \"questionsCount\": 1,\n  \"timePerQuestion\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "8c95d101-c29b-5210-9404-fa92e13a5186",
+          "name": "PATCH /flashcard/sets/:setId/questions/:questionId/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/flashcard/sets/:setId/questions/:questionId/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flashcard",
+                "sets",
+                ":setId",
+                "questions",
+                ":questionId",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "setId",
+                  "value": "",
+                  "description": "UUID"
+                },
+                {
+                  "key": "questionId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"correct\",\n  \"selectedOptionId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "1e8db434-eefa-5ee8-8ff5-2ccbca328b77",
+          "name": "GET /flashcard/sets/:setId/result",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/flashcard/sets/:setId/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "flashcard",
+                "sets",
+                ":setId",
+                "result"
+              ],
+              "variable": [
+                {
+                  "key": "setId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "error-notebook",
+      "item": [
+        {
+          "_postman_id": "c91c70a8-35ad-561b-b3cc-881bfaa1de8f",
+          "name": "GET /error-notebook/overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "overview"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "ac5ab7d5-2356-5622-afdc-9ec0de5e2e96",
+          "name": "GET /error-notebook/stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "33c1db71-3302-5c23-a552-25beba09e880",
+          "name": "GET /error-notebook/filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "filters"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "2322100b-e3e2-57ad-a560-f018be5d6354",
+          "name": "GET /error-notebook/analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "analytics"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "7fffc0f9-f588-5944-aae4-063a8354bac5",
+          "name": "GET /error-notebook/errors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/errors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "errors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: page must be a positive integer"
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: limit must be between 1 and 50"
+                },
+                {
+                  "key": "sort",
+                  "value": "PENDING_FIRST",
+                  "disabled": true,
+                  "description": "Validation: Invalid sort"
+                },
+                {
+                  "key": "subjects",
+                  "value": "<subjects>",
+                  "disabled": true
+                },
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true
+                },
+                {
+                  "key": "statuses",
+                  "value": "PENDING",
+                  "disabled": true
+                },
+                {
+                  "key": "testModes",
+                  "value": "SUBJECT",
+                  "disabled": true
+                },
+                {
+                  "key": "difficulties",
+                  "value": "easy",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "1c4e7073-d8cb-5d8a-89e8-2695d9172413",
+          "name": "GET /error-notebook/errors/:errorId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/errors/:errorId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "errors",
+                ":errorId"
+              ],
+              "variable": [
+                {
+                  "key": "errorId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "1a913ecc-22a9-55f6-90f5-5299930b49dd",
+          "name": "PUT /error-notebook/errors/:errorId/reflection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/errors/:errorId/reflection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "errors",
+                ":errorId",
+                "reflection"
+              ],
+              "variable": [
+                {
+                  "key": "errorId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reasonTag\": \"CONCEPT_NOT_CLEAR\",\n  \"note\": \"<note>\",\n  \"expectedVersion\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "1ddcec0c-bcb1-5ed6-9886-abb528096b11",
+          "name": "GET /error-notebook/tests/availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests/availability?subjects=%3Csubjects%3E&classIds=00000000-0000-0000-0000-000000000000&statuses=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "subjects",
+                  "value": "<subjects>",
+                  "disabled": false,
+                  "description": "Validation: Select at least one subject"
+                },
+                {
+                  "key": "classIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: Select at least one class"
+                },
+                {
+                  "key": "statuses",
+                  "value": "PENDING",
+                  "disabled": false,
+                  "description": "Validation: Select at least one status"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "1b548097-c980-584f-a5b9-5414c15153b3",
+          "name": "GET /error-notebook/tests/history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: page must be a positive integer"
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: limit must be between 1 and 50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "37b9efa2-fc71-5f15-9178-04d5186fd17a",
+          "name": "POST /error-notebook/tests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"errorIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"subjects\": [\n    \"<subject>\"\n  ],\n  \"classIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"statuses\": [\n    \"PENDING\"\n  ],\n  \"questionCount\": 1,\n  \"isTimed\": false,\n  \"idempotencyKey\": \"00000000-0000-0000-0000-000000000000\",\n  \"expectedCount\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "69dcfeb6-643f-51da-9e83-afa87ef2b025",
+          "name": "GET /error-notebook/tests/:testId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests/:testId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests",
+                ":testId"
+              ],
+              "variable": [
+                {
+                  "key": "testId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "9d97f727-8e2c-5172-880c-b335c560fb64",
+          "name": "PATCH /error-notebook/tests/:testId/responses/:questionId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests/:testId/responses/:questionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests",
+                ":testId",
+                "responses",
+                ":questionId"
+              ],
+              "variable": [
+                {
+                  "key": "testId",
+                  "value": "",
+                  "description": "UUID"
+                },
+                {
+                  "key": "questionId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selectedOptionId\": \"00000000-0000-0000-0000-000000000000\",\n  \"isMarkedForReview\": false,\n  \"timeTakenSeconds\": 1,\n  \"expectedVersion\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "1f28c145-5c34-58c7-b2b2-c309c851b566",
+          "name": "POST /error-notebook/tests/:testId/submit",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests/:testId/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests",
+                ":testId",
+                "submit"
+              ],
+              "variable": [
+                {
+                  "key": "testId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "b536d232-020a-553b-b4e0-a86ca1d967f8",
+          "name": "GET /error-notebook/tests/:testId/result",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/error-notebook/tests/:testId/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "error-notebook",
+                "tests",
+                ":testId",
+                "result"
+              ],
+              "variable": [
+                {
+                  "key": "testId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "study-plan",
+      "item": [
+        {
+          "_postman_id": "82c83d62-3dbb-59e5-b524-18da4267fd73",
+          "name": "GET /study-plan/overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-01-01",
+                  "disabled": true,
+                  "description": "Validation: date must be a valid date in YYYY-MM-DD format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "bc54b2d8-bac7-52ef-9921-f8cb17ea0492",
+          "name": "GET /study-plan/sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/sessions?view=today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "sessions"
+              ],
+              "query": [
+                {
+                  "key": "view",
+                  "value": "today",
+                  "disabled": false,
+                  "description": "Validation: view must be one of today, week, calendar, all"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-01-01",
+                  "disabled": true,
+                  "description": "Validation: date must be a valid date in YYYY-MM-DD format"
+                },
+                {
+                  "key": "from",
+                  "value": "2026-01-01",
+                  "disabled": true,
+                  "description": "Validation: from must be a valid date in YYYY-MM-DD format"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-01-01",
+                  "disabled": true,
+                  "description": "Validation: to must be a valid date in YYYY-MM-DD format"
+                },
+                {
+                  "key": "month",
+                  "value": "<month>",
+                  "disabled": true,
+                  "description": "Month (YYYY-MM). Validation: month must be in YYYY-MM format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "e9066fea-f85e-5b6b-a9fe-a8e39b4b9983",
+          "name": "POST /study-plan/create-studyplan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/create-studyplan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "create-studyplan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-01\",\n  \"slots\": [\n    {\n      \"subjectId\": \"<subjectId>\",\n      \"subject\": \"BIOLOGY\",\n      \"activity\": \"STUDY\",\n      \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n      \"startTime\": \"<startTime>\",\n      \"endTime\": \"<endTime>\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "5a5af43d-0f47-5c6e-ac1c-e502d275c1ad",
+          "name": "PATCH /study-plan/schedules/:scheduleId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/schedules/:scheduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "schedules",
+                ":scheduleId"
+              ],
+              "variable": [
+                {
+                  "key": "scheduleId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"effectiveFrom\": \"2026-01-01\",\n  \"endDate\": \"2026-01-01\",\n  \"slots\": [\n    {\n      \"subjectId\": \"<subjectId>\",\n      \"subject\": \"BIOLOGY\",\n      \"activity\": \"STUDY\",\n      \"chapterId\": \"00000000-0000-0000-0000-000000000000\",\n      \"startTime\": \"<startTime>\",\n      \"endTime\": \"<endTime>\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "a7e80e06-e672-526b-9cc4-a54e8a0eb61a",
+          "name": "POST /study-plan/occurrences/:occurrenceId/checkins",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/occurrences/:occurrenceId/checkins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "occurrences",
+                ":occurrenceId",
+                "checkins"
+              ],
+              "variable": [
+                {
+                  "key": "occurrenceId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"<requestId>\",\n  \"expectedVersion\": 1,\n  \"actualMinutes\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "255a0588-8e40-582f-8c1a-baed6367cf7d",
+          "name": "POST /study-plan/occurrences/:occurrenceId/undo-checkin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/occurrences/:occurrenceId/undo-checkin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "occurrences",
+                ":occurrenceId",
+                "undo-checkin"
+              ],
+              "variable": [
+                {
+                  "key": "occurrenceId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"<requestId>\",\n  \"expectedVersion\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "cfafdb75-38f8-5b20-9992-d47b1abaab27",
+          "name": "POST /study-plan/occurrences/:occurrenceId/skip",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/occurrences/:occurrenceId/skip",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "occurrences",
+                ":occurrenceId",
+                "skip"
+              ],
+              "variable": [
+                {
+                  "key": "occurrenceId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"<requestId>\",\n  \"expectedVersion\": 1,\n  \"reason\": \"<reason>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "179540a8-ec38-5a6c-998d-998398cfef3a",
+          "name": "POST /study-plan/occurrences/:occurrenceId/unskip",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/occurrences/:occurrenceId/unskip",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "occurrences",
+                ":occurrenceId",
+                "unskip"
+              ],
+              "variable": [
+                {
+                  "key": "occurrenceId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"<requestId>\",\n  \"expectedVersion\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "21967af7-d4b6-54d4-a19e-02b7e26d3877",
+          "name": "POST /study-plan/occurrences/:occurrenceId/reschedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/occurrences/:occurrenceId/reschedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "occurrences",
+                ":occurrenceId",
+                "reschedule"
+              ],
+              "variable": [
+                {
+                  "key": "occurrenceId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"<requestId>\",\n  \"expectedVersion\": 1,\n  \"newDate\": \"2026-01-01\",\n  \"startMinute\": 1,\n  \"endMinute\": 1,\n  \"startTime\": \"<startTime>\",\n  \"endTime\": \"<endTime>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "v2-study-plan",
+      "item": [
+        {
+          "_postman_id": "50af7abd-b3dd-5aec-93d4-2789e8a0b389",
+          "name": "GET /v2-study-plan/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2-study-plan/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2-study-plan",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "784e5b4f-d027-5cb0-ac2d-8d03db57569c",
+          "name": "GET /v2-study-plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2-study-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2-study-plan"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "3b637d26-6a6f-5dc5-a41f-864010b23e70",
+          "name": "GET /v2-study-plan/history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2-study-plan/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2-study-plan",
+                "history"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "a78cbb18-93a0-56b8-b69d-59c43fa974b6",
+          "name": "POST /v2-study-plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2-study-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2-study-plan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjects\": [\n    {\n      \"subjectName\": \"Physics\",\n      \"subject\": \"Physics\",\n      \"startTime\": \"<startTime>\",\n      \"endTime\": \"<endTime>\",\n      \"durationPerDay\": 1,\n      \"duration\": 1\n    }\n  ],\n  \"subjectTimeAllocation\": [\n    {\n      \"subjectName\": \"Physics\",\n      \"subject\": \"Physics\",\n      \"startTime\": \"<startTime>\",\n      \"endTime\": \"<endTime>\",\n      \"durationPerDay\": 1,\n      \"duration\": 1\n    }\n  ],\n  \"studyHoursPerDay\": 1,\n  \"durationPreset\": \"<durationPreset>\",\n  \"startDate\": \"<startDate>\",\n  \"startDateDuration\": \"<startDateDuration>\",\n  \"endDate\": \"<endDate>\",\n  \"endDateDuration\": \"<endDateDuration>\",\n  \"totalStudyDays\": 1,\n  \"examDate\": \"<examDate>\",\n  \"subjectPriority\": [\n    \"Physics\"\n  ],\n  \"timeAllocation\": {\n    \"Physics\": 1,\n    \"Chemistry\": 1,\n    \"Biology\": 1\n  },\n  \"targetScores\": {\n    \"Physics\": 1,\n    \"Chemistry\": 1,\n    \"Biology\": 1\n  },\n  \"onlyRemainingChapters\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "8f74c5bf-1704-51df-a761-8be20dbebff6",
+          "name": "PATCH /v2-study-plan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2-study-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2-study-plan"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjects\": [\n    {\n      \"subjectName\": \"Physics\",\n      \"subject\": \"Physics\",\n      \"startTime\": \"<startTime>\",\n      \"endTime\": \"<endTime>\",\n      \"durationPerDay\": 1,\n      \"duration\": 1,\n      \"studyPlanSubjectId\": \"<studyPlanSubjectId>\",\n      \"date\": \"<date>\",\n      \"isCompleted\": \"Not-started\"\n    }\n  ],\n  \"subjectTimeAllocation\": [\n    {\n      \"subjectName\": \"Physics\",\n      \"subject\": \"Physics\",\n      \"startTime\": \"<startTime>\",\n      \"endTime\": \"<endTime>\",\n      \"durationPerDay\": 1,\n      \"duration\": 1,\n      \"studyPlanSubjectId\": \"<studyPlanSubjectId>\",\n      \"date\": \"<date>\",\n      \"isCompleted\": \"Not-started\"\n    }\n  ],\n  \"studyHoursPerDay\": 1,\n  \"durationPreset\": \"<durationPreset>\",\n  \"startDate\": \"<startDate>\",\n  \"startDateDuration\": \"<startDateDuration>\",\n  \"endDate\": \"<endDate>\",\n  \"endDateDuration\": \"<endDateDuration>\",\n  \"totalStudyDays\": 1,\n  \"examDate\": \"<examDate>\",\n  \"subjectPriority\": [\n    \"Physics\"\n  ],\n  \"timeAllocation\": {\n    \"Physics\": 1,\n    \"Chemistry\": 1,\n    \"Biology\": 1\n  },\n  \"targetScores\": {\n    \"Physics\": 1,\n    \"Chemistry\": 1,\n    \"Biology\": 1\n  },\n  \"onlyRemainingChapters\": false,\n  \"studyPlanSubjectId\": \"<studyPlanSubjectId>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "30a630b2-105c-55fc-9481-8da4fa241a8a",
+          "name": "DELETE /v2-study-plan/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2-study-plan/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2-study-plan",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "my-schedules",
+      "item": [
+        {
+          "_postman_id": "7084ee05-ac1d-54b3-a625-cf028a7a908e",
+          "name": "POST /my-schedules/add-new-event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/my-schedules/add-new-event",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my-schedules",
+                "add-new-event"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"<type>\",\n  \"title\": \"<title>\",\n  \"description\": \"<description>\",\n  \"dueDate\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "4770fade-fe34-5fce-ab84-12128e2fd17e",
+          "name": "GET /my-schedules/all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/my-schedules/all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my-schedules",
+                "all"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "92bd4559-da54-50c0-90f8-51d232f58b2b",
+          "name": "PUT /my-schedules/:scheduleId",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/my-schedules/:scheduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my-schedules",
+                ":scheduleId"
+              ],
+              "variable": [
+                {
+                  "key": "scheduleId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"<type>\",\n  \"title\": \"<title>\",\n  \"description\": \"<description>\",\n  \"dueDate\": \"2026-01-01T00:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "889638f8-efb1-5a18-9831-b89defcb647a",
+          "name": "PATCH /my-schedules/:scheduleId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/my-schedules/:scheduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my-schedules",
+                ":scheduleId"
+              ],
+              "variable": [
+                {
+                  "key": "scheduleId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isCompleted\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "0a388d42-c14e-55fb-862a-0e5e07fb442a",
+          "name": "DELETE /my-schedules/:scheduleId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/my-schedules/:scheduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "my-schedules",
+                ":scheduleId"
+              ],
+              "variable": [
+                {
+                  "key": "scheduleId",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "resources",
+      "item": [
+        {
+          "_postman_id": "03ff156a-1002-55d3-a24e-81a33da9238c",
+          "name": "POST /resources",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resources"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "<title>"
+                },
+                {
+                  "key": "category",
+                  "type": "text",
+                  "value": "<category>"
+                },
+                {
+                  "key": "link",
+                  "type": "text",
+                  "value": "<link>"
+                },
+                {
+                  "key": "classIds",
+                  "type": "text",
+                  "value": "00000000-0000-0000-0000-000000000000"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "80809c64-a9bd-5c72-9a23-6b3c8ec73d4a",
+          "name": "GET /resources",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resources"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "311453d0-a113-5470-8326-a0a150e91e49",
+          "name": "GET /resources/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/resources/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resources",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "set-goals",
+      "item": [
+        {
+          "_postman_id": "b3c65f13-dd13-5c49-987c-6c5bca1419b8",
+          "name": "GET /set-goals/activities/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-goals/activities/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "set-goals",
+                "activities",
+                "dashboard"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "ea2ccba4-f64f-5da3-9e6f-9c8b43aa6072",
+          "name": "GET /set-goals/activities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-goals/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "set-goals",
+                "activities"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "b6245d53-7c17-507c-8dbb-78b1154bc689",
+          "name": "GET /set-goals/activities/:activityId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-goals/activities/:activityId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "set-goals",
+                "activities",
+                ":activityId"
+              ],
+              "variable": [
+                {
+                  "key": "activityId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "59970b46-fb70-571b-a00e-71dcc7d57a57",
+          "name": "POST /set-goals/activities",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/set-goals/activities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "set-goals",
+                "activities"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goalType\": \"target_score\",\n  \"title\": \"<title>\",\n  \"target\": 1,\n  \"currentProgress\": 1,\n  \"deadline\": \"2026-01-01T00:00:00.000Z\",\n  \"description\": \"<description>\",\n  \"subject\": \"physics\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "9f7f210a-d779-56de-9ad9-501eaba6e2c4",
+          "name": "PATCH /set-goals/activities/:activityId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/set-goals/activities/:activityId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "set-goals",
+                "activities",
+                ":activityId"
+              ],
+              "variable": [
+                {
+                  "key": "activityId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"<title>\",\n  \"target\": 1,\n  \"currentProgress\": 1,\n  \"deadline\": \"2026-01-01T00:00:00.000Z\",\n  \"description\": \"<description>\",\n  \"status\": \"active\",\n  \"subject\": \"physics\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "de3b7d7b-b6b0-5066-a872-2e8aec88af39",
+          "name": "DELETE /set-goals/activities/:activityId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/set-goals/activities/:activityId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "set-goals",
+                "activities",
+                ":activityId"
+              ],
+              "variable": [
+                {
+                  "key": "activityId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "onboard-form",
+      "item": [
+        {
+          "_postman_id": "30086112-dbc4-5e56-8bd6-c4b7f4f3dd99",
+          "name": "POST /onboard-form",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/onboard-form",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "onboard-form"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classId\": \"00000000-0000-0000-0000-000000000000\",\n  \"appearingNeetYear\": 2026,\n  \"targetScore\": 1,\n  \"stateId\": \"00000000-0000-0000-0000-000000000000\",\n  \"categoryId\": \"00000000-0000-0000-0000-000000000000\",\n  \"stateCategoryIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"reservationTypeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"isPwd\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "ec86b6e4-871f-59c2-966a-1419745dc346",
+          "name": "PATCH /onboard-form",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/onboard-form",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "onboard-form"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classId\": \"00000000-0000-0000-0000-000000000000\",\n  \"appearingNeetYear\": 2026,\n  \"targetScore\": 1,\n  \"stateId\": \"00000000-0000-0000-0000-000000000000\",\n  \"categoryId\": \"00000000-0000-0000-0000-000000000000\",\n  \"stateCategoryIds\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"isPwd\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "57dff580-1e3e-5969-b9ba-0a3386de1b0a",
+          "name": "GET /onboard-form",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/onboard-form",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "onboard-form"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "plan-onboarding",
+      "item": [
+        {
+          "_postman_id": "205175ee-ad31-587f-96c5-83c4f3003229",
+          "name": "GET /plan-onboarding",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "5724ba33-dd42-5dde-b6d4-d15e49d87ac0",
+          "name": "POST /plan-onboarding/steps/:stepKey",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/steps/:stepKey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "steps",
+                ":stepKey"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "stepKey",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateOfBirth\": \"2026-01-01\",\n  \"nationality\": \"INDIAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "b08ec929-009f-5e28-b51c-01b3ecd421d2",
+          "name": "PATCH /plan-onboarding/about-student",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/about-student",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "about-student"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateOfBirth\": \"2026-01-01\",\n  \"nationality\": \"INDIAN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "4091ed48-ab5b-5f07-a838-0c33f28e9797",
+          "name": "PATCH /plan-onboarding/guardian",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/guardian",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "guardian"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"countryCode\": \"<countryCode>\",\n  \"phoneNumber\": \"<phoneNumber>\",\n  \"email\": \"student@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "b9503afb-28fe-5e0d-a3f7-00adf03b9aa6",
+          "name": "PATCH /plan-onboarding/address",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "address"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"houseNumber\": \"<houseNumber>\",\n  \"area\": \"<area>\",\n  \"stateId\": \"00000000-0000-0000-0000-000000000000\",\n  \"city\": \"<city>\",\n  \"pincode\": \"<pincode>\",\n  \"landmark\": \"<landmark>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "6a6d07c9-b04e-5df3-aff6-3dc84b0b52d3",
+          "name": "PATCH /plan-onboarding/education",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/education",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "education"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qualification\": \"12TH GRADE\",\n  \"institutionName\": \"<institutionName>\",\n  \"twelfthPassingYear\": 2000,\n  \"twelfthBoard\": \"<twelfthBoard>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "ee6ff416-8932-5659-bd30-e36ee24b374b",
+          "name": "PATCH /plan-onboarding/neet-details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/neet-details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "neet-details"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateType\": \"FRESHER\",\n  \"applicationNumber\": \"<applicationNumber>\",\n  \"rollNumber\": \"<rollNumber>\",\n  \"allIndiaRank\": 1,\n  \"actualScore\": 1,\n  \"preparationMethod\": \"COACHING_INSTITUTE\",\n  \"instituteName\": \"<instituteName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "b2cd2bd1-db0c-563a-b1f5-1137f8ac5977",
+          "name": "PATCH /plan-onboarding/counselling",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/plan-onboarding/counselling",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "plan-onboarding",
+                "counselling"
+              ],
+              "query": [
+                {
+                  "key": "plan",
+                  "value": "EXPLORE",
+                  "disabled": true,
+                  "description": "Validation: Plan must be one of: EXPLORE, ACHIEVE."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferredCourses\": [\n    \"MBBS\"\n  ],\n  \"stateQuotaCategoryId\": \"00000000-0000-0000-0000-000000000000\",\n  \"universityZone\": \"<universityZone>\",\n  \"isPwd\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "subscription-plans",
+      "item": [
+        {
+          "_postman_id": "0cc5e91f-ae9d-5836-a20f-feb72d7c1b86",
+          "name": "GET /subscriptionPlans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subscriptionPlans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subscriptionPlans"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "planPrice",
+                  "disabled": true,
+                  "description": "Validation: sortBy must be one of planPrice, createdAt"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc",
+                  "disabled": true,
+                  "description": "Validation: sortOrder must be one of asc, desc"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "coupons",
+      "item": [
+        {
+          "_postman_id": "9f0706c0-220f-5fd0-bd92-6e9fa6ed1321",
+          "name": "GET /coupons/code/:code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/coupons/code/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "coupons",
+                "code",
+                ":code"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionPlanId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: subscriptionPlanId must be a UUID"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "support-tickets",
+      "item": [
+        {
+          "_postman_id": "846c5d13-6f5f-5593-b737-9a96e0b908b6",
+          "name": "POST /support-tickets/feedback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/support-tickets/feedback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "support-tickets",
+                "feedback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": \"VERY_POOR\",\n  \"improvementReason\": \"<improvementReason>\",\n  \"comment\": \"<comment>\",\n  \"route\": \"<route>\",\n  \"module\": \"<module>\",\n  \"page\": \"<page>\",\n  \"clientTimezone\": \"<clientTimezone>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "6bed3347-ddab-5af7-9fd2-5f32e7493af5",
+          "name": "POST /support-tickets/issues",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/support-tickets/issues",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "support-tickets",
+                "issues"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "issueType",
+                  "type": "text",
+                  "value": "TECHNICAL_LOADING"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "<description>"
+                },
+                {
+                  "key": "route",
+                  "type": "text",
+                  "value": "<route>"
+                },
+                {
+                  "key": "module",
+                  "type": "text",
+                  "value": "<module>"
+                },
+                {
+                  "key": "page",
+                  "type": "text",
+                  "value": "<page>"
+                },
+                {
+                  "key": "clientTimezone",
+                  "type": "text",
+                  "value": "<clientTimezone>"
+                },
+                {
+                  "key": "screenshot",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "26c2f650-b67f-5a9d-b5d1-cef88403b57d",
+          "name": "POST /support-tickets/requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/support-tickets/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "support-tickets",
+                "requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supportCategory\": \"GENERAL_QUERY\",\n  \"description\": \"<description>\",\n  \"preferredContactMethod\": \"PHONE_CALL\",\n  \"contactEmail\": \"student@example.com\",\n  \"route\": \"<route>\",\n  \"module\": \"<module>\",\n  \"page\": \"<page>\",\n  \"clientTimezone\": \"<clientTimezone>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "dream-college",
+      "item": [
+        {
+          "_postman_id": "3ed1cfc6-b09c-59b5-9361-608d9763b0a2",
+          "name": "GET /dream-college",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dream-college",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dream-college"
+              ],
+              "query": [
+                {
+                  "key": "degreeId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: degreeId must be a UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "f911fd78-7c42-5e31-9678-9d7f0c9b59c0",
+          "name": "PUT /dream-college",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/dream-college",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dream-college"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"degreeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"seats\": [\n    {\n      \"instituteId\": \"00000000-0000-0000-0000-000000000000\",\n      \"counsellingTypeId\": \"00000000-0000-0000-0000-000000000000\",\n      \"quotaId\": \"00000000-0000-0000-0000-000000000000\",\n      \"categoryId\": \"00000000-0000-0000-0000-000000000000\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "57f625f4-987c-5366-8bb0-a0bf24162e33",
+          "name": "GET /dream-college/filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dream-college/filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dream-college",
+                "filters"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "43c99a8a-2dfa-57b9-8e14-e5acc7927e34",
+          "name": "GET /dream-college/colleges",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dream-college/colleges",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dream-college",
+                "colleges"
+              ],
+              "query": [
+                {
+                  "key": "degreeId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: degreeId must be a UUID"
+                },
+                {
+                  "key": "search",
+                  "value": "<search>",
+                  "disabled": true,
+                  "description": "Validation: search must be at most 100 characters"
+                },
+                {
+                  "key": "counselling",
+                  "value": "ALL",
+                  "disabled": true,
+                  "description": "Validation: counselling must be one of ALL, HOME_STATE, MCC, OTHER_STATES"
+                },
+                {
+                  "key": "stateId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: stateId must be a UUID"
+                },
+                {
+                  "key": "stateCategoryIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true
+                },
+                {
+                  "key": "mccCategoryId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: mccCategoryId must be a UUID"
+                },
+                {
+                  "key": "year",
+                  "value": "2000",
+                  "disabled": true,
+                  "description": "Validation: year must be a valid year"
+                },
+                {
+                  "key": "quotaId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "Validation: quotaId must be a UUID"
+                },
+                {
+                  "key": "collegeType",
+                  "value": "GOVERNMENT",
+                  "disabled": true,
+                  "description": "Validation: collegeType must be one of GOVERNMENT, PRIVATE, DEEMED, CENTRAL"
+                },
+                {
+                  "key": "feeRange",
+                  "value": "ANY",
+                  "disabled": true,
+                  "description": "Validation: feeRange must be one of ANY, UP_TO_1L, UP_TO_5L, UP_TO_15L, UP_TO_25L, ABOVE_25L"
+                },
+                {
+                  "key": "offset",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: offset must be a non-negative integer"
+                },
+                {
+                  "key": "limit",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Validation: limit must be between 1 and 50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "e2a210c7-5364-51ed-84da-aa7c684395b5",
+          "name": "GET /dream-college/seat-analysis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dream-college/seat-analysis?instituteId=00000000-0000-0000-0000-000000000000&degreeId=00000000-0000-0000-0000-000000000000&counsellingTypeId=00000000-0000-0000-0000-000000000000&quotaId=00000000-0000-0000-0000-000000000000&categoryId=00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dream-college",
+                "seat-analysis"
+              ],
+              "query": [
+                {
+                  "key": "instituteId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: instituteId must be a UUID"
+                },
+                {
+                  "key": "degreeId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: degreeId must be a UUID"
+                },
+                {
+                  "key": "counsellingTypeId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: counsellingTypeId must be a UUID"
+                },
+                {
+                  "key": "quotaId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: quotaId must be a UUID"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: categoryId must be a UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "categories",
+      "item": [
+        {
+          "_postman_id": "a11907d7-d4a9-5dda-9cb7-0e7b83bcb705",
+          "name": "GET /categories/state",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/state?stateId=00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "state"
+              ],
+              "query": [
+                {
+                  "key": "stateId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: State ID is required.; Invalid state ID."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "0104010a-4b63-5b76-b3dd-dbb9809e7806",
+          "name": "GET /categories/state-degree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/state-degree?stateId=00000000-0000-0000-0000-000000000000&degreeType=%3CdegreeType%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "state-degree"
+              ],
+              "query": [
+                {
+                  "key": "stateId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": false,
+                  "description": "Validation: State ID is required.; Invalid state ID."
+                },
+                {
+                  "key": "degreeType",
+                  "value": "<degreeType>",
+                  "disabled": false,
+                  "description": "Validation: Degree type must be either UG or PG."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "c35bcde7-2a84-5ff6-92c5-85f458e7e5f7",
+          "name": "GET /categories/all-india",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/all-india",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "all-india"
+              ],
+              "query": [
+                {
+                  "key": "degreeType",
+                  "value": "<degreeType>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reservations",
+      "item": [
+        {
+          "_postman_id": "0fbde97c-89b9-5491-9e8f-84a7e0579dd6",
+          "name": "GET /reservation-types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservation-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservation-types"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "rank-analysis",
+      "item": [
+        {
+          "_postman_id": "97739645-f257-56ff-9af2-caf553c86356",
+          "name": "GET /rank-analysis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rank-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rank-analysis"
+              ],
+              "query": [
+                {
+                  "key": "degreeType",
+                  "value": "UG",
+                  "disabled": true,
+                  "description": "Validation: degreeType must be either UG or PG"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "9657655e-4633-5158-9744-21864d5422f1",
+          "name": "GET /rank-analysis/dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rank-analysis/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rank-analysis",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "degreeType",
+                  "value": "UG",
+                  "disabled": true,
+                  "description": "Validation: degreeType must be either UG or PG"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "college-seat-predictor",
+      "item": [
+        {
+          "_postman_id": "474bcdeb-0f4c-506a-9d63-5c74cd05ff16",
+          "name": "GET /college-seat-predictor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/college-seat-predictor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "college-seat-predictor"
+              ],
+              "query": [
+                {
+                  "key": "degreeIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true
+                },
+                {
+                  "key": "stateIds",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "bd78016f-f2fc-5038-9544-88911f57e129",
+          "name": "GET /college-seat-predictor/filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/college-seat-predictor/filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "college-seat-predictor",
+                "filters"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "degree-type",
+      "item": [
+        {
+          "_postman_id": "9d73dfce-91c1-5064-8473-81cc93c82398",
+          "name": "GET /degree-type/:degreeTypeId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/degree-type/:degreeTypeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degree-type",
+                ":degreeTypeId"
+              ],
+              "variable": [
+                {
+                  "key": "degreeTypeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "f78f7a82-9602-5c4d-8b0a-c4f2f87461b3",
+          "name": "GET /degree-type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/degree-type",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degree-type"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "617475d8-31b8-52a7-a14b-89ba4de65b32",
+          "name": "POST /degree-type/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/degree-type/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degree-type",
+                "create"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "15a24c66-51ea-5495-9d28-c5a61e4d378f",
+          "name": "PATCH /degree-type/:degreeTypeId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/degree-type/:degreeTypeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degree-type",
+                ":degreeTypeId"
+              ],
+              "variable": [
+                {
+                  "key": "degreeTypeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "af8ddd4e-f66b-5280-b90f-17c6cb67f7bf",
+          "name": "DELETE /degree-type/:degreeTypeId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/degree-type/:degreeTypeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degree-type",
+                ":degreeTypeId"
+              ],
+              "variable": [
+                {
+                  "key": "degreeTypeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "degrees",
+      "item": [
+        {
+          "_postman_id": "3bf384e8-6149-5c19-9540-86080c84f33b",
+          "name": "GET /degrees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/degrees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degrees"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "<sort>",
+                  "disabled": true,
+                  "description": "Read by the handler; not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "50d90109-fe8d-5f2d-9473-f7b2bb0c50f7",
+          "name": "GET /degrees/:degreeId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/degrees/:degreeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degrees",
+                ":degreeId"
+              ],
+              "variable": [
+                {
+                  "key": "degreeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "62e52f6d-b16e-599d-9dc7-8f98339d63b3",
+          "name": "POST /degrees/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/degrees/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degrees",
+                "create"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"degreeTypeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "f0f5fbd5-df6f-5f6c-85d4-7fa0629321b7",
+          "name": "PATCH /degrees/:degreeId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/degrees/:degreeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degrees",
+                ":degreeId"
+              ],
+              "variable": [
+                {
+                  "key": "degreeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "10ca6db8-55c0-5741-b7ba-58d5b83695de",
+          "name": "DELETE /degrees/:degreeId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/degrees/:degreeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "degrees",
+                ":degreeId"
+              ],
+              "variable": [
+                {
+                  "key": "degreeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "course-types",
+      "item": [
+        {
+          "_postman_id": "5ced2d0a-4129-59c7-9663-1545c332758d",
+          "name": "GET /course-types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "course-types"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "035fc576-bf00-55af-b4ee-36d8d2261dc2",
+          "name": "GET /course-types/:courseTypeId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course-types/:courseTypeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "course-types",
+                ":courseTypeId"
+              ],
+              "variable": [
+                {
+                  "key": "courseTypeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "ffd1866a-5639-5b06-9284-f11aa0de07ee",
+          "name": "POST /course-types/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/course-types/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "course-types",
+                "create"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "3a7501d6-da37-542f-a44f-191e02d31711",
+          "name": "PATCH /course-types/:courseTypeId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/course-types/:courseTypeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "course-types",
+                ":courseTypeId"
+              ],
+              "variable": [
+                {
+                  "key": "courseTypeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "8493b360-d0a0-55e5-8a9e-8790adaca622",
+          "name": "DELETE /course-types/:courseTypeId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/course-types/:courseTypeId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "course-types",
+                ":courseTypeId"
+              ],
+              "variable": [
+                {
+                  "key": "courseTypeId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "courses",
+      "item": [
+        {
+          "_postman_id": "38dd3499-2ea5-54e0-a70a-adf43a17773b",
+          "name": "GET /courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "7a1b9a12-1637-5070-8410-e70277ae20b4",
+          "name": "GET /courses/:courseId",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/:courseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":courseId"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "77618c7c-20ff-5d8c-9cee-a67abf89c128",
+          "name": "POST /courses/create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "create"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"degreeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseTypeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "79244b16-d464-5dec-b384-f5f8d4860ac5",
+          "name": "PATCH /courses/:courseId",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses/:courseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":courseId"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"shortName\": \"<shortName>\",\n  \"degreeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"courseTypeId\": \"00000000-0000-0000-0000-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "c2bab6fd-dcf7-5cb6-96a8-a8a9ff46bf02",
+          "name": "DELETE /courses/:courseId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/:courseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":courseId"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "colleges-seats",
+      "item": [
+        {
+          "_postman_id": "4d17d207-1882-5070-b5c1-3cbeff5e2865",
+          "name": "GET /colleges-seats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/colleges-seats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colleges-seats"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Converted with Number(); service applies a year policy. Not validated."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "fedad035-5bb3-5018-a49a-0ce6cf43b1a4",
+          "name": "GET /colleges-seats/latestYear",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/colleges-seats/latestYear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "colleges-seats",
+                "latestYear"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "refer_and_earn",
+      "item": [
+        {
+          "_postman_id": "d0d7042c-6271-539b-83fd-bc69b1f31bb5",
+          "name": "GET /refer-and-earn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/refer-and-earn",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "refer-and-earn"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ALL",
+                  "disabled": true,
+                  "description": "Validation: Status must be ALL, INVITE_SENT, or JOINED or PENDING"
+                },
+                {
+                  "key": "search",
+                  "value": "<search>",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "1f899f0c-9863-5036-b036-375448c1a818",
+          "name": "POST /refer-and-earn/invite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/refer-and-earn/invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "refer-and-earn",
+                "invite"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"<fullName>\",\n  \"countryCode\": \"<countryCode>\",\n  \"mobileNumber\": \"<mobileNumber>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "c9606b09-1373-5593-9753-624f3642bff8",
+          "name": "POST /refer-and-earn/claim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/refer-and-earn/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "refer-and-earn",
+                "claim"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rewardKey\": \"reward_1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "8f1c2c8f-4b82-5aa1-8e09-991f02ee2def",
+          "name": "POST /refer-and-earn/attribute",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/refer-and-earn/attribute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "refer-and-earn",
+                "attribute"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refereeMobile\": \"<refereeMobile>\",\n  \"countryCode\": \"<countryCode>\",\n  \"refereeUserId\": \"<refereeUserId>\",\n  \"referralCode\": \"<referralCode>\",\n  \"isLoginOnly\": false,\n  \"isRegistered\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": []
+}
