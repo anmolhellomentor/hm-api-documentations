@@ -1,9 +1,9 @@
 {
   "branch": "origin/development",
-  "lastSyncedCommit": "c4a8a3daa6034d67627382992ddb381c10206c1c",
-  "lastSyncedAt": "2026-11-25T12:00:00+05:30",
+  "lastSyncedCommit": "644f454495f56136ff34f9840fa6630e9344362d",
+  "lastSyncedAt": "2026-11-30T11:30:30+05:30",
   "services": {
-    "medical-service": "22346e81558e6048c06120a4ebccfd07c373589a",
+    "medical-service": "7c036026d601b2eb021c5aa00db2064f55aae165",
     "auth-service": "c4a8a3daa6034d67627382992ddb381c10206c1c"
   }
 }
