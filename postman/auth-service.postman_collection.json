@@ -17,6 +17,102 @@
   },
   "item": [
     {
+      "name": "login",
+      "item": [
+        {
+          "name": "1. Request OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('OTP requested', () => pm.response.to.have.status(200));",
+                  "const otp = pm.response.json().data?.otp;",
+                  "if (otp) pm.environment.set('otp', String(otp));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "description": "Set the collection variable `phoneNumber` first. In development mode the OTP comes back in `data.otp` and is saved to the environment.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v2/auth/otp/request",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "auth",
+                "otp",
+                "request"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Verify OTP (saves accessToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logged in', () => pm.response.to.have.status(200));",
+                  "const token = pm.response.json().data?.accessToken;",
+                  "pm.test('accessToken returned', () => pm.expect(token).to.be.a('string'));",
+                  "if (token) pm.environment.set('accessToken', token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "description": "Saves `data.accessToken` to the active environment, so every collection using that environment is authenticated.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"{{otp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v2/auth/otp/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "auth",
+                "otp",
+                "verify"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "users",
       "item": [
         {
@@ -309,6 +405,23 @@
           "response": []
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{authServiceUrl}}",
+      "type": "string"
+    },
+    {
+      "key": "countryCode",
+      "value": "+91",
+      "type": "string"
+    },
+    {
+      "key": "phoneNumber",
+      "value": "",
+      "type": "string"
     }
   ]
 }
