@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: HelloMentor medical-service API
-  version: 81aac72
+  version: 7c03602
   description: |-
     REST API of `apps/medical-service` in the HelloMentor monorepo.
 
-    Generated from source commit `81aac72952a0d7da0329ba77ddbe6f367fa9c366` (`origin/development`). All responses use the `ApiEnvelope` shape `{ success, code, status, message, data, errors }` unless an operation says otherwise. Routes mounted after `verifyAccessToken` require `Authorization: Bearer <JWT>`.
+    Generated from source commit `7c036026d601b2eb021c5aa00db2064f55aae165` (`origin/development`). All responses use the `ApiEnvelope` shape `{ success, code, status, message, data, errors }` unless an operation says otherwise. Routes mounted after `verifyAccessToken` require `Authorization: Bearer <JWT>`.
 servers:
   - url: '{baseUrl}'
     variables:
@@ -95,6 +95,8 @@ tags:
     description: Mounted at `/colleges-seats` (src/components/colleges-seats).
   - name: refer_and_earn
     description: Mounted at `/refer-and-earn` (src/components/refer_and_earn).
+  - name: profile
+    description: Mounted at `/profile` (src/components/profile). Merges auth-service personal info and preferences with the medical-service onboarding record.
 paths:
   /predict-rank-score/upload:
     post:
@@ -10236,6 +10238,53 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '500':
           $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - study-plan
+      summary: Delete schedule
+      operationId: handleDeleteSchedule_studyPlan
+      description: 'Handler: `handleDeleteSchedule` (src/components/study-plan/study-plan.controller.ts:140). Hard delete of the caller''s schedule; its template slots, occurrences, check-ins and audit rows are removed by FK cascade.'
+      parameters:
+        - name: scheduleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 'Validation: scheduleId must be a UUID'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Study plan deleted successfully
+                      data:
+                        type: object
+                        properties:
+                          scheduleId:
+                            type: string
+                            format: uuid
+                        required:
+                          - scheduleId
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`SCHEDULE_NOT_FOUND`: Study plan not found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /study-plan/occurrences/{occurrenceId}/checkins:
     post:
       tags:
@@ -17487,6 +17536,120 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '500':
           $ref: '#/components/responses/InternalError'
+  /profile/me:
+    get:
+      tags:
+        - profile
+      summary: Get merged profile
+      operationId: handleGetMergedProfile
+      description: 'Handler: `handleGetMergedProfile` (src/components/profile/profile.controller.ts:5). Forwards the caller''s bearer token to auth-service (`GET /v2/users/me/personal-info` and `/v2/users/me/preferences`, 5 s timeout) and adds the medical-service onboarding record plus the six plan-onboarding sections (each null until that step is saved). Source: 98fe238 on `feat/users-me-get` (pending merge to development).'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Profile fetched successfully
+                      data:
+                        $ref: '#/components/schemas/MergedProfile'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Profile fetched successfully
+                data:
+                  personalInfo:
+                    firstName: Jane
+                    lastName: Doe
+                    email: user@example.com
+                    gender: Female
+                  preferences:
+                    programLevel: UG
+                    targetExams:
+                      - NEET-UG
+                    location:
+                      city: Pune
+                      state: Maharashtra
+                      country: India
+                  onboarding:
+                    id: 00000000-0000-0000-0000-000000000001
+                    userId: 00000000-0000-0000-0000-000000000002
+                    classId: 00000000-0000-0000-0000-000000000003
+                    appearingNeetYear: 2027
+                    targetScore: 600
+                    stateId: 00000000-0000-0000-0000-000000000004
+                    stateName: Maharashtra
+                    categoryId: 00000000-0000-0000-0000-000000000005
+                    categoryName: OPEN
+                    stateCategoryIds:
+                      - 00000000-0000-0000-0000-000000000006
+                    stateCategoryNames:
+                      - OPEN
+                    isPwd: false
+                  aboutStudent:
+                    dateOfBirth: '2008-01-15'
+                    nationality: INDIAN
+                  guardian:
+                    name: John Doe
+                    countryCode: '+91'
+                    phoneNumber: '9000000000'
+                    email: guardian@example.com
+                  address:
+                    houseNumber: '12A'
+                    area: Example Nagar
+                    stateId: 00000000-0000-0000-0000-000000000004
+                    stateName: Maharashtra
+                    city: Pune
+                    pincode: '411001'
+                    landmark: null
+                  education:
+                    qualification: 12TH GRADE
+                    institutionName: Example Senior Secondary School
+                    twelfthPassingYear: 2026
+                    twelfthBoard: CBSE
+                  neetDetails:
+                    candidateType: FRESHER
+                    applicationNumber: null
+                    rollNumber: null
+                    allIndiaRank: null
+                    actualScore: null
+                    preparationMethod: SELF_STUDY
+                    instituteName: null
+                  counselling:
+                    preferredCourses:
+                      - MBBS
+                      - BDS
+                    stateQuotaCategoryId: 00000000-0000-0000-0000-000000000005
+                    stateQuotaCategoryName: OPEN
+                    universityZone: null
+                    isPwd: false
+                errors: []
+        '401':
+          description: '`UNAUTHORIZED`: No token provided. `INVALID_TOKEN`: bad or expired token, from medical-service middleware or forwarded from auth-service.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: '`USER_NOT_FOUND`: User Not Found. (auth-service has no such user)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          description: '`AUTH_SERVICE_UNAVAILABLE`: Auth service is unavailable. (unreachable, 5 s timeout, 5xx, 404 without a USER_NOT_FOUND body, or malformed body)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 components:
   securitySchemes:
     bearerAuth:
@@ -17494,6 +17657,315 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    MergedProfile:
+      type: object
+      properties:
+        personalInfo:
+          type: object
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+              nullable: true
+            email:
+              type: string
+            gender:
+              type: string
+              nullable: true
+              enum:
+                - Male
+                - Female
+                - Transgender
+                - null
+          required:
+            - firstName
+            - lastName
+            - email
+            - gender
+        preferences:
+          type: object
+          properties:
+            programLevel:
+              type: string
+              nullable: true
+              enum:
+                - UG
+                - PG
+                - null
+            targetExams:
+              type: array
+              items:
+                type: string
+            location:
+              type: object
+              nullable: true
+              properties:
+                city:
+                  type: string
+                state:
+                  type: string
+                  nullable: true
+                country:
+                  type: string
+                  nullable: true
+              required:
+                - city
+                - state
+                - country
+          required:
+            - programLevel
+            - targetExams
+            - location
+        onboarding:
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/OnboardFormDetails'
+          nullable: true
+          description: Null when the user has not onboarded.
+        aboutStudent:
+          allOf:
+            - $ref: '#/components/schemas/ProfileAboutStudent'
+          type: object
+          nullable: true
+          description: Null until the student saves this plan-onboarding step.
+        guardian:
+          allOf:
+            - $ref: '#/components/schemas/ProfileGuardian'
+          type: object
+          nullable: true
+          description: Null until the student saves this plan-onboarding step.
+        address:
+          allOf:
+            - $ref: '#/components/schemas/ProfileAddress'
+          type: object
+          nullable: true
+          description: Null until the student saves this plan-onboarding step.
+        education:
+          allOf:
+            - $ref: '#/components/schemas/ProfileEducation'
+          type: object
+          nullable: true
+          description: Null until the student saves this plan-onboarding step.
+        neetDetails:
+          allOf:
+            - $ref: '#/components/schemas/ProfileNeetDetails'
+          type: object
+          nullable: true
+          description: Null until the student saves this plan-onboarding step.
+        counselling:
+          allOf:
+            - $ref: '#/components/schemas/ProfileCounselling'
+          type: object
+          nullable: true
+          description: Null until the student saves this plan-onboarding step.
+      required:
+        - personalInfo
+        - preferences
+        - onboarding
+        - aboutStudent
+        - guardian
+        - address
+        - education
+        - neetDetails
+        - counselling
+    ProfileAboutStudent:
+      type: object
+      nullable: true
+      properties:
+        dateOfBirth:
+          type: string
+          format: date
+        nationality:
+          type: string
+          enum:
+            - INDIAN
+            - NRI
+            - OCI
+      required:
+        - dateOfBirth
+        - nationality
+    ProfileGuardian:
+      type: object
+      nullable: true
+      properties:
+        name:
+          type: string
+        countryCode:
+          type: string
+        phoneNumber:
+          type: string
+        email:
+          type: string
+      required:
+        - name
+        - countryCode
+        - phoneNumber
+        - email
+    ProfileAddress:
+      type: object
+      nullable: true
+      properties:
+        houseNumber:
+          type: string
+        area:
+          type: string
+        stateId:
+          type: string
+          format: uuid
+        stateName:
+          type: string
+        city:
+          type: string
+        pincode:
+          type: string
+          pattern: '^[0-9]{6}$'
+        landmark:
+          type: string
+          nullable: true
+      required:
+        - houseNumber
+        - area
+        - stateId
+        - stateName
+        - city
+        - pincode
+        - landmark
+    ProfileEducation:
+      type: object
+      nullable: true
+      properties:
+        qualification:
+          type: string
+          enum:
+            - 12TH GRADE
+        institutionName:
+          type: string
+        twelfthPassingYear:
+          type: number
+          nullable: true
+        twelfthBoard:
+          type: string
+          nullable: true
+      required:
+        - qualification
+        - institutionName
+        - twelfthPassingYear
+        - twelfthBoard
+    ProfileNeetDetails:
+      type: object
+      nullable: true
+      properties:
+        candidateType:
+          type: string
+          enum:
+            - FRESHER
+            - REPEATER
+        applicationNumber:
+          type: string
+          nullable: true
+        rollNumber:
+          type: string
+          nullable: true
+        allIndiaRank:
+          type: number
+          nullable: true
+        actualScore:
+          type: number
+          nullable: true
+          minimum: -180
+          maximum: 720
+        preparationMethod:
+          type: string
+          enum:
+            - COACHING_INSTITUTE
+            - SELF_STUDY
+        instituteName:
+          type: string
+          nullable: true
+      required:
+        - candidateType
+        - applicationNumber
+        - rollNumber
+        - allIndiaRank
+        - actualScore
+        - preparationMethod
+        - instituteName
+    ProfileCounselling:
+      type: object
+      nullable: true
+      properties:
+        preferredCourses:
+          type: array
+          items:
+            type: string
+            enum:
+              - MBBS
+              - BDS
+              - AYUSH
+        stateQuotaCategoryId:
+          type: string
+          format: uuid
+          nullable: true
+        stateQuotaCategoryName:
+          type: string
+          nullable: true
+        universityZone:
+          type: string
+          nullable: true
+        isPwd:
+          type: boolean
+          nullable: true
+      required:
+        - preferredCourses
+        - stateQuotaCategoryId
+        - stateQuotaCategoryName
+        - universityZone
+        - isPwd
+    OnboardFormDetails:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        classId:
+          type: string
+        appearingNeetYear:
+          type: number
+        targetScore:
+          type: number
+        stateId:
+          type: string
+        stateName:
+          type: string
+        categoryId:
+          type: string
+        categoryName:
+          type: string
+        stateCategoryIds:
+          type: array
+          items:
+            type: string
+        stateCategoryNames:
+          type: array
+          items:
+            type: string
+        isPwd:
+          type: boolean
+      required:
+        - id
+        - userId
+        - classId
+        - appearingNeetYear
+        - targetScore
+        - stateId
+        - stateName
+        - categoryId
+        - categoryName
+        - stateCategoryIds
+        - stateCategoryNames
+        - isPwd
     ApiError:
       type: object
       properties:

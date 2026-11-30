@@ -4,6 +4,17 @@ Open questions where the code did not fully determine a request or response shap
 
 ## medical-service (baseline @ 81aac72)
 
+### Postman IDs
+- [ ] `DELETE /study-plan/schedules/:scheduleId` (postman/medical-service.postman_collection.json) got
+  `_postman_id` = UUIDv5(collection `_postman_id`, "DELETE /study-plan/schedules/:scheduleId"). I couldn't
+  reproduce the scheme behind the existing IDs. If a generator script exists, regenerate with it, or
+  confirm this scheme for future routes.
+
+### Pre-release
+- [ ] `GET /profile/me` is documented from 98fe238 on `feat/users-me-get`, pending merge to development.
+  When the next sync sees it on origin/development, confirm the merged code still matches and update
+  the CHANGELOG range if the hash changes (squash/rebase). `_postman_id` uses the same UUIDv5 scheme as above.
+
 ### Not documented, please confirm
 - [ ] `POST /predict-rank-score/upload` (apps/medical-service/src/components/predictor-rank-score/predictor-rank-score.routes.ts:24): left out as rank/score data loader (Excel seed upload), unauthenticated.
 - [ ] `DELETE /predict-rank-score` (apps/medical-service/src/components/predictor-rank-score/predictor-rank-score.routes.ts:50): left out as rank/score data deletion by year, unauthenticated.

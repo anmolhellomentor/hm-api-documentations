@@ -2,6 +2,28 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-11-30 · 7c03602..644f454
+- No API changes. The only commit in range that touches tracked paths changes frontend UI only
+  (f2d00c0 fix(v2-ui-kit): align radio dropdown menu with design system).
+
+## 2026-11-30 · 7c03602..98fe238 (feat/users-me-get, pre-merge)
+### medical-service
+Source is 98fe238 on `feat/users-me-get`, not yet on origin/development. `STATE.json` is not advanced;
+the next sync will pick the route up once it is merged.
+- Added `GET /profile/me` (98fe238 feat: profile medical-service add merged profile endpoint): merges
+  auth-service personal info and preferences with the onboarding record and the plan-onboarding
+  sections `aboutStudent`, `guardian`, `address`, `education`, `neetDetails`, `counselling` (each null
+  until that step is saved). Errors 401 `UNAUTHORIZED`/`INVALID_TOKEN`, 404 `USER_NOT_FOUND`, 502
+  `AUTH_SERVICE_UNAVAILABLE`, 500. New schemas `MergedProfile`, `OnboardFormDetails`,
+  `ProfileAboutStudent`, `ProfileGuardian`, `ProfileAddress`, `ProfileEducation`, `ProfileNeetDetails`,
+  `ProfileCounselling`.
+- Added Postman request `profile` → `GET /profile/me` with contract tests
+- Added `scripts/test-medical-profile-me.sh` and `scripts/test-medical-profile-me-env-modes.sh`
+
+## 2026-11-27 · c4a8a3d..7c03602
+### medical-service
+- Added `DELETE /study-plan/schedules/{scheduleId}` (fe35765 feat: added delete function to study plan)
+
 ## 2026-11-25 · 22346e8..c4a8a3d
 ### auth-service
 The two routes documented pre-release (entry below) are now on origin/development. The spec was

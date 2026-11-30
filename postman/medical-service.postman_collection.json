@@ -3471,6 +3471,32 @@
           }
         },
         {
+          "_postman_id": "e1ab1c44-c6ff-5583-9e6b-0289e24b1030",
+          "name": "DELETE /study-plan/schedules/:scheduleId",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/study-plan/schedules/:scheduleId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "study-plan",
+                "schedules",
+                ":scheduleId"
+              ],
+              "variable": [
+                {
+                  "key": "scheduleId",
+                  "value": "",
+                  "description": "UUID"
+                }
+              ]
+            }
+          }
+        },
+        {
           "_postman_id": "a7e80e06-e672-526b-9cc4-a54e8a0eb61a",
           "name": "POST /study-plan/occurrences/:occurrenceId/checkins",
           "request": {
@@ -6044,7 +6070,126 @@
           }
         }
       ]
+    },
+    {
+      "name": "profile",
+      "item": [
+        {
+          "_postman_id": "45206cb2-9a47-5737-ad64-442b746f0ec7",
+          "name": "GET /profile/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.code).to.eql(200);",
+                  "  pm.expect(body.status).to.eql('OK');",
+                  "  pm.expect(body.message).to.eql('Profile fetched successfully');",
+                  "  pm.expect(body.errors).to.be.an('array').that.is.empty;",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "});",
+                  "const d = body.data || {};",
+                  "pm.test('data has all profile keys', () => pm.expect(d).to.include.all.keys('personalInfo', 'preferences', 'onboarding', 'aboutStudent', 'guardian', 'address', 'education', 'neetDetails', 'counselling'));",
+                  "const p = d.personalInfo || {};",
+                  "pm.test('personalInfo.firstName string', () => pm.expect(p.firstName).to.be.a('string'));",
+                  "pm.test('personalInfo.lastName string|null', () => pm.expect(p.lastName === null || typeof p.lastName === 'string').to.be.true);",
+                  "pm.test('personalInfo.email string', () => pm.expect(p.email).to.be.a('string'));",
+                  "pm.test('personalInfo.gender enum|null', () => pm.expect([null, 'Male', 'Female', 'Transgender']).to.include(p.gender));",
+                  "const pr = d.preferences || {};",
+                  "pm.test('preferences.programLevel enum|null', () => pm.expect([null, 'UG', 'PG']).to.include(pr.programLevel));",
+                  "pm.test('preferences.targetExams string[]', () => {",
+                  "  pm.expect(pr.targetExams).to.be.an('array');",
+                  "  pr.targetExams.forEach((e) => pm.expect(e).to.be.a('string'));",
+                  "});",
+                  "pm.test('preferences.location object|null', () => {",
+                  "  const l = pr.location;",
+                  "  if (l === null) return;",
+                  "  pm.expect(l).to.be.an('object');",
+                  "  pm.expect(l.city).to.be.a('string');",
+                  "  pm.expect(l.state === null || typeof l.state === 'string').to.be.true;",
+                  "  pm.expect(l.country === null || typeof l.country === 'string').to.be.true;",
+                  "});",
+                  "pm.test('onboarding object|null', () => {",
+                  "  const o = d.onboarding;",
+                  "  if (o === null) return;",
+                  "  pm.expect(o).to.be.an('object');",
+                  "  ['id', 'userId', 'classId', 'stateId', 'stateName', 'categoryId', 'categoryName'].forEach((k) => pm.expect(o[k], k).to.be.a('string'));",
+                  "  ['appearingNeetYear', 'targetScore'].forEach((k) => pm.expect(o[k], k).to.be.a('number'));",
+                  "  pm.expect(o.stateCategoryIds).to.be.an('array');",
+                  "  pm.expect(o.stateCategoryNames).to.be.an('array');",
+                  "  pm.expect(o.isPwd).to.be.a('boolean');",
+                  "});",
+                  "const strOrNull = (v) => v === null || typeof v === 'string';",
+                  "const numOrNull = (v) => v === null || typeof v === 'number';",
+                  "const section = (key, check) => pm.test(`${key} object|null`, () => {",
+                  "  const v = d[key];",
+                  "  if (v === null) return;",
+                  "  pm.expect(v).to.be.an('object');",
+                  "  check(v);",
+                  "});",
+                  "section('aboutStudent', (v) => {",
+                  "  pm.expect(v.dateOfBirth).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "  pm.expect(['INDIAN', 'NRI', 'OCI']).to.include(v.nationality);",
+                  "});",
+                  "section('guardian', (v) => ['name', 'countryCode', 'phoneNumber', 'email'].forEach((k) => pm.expect(v[k], k).to.be.a('string')));",
+                  "section('address', (v) => {",
+                  "  ['houseNumber', 'area', 'stateId', 'stateName', 'city'].forEach((k) => pm.expect(v[k], k).to.be.a('string'));",
+                  "  pm.expect(v.pincode).to.match(/^\\d{6}$/);",
+                  "  pm.expect(strOrNull(v.landmark), 'landmark').to.be.true;",
+                  "});",
+                  "section('education', (v) => {",
+                  "  pm.expect(v.qualification).to.eql('12TH GRADE');",
+                  "  pm.expect(v.institutionName).to.be.a('string');",
+                  "  pm.expect(numOrNull(v.twelfthPassingYear), 'twelfthPassingYear').to.be.true;",
+                  "  pm.expect(strOrNull(v.twelfthBoard), 'twelfthBoard').to.be.true;",
+                  "});",
+                  "section('neetDetails', (v) => {",
+                  "  pm.expect(['FRESHER', 'REPEATER']).to.include(v.candidateType);",
+                  "  ['applicationNumber', 'rollNumber', 'instituteName'].forEach((k) => pm.expect(strOrNull(v[k]), k).to.be.true);",
+                  "  pm.expect(numOrNull(v.allIndiaRank), 'allIndiaRank').to.be.true;",
+                  "  pm.expect(numOrNull(v.actualScore), 'actualScore').to.be.true;",
+                  "  if (v.actualScore !== null) pm.expect(v.actualScore).to.be.within(-180, 720);",
+                  "  pm.expect(['COACHING_INSTITUTE', 'SELF_STUDY']).to.include(v.preparationMethod);",
+                  "});",
+                  "section('counselling', (v) => {",
+                  "  pm.expect(v.preferredCourses).to.be.an('array');",
+                  "  v.preferredCourses.forEach((x) => pm.expect(['MBBS', 'BDS', 'AYUSH']).to.include(x));",
+                  "  ['stateQuotaCategoryId', 'stateQuotaCategoryName', 'universityZone'].forEach((k) => pm.expect(strOrNull(v[k]), k).to.be.true);",
+                  "  pm.expect(v.isPwd === null || typeof v.isPwd === 'boolean', 'isPwd').to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Merged profile: auth-service personal info + preferences, plus the medical-service onboarding record (`onboarding` is null when not onboarded), plus the plan-onboarding sections `aboutStudent`, `guardian`, `address`, `education`, `neetDetails`, `counselling` (each null until that step is saved). Uses `{{accessToken}}` saved by auth-service → login. Errors: 401 UNAUTHORIZED / INVALID_TOKEN, 404 USER_NOT_FOUND, 502 AUTH_SERVICE_UNAVAILABLE, 500 INTERNAL_SERVER_ERROR.",
+            "url": {
+              "raw": "{{baseUrl}}/profile/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
-  "variable": []
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{medicalServiceUrl}}",
+      "type": "string"
+    }
+  ]
 }
