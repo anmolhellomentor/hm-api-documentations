@@ -2,6 +2,22 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-03 · planned · a707a68 (feat/resources-hub-backend)
+### resource-service
+New spec `openapi/resource-service.yaml` and collection `postman/resource-service.postman_collection.json`.
+All routes are **planned, not in code yet** (`x-status: planned`), from the Resources Hub backend plan §12
+and the v1 schema (a707a68 feat: resources-hub resource-service add v1 tables for hub data).
+Admin auth for POST routes is TBD.
+- Added (planned) `POST /v2/resources/sources` (A1)
+- Added (planned) `POST /v2/resources` (A2)
+- Added (planned) `POST /v2/resources/communities` (A3)
+- Added (planned) `POST /v2/resources/{id}/save` (A4)
+- Added (planned) `GET /v2/resources/home` (B1)
+- Added (planned) `GET /v2/resources` (B2)
+- Added (planned) `GET /v2/resources/saved` (B3)
+- Added (planned) `GET /v2/resources/communities` (B4)
+- Added (planned) `DELETE /v2/resources/{id}/save` (C1)
+
 ## 2026-11-30 · 7c03602..644f454
 - No API changes. The only commit in range that touches tracked paths changes frontend UI only
   (f2d00c0 fix(v2-ui-kit): align radio dropdown menu with design system).

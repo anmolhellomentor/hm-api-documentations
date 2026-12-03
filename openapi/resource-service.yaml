@@ -1,0 +1,688 @@
+openapi: 3.0.3
+info:
+  title: HelloMentor resource-service API
+  version: a707a68
+  description: |
+    resource-service API. **Resources Hub v1 (`/v2/resources`) is PLANNED and not yet implemented.**
+    Every operation tagged `resources-hub` carries `x-status: planned`. The shapes come from the
+    Resources Hub backend plan (sections 5 and 12) and the v1 Drizzle schema
+    (`apps/resource-service/src/drizzle/schemas/resources-hub.schema.ts`, source commit a707a68,
+    branch feat/resources-hub-backend). They may change when the routes are built.
+
+    Service mount: `/v2/resources`. Through the gateway: `/resource/v2/resources`, so set
+    `baseUrl` to the gateway URL ending in `/resource`.
+
+    Auth: student routes use a bearer access token. The `home` and list routes accept an
+    optional token, which fills in `isSaved` and `savedCount`. Admin POST routes: **admin auth TBD**
+    (proposal: dashboard admin check or an internal API key header). They are documented with
+    the placeholder `adminKey` scheme.
+servers:
+  - url: '{baseUrl}'
+    variables:
+      baseUrl:
+        default: http://localhost
+        description: Gateway URL ending in /resource (or the service root when called directly)
+tags:
+  - name: resources-hub
+    description: Resources Hub v1 (planned)
+paths:
+  /v2/resources/sources:
+    post:
+      tags: [resources-hub]
+      operationId: createSource
+      x-status: planned
+      x-build-step: A1
+      summary: Create a source registry entry (planned)
+      description: 'Planned. Writes `source_registry`. Admin auth TBD.'
+      security:
+        - adminKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSourceBody'
+      responses:
+        '201':
+          description: Source created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Source'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /v2/resources:
+    post:
+      tags: [resources-hub]
+      operationId: createResource
+      x-status: planned
+      x-build-step: A2
+      summary: Create a resource with its collections (planned)
+      description: |
+        Planned. Writes `resources` and `resource_collections` in one transaction. Admin auth TBD.
+        An unknown `sourceId` returns 400. A duplicate `slug` returns 409.
+      security:
+        - adminKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateResourceBody'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ResourceCard'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    get:
+      tags: [resources-hub]
+      operationId: listResources
+      x-status: planned
+      x-build-step: B2
+      summary: List resources with filters and cursor paging (planned)
+      description: 'Planned. Optional auth: with a token, `isSaved` is filled in.'
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Phase'
+        - $ref: '#/components/parameters/Year'
+        - name: section
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/CollectionKey'
+        - name: q
+          in: query
+          required: false
+          description: Title search
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Resource page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ResourceList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/communities:
+    post:
+      tags: [resources-hub]
+      operationId: createCommunity
+      x-status: planned
+      x-build-step: A3
+      summary: Create a community invite (planned)
+      description: 'Planned. Writes `communities`. `status` defaults to `active`. Admin auth TBD.'
+      security:
+        - adminKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommunityBody'
+      responses:
+        '201':
+          description: Community created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CommunityCard'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+    get:
+      tags: [resources-hub]
+      operationId: listCommunities
+      x-status: planned
+      x-build-step: B4
+      summary: List active, verified, unexpired communities (planned)
+      description: Planned. Public.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Phase'
+        - name: state
+          in: query
+          required: false
+          description: State code
+          schema:
+            type: string
+            maxLength: 8
+      responses:
+        '200':
+          description: Communities
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CommunityList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/home:
+    get:
+      tags: [resources-hub]
+      operationId: getHubHome
+      x-status: planned
+      x-build-step: B1
+      summary: Hub home with section previews (planned)
+      description: |
+        Planned. Optional auth: with a token, `isSaved` and `savedCount` are filled in. When
+        logged out, `isSaved` is false.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Phase'
+        - $ref: '#/components/parameters/Year'
+      responses:
+        '200':
+          description: Hub home
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/HubHome'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/saved:
+    get:
+      tags: [resources-hub]
+      operationId: listSavedResources
+      x-status: planned
+      x-build-step: B3
+      summary: List the student's saved resources, newest first (planned)
+      description: 'Planned. Sent with `Cache-Control: no-store`.'
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Phase'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Saved resources
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ResourceList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v2/resources/{id}/save:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [resources-hub]
+      operationId: saveResource
+      x-status: planned
+      x-build-step: A4
+      summary: Save a resource for the student (planned)
+      description: |
+        Planned. Idempotent: a second call keeps the first `saved_at`. An unpublished or unknown id
+        returns 404. Sent with `Cache-Control: no-store`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SaveState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [resources-hub]
+      operationId: unsaveResource
+      x-status: planned
+      x-build-step: C1
+      summary: Unsave a resource (planned)
+      description: 'Planned. Clears `saved_at` and keeps the row. Sent with `Cache-Control: no-store`.'
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SaveState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    adminKey:
+      type: apiKey
+      in: header
+      name: x-admin-key
+      description: Placeholder only. Admin auth for Resources Hub POST routes is TBD.
+  parameters:
+    Phase:
+      name: phase
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Phase'
+    Year:
+      name: year
+      in: query
+      required: false
+      schema:
+        type: integer
+        example: 2027
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from `nextCursor` (sorted by priority, id)
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+  responses:
+    ValidationError:
+      description: VALIDATION_ERROR or INVALID_FILTER
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: RESOURCE_UNAVAILABLE
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Duplicate (resource slug, or source authorityId + canonicalHost)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    SaveState:
+      description: Save state
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiEnvelope'
+              - type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SaveState'
+  schemas:
+    ApiEnvelope:
+      type: object
+      required: [success, code, status, message, data, errors]
+      properties:
+        success:
+          type: boolean
+        code:
+          type: integer
+          example: 200
+        status:
+          type: string
+          example: OK
+        message:
+          type: string
+        data:
+          nullable: true
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorItem'
+    ApiError:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            success:
+              type: boolean
+              example: false
+            status:
+              type: string
+              enum: [VALIDATION_ERROR, INVALID_FILTER, UNAUTHORIZED, RESOURCE_UNAVAILABLE, CONFLICT]
+    ErrorItem:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+        retryable:
+          type: boolean
+    Phase:
+      type: string
+      enum: [pre, post]
+    ResourceType:
+      type: string
+      enum: [video, book, paper, link, notice, study, formula]
+    PublishStatus:
+      type: string
+      enum: [draft, published, unpublished]
+    CollectionKey:
+      type: string
+      enum:
+        - official-exam-links
+        - news-updates
+        - learning-library
+        - reference-books
+        - pyqs-papers
+        - study-resources
+        - formula-quick-revision
+        - hm-communities
+    CreateSourceBody:
+      type: object
+      required: [authorityId, name, canonicalHost, approvedUrl]
+      properties:
+        authorityId:
+          type: string
+          maxLength: 64
+          example: nta
+        name:
+          type: string
+          maxLength: 200
+          example: National Testing Agency
+        canonicalHost:
+          type: string
+          maxLength: 255
+          example: example.org
+        approvedUrl:
+          type: string
+          format: uri
+          example: https://example.org/neet
+    Source:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorityId:
+          type: string
+        name:
+          type: string
+        canonicalHost:
+          type: string
+        approvedUrl:
+          type: string
+        checkedAt:
+          type: string
+          format: date-time
+          nullable: true
+        linkStatus:
+          type: string
+          example: unknown
+    CreateResourceBody:
+      type: object
+      required: [slug, type, phases, title, publishStatus, collections]
+      properties:
+        slug:
+          type: string
+          maxLength: 200
+          example: neet-2027-information-bulletin
+        type:
+          $ref: '#/components/schemas/ResourceType'
+        phases:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Phase'
+        years:
+          type: array
+          items:
+            type: integer
+          example: [2027]
+        isEvergreen:
+          type: boolean
+          default: false
+        title:
+          type: string
+          maxLength: 300
+        summary:
+          type: string
+          nullable: true
+        thumbnailUrl:
+          type: string
+          format: uri
+          nullable: true
+        ctaUrl:
+          type: string
+          format: uri
+          nullable: true
+        sourceId:
+          type: string
+          format: uuid
+          nullable: true
+        badges:
+          type: array
+          items:
+            type: string
+        publishStatus:
+          $ref: '#/components/schemas/PublishStatus'
+        priority:
+          type: integer
+          default: 0
+        collections:
+          type: array
+          items:
+            type: object
+            required: [key]
+            properties:
+              key:
+                $ref: '#/components/schemas/CollectionKey'
+              sortOrder:
+                type: integer
+                default: 0
+    CreateCommunityBody:
+      type: object
+      required: [name, platform, phase, languages, inviteUrl]
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        platform:
+          type: string
+          maxLength: 32
+          example: telegram
+        cohort:
+          type: string
+          maxLength: 64
+          nullable: true
+        phase:
+          $ref: '#/components/schemas/Phase'
+        stateCode:
+          type: string
+          maxLength: 8
+          nullable: true
+        languages:
+          type: array
+          items:
+            type: string
+          example: [en, hi]
+        inviteUrl:
+          type: string
+          format: uri
+        ownerVerified:
+          type: boolean
+          default: false
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    ResourceCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        type:
+          $ref: '#/components/schemas/ResourceType'
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        thumbnailUrl:
+          type: string
+          nullable: true
+        ctaUrl:
+          type: string
+          nullable: true
+        badges:
+          type: array
+          items:
+            type: string
+        isSaved:
+          type: boolean
+    CommunityCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        platform:
+          type: string
+        cohort:
+          type: string
+          nullable: true
+        stateCode:
+          type: string
+          nullable: true
+        languages:
+          type: array
+          items:
+            type: string
+        inviteUrl:
+          type: string
+    CommunityList:
+      type: object
+      properties:
+        totalCount:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityCard'
+    ResourceList:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceCard'
+        nextCursor:
+          type: string
+          nullable: true
+    HubHome:
+      type: object
+      properties:
+        phase:
+          $ref: '#/components/schemas/Phase'
+        year:
+          type: integer
+        savedCount:
+          type: integer
+        sourcesLastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                $ref: '#/components/schemas/CollectionKey'
+              totalCount:
+                type: integer
+              items:
+                type: array
+                maxItems: 4
+                items:
+                  $ref: '#/components/schemas/ResourceCard'
+        communities:
+          $ref: '#/components/schemas/CommunityList'
+    SaveState:
+      type: object
+      properties:
+        resourceId:
+          type: string
+          format: uuid
+        saved:
+          type: boolean
+        savedCounts:
+          type: object
+          properties:
+            pre:
+              type: integer
+            post:
+              type: integer

@@ -1,0 +1,430 @@
+{
+  "info": {
+    "_postman_id": "35b0cb91-babb-509b-af57-8e7c27d1681c",
+    "name": "HelloMentor resource-service (Resources Hub v1, PLANNED)",
+    "description": "Resources Hub v1 routes are PLANNED and not yet implemented; requests will 404 until built. Source: plan section 12, schema at hm a707a68. baseUrl = gateway URL ending in /resource. Admin POST auth is TBD; x-admin-key / {{adminKey}} is a placeholder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{resourceServiceUrl}}",
+      "type": "string"
+    },
+    {
+      "key": "adminKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sourceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "resourceId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "_postman_id": "c91f2c6c-e1d8-552f-ab7a-2ca2978a0716",
+      "name": "Resources Hub · A push data (POST)",
+      "description": "Build order A1–A4.",
+      "item": [
+        {
+          "_postman_id": "378e9745-f317-597a-ac03-093222775d0f",
+          "name": "A1 Create source (planned)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/sources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "sources"
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Admin auth TBD (x-admin-key is a placeholder). Duplicate authorityId + canonicalHost returns 409.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "x-admin-key",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminKey}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorityId\": \"nta\",\n  \"name\": \"National Testing Agency\",\n  \"canonicalHost\": \"example.org\",\n  \"approvedUrl\": \"https://example.org/neet\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "8d173e1f-8983-55c2-ace9-5f4bb97583a1",
+          "name": "A2 Create resource (planned)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources"
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Admin auth TBD. Writes resources + resource_collections. Unknown sourceId returns 400; duplicate slug returns 409. Set {{sourceId}} from A1.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "x-admin-key",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminKey}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"neet-2027-information-bulletin\",\n  \"type\": \"notice\",\n  \"phases\": [\n    \"pre\"\n  ],\n  \"years\": [\n    2027\n  ],\n  \"isEvergreen\": false,\n  \"title\": \"NEET 2027 information bulletin\",\n  \"summary\": \"Official bulletin with dates and eligibility.\",\n  \"thumbnailUrl\": null,\n  \"ctaUrl\": \"https://example.org/neet/bulletin.pdf\",\n  \"sourceId\": \"{{sourceId}}\",\n  \"badges\": [\n    \"Official\"\n  ],\n  \"publishStatus\": \"published\",\n  \"priority\": 10,\n  \"collections\": [\n    {\n      \"key\": \"official-exam-links\",\n      \"sortOrder\": 1\n    },\n    {\n      \"key\": \"news-updates\",\n      \"sortOrder\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "142ceb21-89de-5a7c-a538-c7b2bc44c2de",
+          "name": "A3 Create community (planned)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/communities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "communities"
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Admin auth TBD. status defaults to active.",
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "x-admin-key",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{adminKey}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"NEET 2027 Aspirants\",\n  \"platform\": \"telegram\",\n  \"cohort\": \"neet-2027\",\n  \"phase\": \"pre\",\n  \"stateCode\": \"MH\",\n  \"languages\": [\n    \"en\",\n    \"hi\"\n  ],\n  \"inviteUrl\": \"https://example.org/invite/placeholder\",\n  \"ownerVerified\": true,\n  \"expiresAt\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "c566592a-46fc-5a83-ab8a-02f1e913d116",
+          "name": "A4 Save resource (planned)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/{{resourceId}}/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "{{resourceId}}",
+                "save"
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Student token. Idempotent (keeps first saved_at). Unpublished/unknown id returns 404 RESOURCE_UNAVAILABLE. Returns {resourceId, saved, savedCounts:{pre,post}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "_postman_id": "d4c4bd23-5e3c-5e22-aff6-5715b14a0ce3",
+      "name": "Resources Hub · B get data (GET)",
+      "description": "Build order B1–B4.",
+      "item": [
+        {
+          "_postman_id": "73f51bef-17f8-51f1-a088-2766effb7e2c",
+          "name": "B1 Hub home (planned)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/home?phase=pre&year=2027",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "home"
+              ],
+              "query": [
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "disabled": false
+                },
+                {
+                  "key": "year",
+                  "value": "2027",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Optional token (fills isSaved, savedCount). Returns phase, year, savedCount, sourcesLastVerifiedAt, sections[{key,totalCount,items}], communities{totalCount,items}."
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "1152074c-d172-55c9-a94d-00aa68a28a2a",
+          "name": "B2 List resources (planned)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources?phase=pre&year=2027&section=official-exam-links&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources"
+              ],
+              "query": [
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "disabled": false
+                },
+                {
+                  "key": "year",
+                  "value": "2027",
+                  "disabled": false
+                },
+                {
+                  "key": "section",
+                  "value": "official-exam-links",
+                  "disabled": false
+                },
+                {
+                  "key": "q",
+                  "value": "bulletin",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Optional token. Returns {total, items, nextCursor}. limit max 50."
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "504c0710-a11f-590f-a9ad-94d20ffbff55",
+          "name": "B3 Saved resources (planned)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved?phase=pre&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved"
+              ],
+              "query": [
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "disabled": false
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Student token. Newest first. Returns {total, items, nextCursor}."
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "89f2a9ee-126f-5db1-ac89-2e6904f74f15",
+          "name": "B4 Communities (planned)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/communities?phase=pre",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "communities"
+              ],
+              "query": [
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "disabled": false
+                },
+                {
+                  "key": "state",
+                  "value": "MH",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Public. Active, verified, unexpired invites.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "_postman_id": "6a8016a6-a8b9-5919-a8ae-b14764fd320c",
+      "name": "Resources Hub · C change / remove",
+      "description": "Build order C1. C2 (PATCH) not yet specified.",
+      "item": [
+        {
+          "_postman_id": "0e39f90f-b318-5abc-a510-b7091bad0dda",
+          "name": "C1 Unsave resource (planned)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/{{resourceId}}/save",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "{{resourceId}}",
+                "save"
+              ]
+            },
+            "description": "PLANNED, not yet implemented. Student token. Clears saved_at, keeps the row."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
