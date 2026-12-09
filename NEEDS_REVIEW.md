@@ -2,18 +2,105 @@
 
 Open questions where the code did not fully determine a request or response shape.
 
+## resource-service (sync @ 0dda248)
+
+- [ ] (sync @ ebf5db3) `GET /v2/resources/news-updates/{slug}` (`getNewsUpdateController`) and
+  schema `NewsUpdateDetail` are documented from the hm working tree but are not on
+  `origin/development` (029217fb added only the list route). Keep them until the route lands, or
+  say if they should be removed.
+
+- [ ] (sync @ f2b4f49) The upcoming-webinars routes are now in code, but they arrived inside
+  f9725723, a commit labelled `medical-portal`. The changelog cites that commit. The esteem-parents
+  routes are still not in hm at f2b4f49, so the item below stays open.
+
+- [ ] Admin write routes (`POST /v2/resources/sources`, `/v2/resources`, `/v2/resources/communities`)
+  are documented. They are guarded only by a shared `x-admin-key`, which the code calls temporary
+  (apps/resource-service/src/middlewares/verify-admin-key.ts:17). They return 503 when the key is
+  unset. If they are disabled in production or should stay internal, say so and I'll remove them.
+- [ ] `openapi/resource-service.yaml` has uncommitted `/api/v5/webinar/esteem-parents/*` paths (5 ops,
+  tag `webinars`), and the collection has a matching folder. These routes are **not** in hm at
+  0dda248 (no esteem-parent router in apps/resource-service). They cause the remaining 5 lint errors
+  (`security-defined`: no `security` set). I left them untouched. Add `security`, or remove them
+  until the routes land.
+- [ ] Postman items in the "Webinars · Esteem parents" folder have no `_postman_id`.
+- [ ] `POST /v2/resources/communities`: `status` is not set by the code; it comes from the DB
+  default (apps/resource-service/src/components/resources-hub/resources-hub.service.ts:186-197).
+  The response documents the enum `active|full|expired|revoked` from resources-hub.type.ts:105.
+
+## auth-service (sync @ 076883c)
+
+- [ ] `PATCH /v2/users/me/personal-info` and `PATCH /v2/users/me/preferences` are not documented. The
+  auth-service spec is partial and covers only the two GETs. Since ecb05bbd they can also return 502
+  `ZOHO_SYNC_FAILED` (apps/auth-service/src/helpers/zoho-profile-adapter.ts:31-32, :73, :96). Should
+  they be added now, or wait for an auth-service baseline?
+
+## medical-service (sync @ 70ed34f): book-session cancel / reschedule
+
+- [ ] No migration in 46a43b0..70ed34f adds `booking_id`, `status` and `cancel_reason` to
+  `book_sessions` (book-sessions.schema.ts:32-34). Until one runs, `get-sessions`, cancel,
+  reschedule and the `createAppointment` insert will fail with 500.
+- [ ] Reschedule saves the date part of Zoho's `start_time` (`10-Dec-2026`) straight into the
+  `appointment_date` date column (book-session.service.ts, `rescheduleAppointment`, the
+  `split(' ')` before the UPDATE). Postgres usually parses that format, but please confirm it does
+  under the DB's `DateStyle`.
+- [ ] `ZohoAppointmentReturnValue` (the `data` on cancel and reschedule) is a partial schema. Only
+  `status`, `message`, `booking_id` and `start_time` are typed (book-session.type.ts:55-62).
+- [ ] Cancelled sessions are still returned by `GET /sessions/get-sessions` (no status filter).
+  Documented as-is.
+
+## medical-service (sync @ 46a43b0): cutoff-allotments
+
+- [ ] Response shapes for all three routes come from the TS types in cutoff-allotments.type.ts.
+  At runtime the service checks only a few keys before passing the upstream payload through
+  (cutoff-allotments.service.ts:16-25): `years` and `states` for filter-options, `data` and
+  `pagination` for list, `id` for allotment records. Other fields are not checked, so the
+  documented schemas are only as reliable as the upstream source.
+- [ ] Plan gating reads `subscriptionPlans` from the JWT user (subscription-plan.utils.ts:36).
+  A token with no recognised plan counts as `free`. Does auth-service put `subscriptionPlans` in
+  the access token? If not, every user is treated as free and gets 403 when they send filters.
+- [ ] `POST /cutoff-allotments/list` requires both `degreeTypeId` (uuid[]) and `degreeType`
+  (`UG`/`PG`[]) (cutoff-allotments.validations.ts:46, :80). Is the overlap intended?
+  `rankRange`/`feeRange` values allow a minimum of `-2` (validations.ts:39). What does a negative
+  value mean? It looks like an upstream sentinel.
+
+## medical-service (sync @ 833e179): leaderboard
+
+- [ ] The `leaderboard` module (mounted at `/leaderboard` after `verifyAccessToken`, app.ts:171)
+  was never documented. The baseline and later syncs missed it. Only the new
+  `GET /leaderboard/events` is in the spec now. The other routes in leaderboard.routes.ts (get
+  leaderboard, preferences, friend requests send/respond, remove friend, notifications list/read)
+  need a module baseline. Should I run one?
+- [ ] `GET /leaderboard/events` needs a bearer header. Browser `EventSource` can't send one, so
+  clients must use a fetch-based SSE reader. Check how `useLeaderboardEvents.ts` in medical-portal
+  authenticates, and check that the gateway/ALB doesn't buffer the stream.
+- [ ] `LeaderboardSseEvent` is only described in the text, not referenced by the
+  `text/event-stream` schema, so lint warns `no-unused-components`.
+
+## medical-service (sync @ 7361f64): book-session
+
+- [ ] (sync @ abd7c70) `GET /sessions/get-sessions` is now filtered by `user_id` (596ea4d), so the
+  "returns every student's booking" item is resolved. Rows saved before 596ea4d have
+  `user_id = NULL` (`userId: uuid('user_id')` is nullable, book-sessions.schema.ts:19) and no
+  migration in the range backfills them, so they are no longer returned to anyone. Is a backfill
+  planned? Also, the `user_id` column and index need a migration; I found none between 7361f64 and
+  abd7c70.
+- [ ] `POST /sessions/zoho-book-session` sends **no response** (the request hangs) when Leads answers 200
+  with no rows and Accounts doesn't answer 204 (book-session.service.ts:303, :349;
+  book-session.controller.ts:52). The code says this copies the old flow. Documented as a caveat.
+- [ ] Partial schemas, because the code passes Zoho responses through untyped:
+  `POST /sessions/createAppointment` `data` is the raw Zoho Bookings response
+  (book-session.service.ts:450-454), and `GET /sessions/fetchAvailableSlots` `data.availableSlots` is
+  Zoho's `returnvalue` (book-session.service.ts:373-377, typed `unknown`). `selected_date` format is
+  not validated; it goes straight to Zoho.
+
+## medical-service (sync @ dfb9199)
+
+- [ ] `POST /speedlabs/session`: errors raised by the auth-service client (`fetchPersonalInfo`,
+  `fetchUserPreferences` in apps/medical-service/src/components/profile/auth-service.client.ts) are not
+  listed individually; only 500 is documented for them. Also, speedlabs.controller.ts:13 has a leftover
+  `console.log('user', user)` that logs the JWT user payload.
+
 ## medical-service (baseline @ 81aac72)
-
-### Postman IDs
-- [ ] `DELETE /study-plan/schedules/:scheduleId` (postman/medical-service.postman_collection.json) got
-  `_postman_id` = UUIDv5(collection `_postman_id`, "DELETE /study-plan/schedules/:scheduleId"). I couldn't
-  reproduce the scheme behind the existing IDs. If a generator script exists, regenerate with it, or
-  confirm this scheme for future routes.
-
-### Pre-release
-- [ ] `GET /profile/me` is documented from 98fe238 on `feat/users-me-get`, pending merge to development.
-  When the next sync sees it on origin/development, confirm the merged code still matches and update
-  the CHANGELOG range if the hash changes (squash/rebase). `_postman_id` uses the same UUIDv5 scheme as above.
 
 ### Not documented, please confirm
 - [ ] `POST /predict-rank-score/upload` (apps/medical-service/src/components/predictor-rank-score/predictor-rank-score.routes.ts:24): left out as rank/score data loader (Excel seed upload), unauthenticated.

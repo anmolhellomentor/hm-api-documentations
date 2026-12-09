@@ -2,6 +2,183 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-09 · 70ed34f..ebf5db3
+### resource-service
+- Added `GET /v2/resources/news-updates` is now on `origin/development` (029217fb feat:
+  news-updates resource-service add list endpoint). Public, mounted before `/v2/resources`. The
+  spec written earlier from the working tree matches the committed query params, validation
+  messages and `NewsUpdateList` shape; no change to the path. `GET /v2/resources/news-updates/{slug}`
+  is still not committed in hm and stays documented as working-tree only.
+### medical-service
+- No route change. a9a36e95 (docs: dream-college medical-service add swagger docs) adds in-repo
+  OpenAPI docs for `/dream-college`; the 5 routes (`GET /dream-college`, `PUT /dream-college`,
+  `GET /dream-college/filters`, `GET /dream-college/colleges`, `GET /dream-college/seat-analysis`)
+  were already documented here and were re-checked against the router, validations and types at
+  ebf5db3 with no differences.
+
+## 2026-12-09 · 46a43b0..70ed34f
+### medical-service
+- Added `PATCH /sessions/{sessionId}/cancel` (8171d17b feat: medical-service cancel and
+  reschedule guidance sessions): cancels in Zoho Bookings and sets `status = cancelled`. Optional
+  body `cancel_reason` (≤500 chars) (82d734a7 feat: medical-service store a cancel reason on
+  cancelled sessions).
+- Added `PATCH /sessions/{sessionId}/reschedule` (8171d17b): body `start_time`
+  (`dd-MMM-yyyy HH:mm:ss`, required) and optional `staff_id`.
+- Errors on both: 404 `Session not found`, 409 `CONFLICT` (already cancelled, or no Zoho booking
+  id), 400 on Zoho `failure`, 500 (8171d17b). New response `SessionNotChangeable`.
+- Changed `GET /sessions/get-sessions`: `BookSession` now includes `booking_id`, `status`
+  (`upcoming`|`cancelled`) (8171d17b) and `cancel_reason` (82d734a7).
+- New schemas `CancelAppointmentBody`, `RescheduleAppointmentBody`, `ZohoAppointmentReturnValue`.
+- Postman: 2 new requests in the `book-session` folder.
+
+## 2026-12-09 · 833e179..46a43b0
+### medical-service
+New module `cutoff-allotments`, mounted at `/cutoff-allotments` after `verifyAccessToken` (ff9053b0).
+It proxies the upstream closing-rank data source. The rest of the range is medical-portal and
+v2-ui-kit work with no API effect.
+- Added `POST /cutoff-allotments/filter-options` (ff9053b0 feat: add cut-off and allotments
+  router): dropdown options for the selection. Body `CutoffFilterRequest` (dae8f2fb).
+- Added `POST /cutoff-allotments/list` (ff9053b0): paginated cut-off rows with per-round
+  `value_array`. Body adds `sort`, `page`, `limit` (≤100), `degreeType`, `isInicetCounselling`,
+  plus optional `rankRange` and `feeRange` (dae8f2fb).
+- Added `POST /cutoff-allotments/allotment-records` (ff9053b0): `[{ id, rank }]` behind one
+  cut-off cell.
+- Errors: 403 `PLAN_UPGRADE_REQUIRED` for free-plan users who send filters, on filter-options and
+  list (3f2251e6, 5e6b1c33). 502 `DEV_TOOL_UNAVAILABLE` / `DEV_TOOL_BAD_RESPONSE` and 503
+  `DEV_TOOL_NOT_CONFIGURED` on all three (5842b644, 3f2251e6).
+- New tag `cutoff-allotments`. New schemas `CutoffFilterRequest`, `CutoffListRequest`,
+  `CutoffNumberRange`, `CutoffFilterOptions`, `CutoffRow`, `CutoffIdName`, `CutoffNumericValue`
+  (7c926b44). New responses `CutoffSourceError` and `CutoffSourceNotConfigured`.
+- Postman: new folder `cutoff-allotments` with the 3 requests and example bodies.
+
+## 2026-12-09 · f2b4f49..833e179
+### medical-service
+Merged in PR #272 (833e179). 8b6c435 (docker-compose env) has no API effect.
+- Added `GET /leaderboard/events` (df7db77 feat: added the leaderboard notifications): bearer-auth
+  Server-Sent Events stream (`text/event-stream`, not the envelope), with a 25 s `: ping`
+  heartbeat. Event types are `FRIEND_REQUEST_RECEIVED`, `FRIEND_REQUEST_ACCEPTED`,
+  `FRIEND_REQUEST_DECLINED`, `FRIEND_REQUEST_CANCELLED`, `FRIEND_REMOVED` and `NOTIFICATION_READ`.
+  Adds the schema `LeaderboardSseEvent` and the tag `leaderboard`.
+- Behaviour (df7db77): the friend-request send, accept, decline and cancel routes, plus remove
+  friend and mark notification read, now publish these events. Their request and response shapes
+  are unchanged.
+- Postman: new folder `leaderboard` with `GET /leaderboard/events`.
+
+## 2026-12-09 · news updates (uncommitted in hm)
+### resource-service
+From the hm working tree (branch `feat/resources-hub-resources-changes`, not yet committed), so no
+synced commit is recorded. Schema from 9d5831d5 (feat: news-updates resource-service add news
+updates schema), migration `0004_cute_ogun` (5d97dc4b).
+- Added `GET /v2/resources/news-updates` (public). Query `exam`, `search`, `noticeTypes`, `sources`,
+  `status`, `years`, `sort`, `page`, `limit`; returns `{ items, total, page, limit, filterCounts }`
+  with `filterCounts` for `noticeTypes`, `sources`, `status` and `years`. New schemas `NewsUpdate`
+  and `NewsUpdateList`.
+- Added `GET /v2/resources/news-updates/{slug}` (public). Path `slug` 1–160 chars, lowercase
+  kebab-case; returns `{ news, related }` with up to 3 related updates (same exam, active, same
+  status first, then relevance order). 404 `NEWS_UPDATE_NOT_FOUND` (added to the `ApiError`
+  status enum). New schema `NewsUpdateDetail`.
+- Postman: new folder "News updates" with requests "N1 List news updates" (saved 200 example) and
+  "N2 Get news update" (saved 200 and 404 examples).
+
+## 2026-12-09 · abd7c70..f2b4f49
+### resource-service
+Merged in PR #271 (f2b4f49). This confirms the two working-tree entries below ("official exam
+links" and "webinars port"). The code at f2b4f49 matches the documented shapes, so their paths
+have no schema change.
+- Added `GET /api/v5/webinar/upcomingwebinars/get-upcomingwebinars` (f9725723 feat: resources
+  medical-portal render start here sections from mocks; mounted in resource-service app.ts)
+- Added `POST /api/v5/webinar/upcomingwebinars/register-for-upcomingwebinar` (f9725723)
+- Added `GET /v2/resources/official-exam-links` (d45f1b4 feat: official-exam-links
+  resource-service add list endpoint)
+- Added `GET /v2/resources/official-exam-links/{slug}` (6166b92 feat: official-exam-links
+  resource-service add detail endpoint)
+- Changed gateway prefix for every resource-service route: `/resource-service/*` (was documented as
+  `/resource`; the old proxy was commented out). `baseUrl` descriptions updated in spec and
+  collection (85a4f7e feat: gateway gateway-service proxy resource-service routes)
+- No API changes: e4cbb19, ae2086a (official exam links schema and migration `0003`), 9d5831d,
+  5d97dc4 (news-updates schema and migration `0004`, no routes yet).
+
+## 2026-12-08 · official exam links (uncommitted in hm)
+### resource-service
+From the hm working tree (branch `feat/legacy-db-migration-webinars`, not yet committed), so no synced
+commit is recorded. Schema from 44df6ee3 (feat: official-exam-links resource-service add official exam
+links schema), migration `0003_peaceful_next_avengers` (1c11ffbf).
+- Added `GET /v2/resources/official-exam-links` (public). Query `exam`, `search`, `status`, `years`,
+  `sort`, `page`, `limit`; returns `{ items, total, page, limit, filterCounts }`.
+- Added `GET /v2/resources/official-exam-links/{slug}` (public). Slug 1-160 chars, kebab-case; returns
+  `{ link, related }` (up to 3 related active links for the same exam); 404
+  `OFFICIAL_EXAM_LINK_NOT_FOUND` for unknown or inactive slugs. New schema `OfficialExamLinkDetail`.
+- Postman: new folder "Official exam links" with request "E1 List official exam links" and a saved
+  200 example.
+- Postman: added "E2 Get official exam link" with saved 200 and 404 examples.
+
+## 2026-12-08 · 7361f64..abd7c70
+### medical-service
+Merged in PR #270 (abd7c70). 9d29e9a (fix: stop caching a failed Zoho token refresh) has no
+request/response shape change.
+- Changed `GET /sessions/get-sessions`: now returns only the caller's own bookings
+  (`WHERE user_id = <token user>`), newest first. It used to return all rows (596ea4d feat:
+  medical-service tie book sessions to the authenticated user)
+- Changed `POST /sessions/createAppointment`: the saved booking now records the caller's user id
+  (596ea4d)
+
+## 2026-12-08 · aa4c57a..7361f64
+### medical-service
+New `book-session` module mounted at `/sessions` (bearer auth). It handles guidance-session booking
+through Zoho CRM and Zoho Bookings. Service code arrived in 19923a7, da83566, 080024f, 8886145 and
+b4ff858. 8460e89 (pg library bump) has no API effect.
+- Added `POST /sessions/zoho-book-session` (3a3637e feat: medical-service expose /sessions book
+  session routes)
+- Added `POST /sessions/createAppointment` (3a3637e)
+- Added `GET /sessions/fetchAvailableSlots` (3a3637e)
+- Added `GET /sessions/fetchMonthAvailability` (3a3637e; service from b4ff858)
+- Added `GET /sessions/get-sessions` (3a3637e)
+
+## 2026-12-07 · 0dda248..7de9984
+No API changes. b19fea6 (feat: added auto notigication) only touches medical-portal and
+`libs/v2-ui-kit` (phone-input country list), so no service request or response types changed.
+
+## 2026-12-07 · webinars port (uncommitted in hm)
+### resource-service
+- Added `GET /api/v5/webinar/upcomingwebinars/get-upcomingwebinars` (public, legacy v5 path).
+- Added `POST /api/v5/webinar/upcomingwebinars/register-for-upcomingwebinar` (public; LeadSquared
+  push not ported).
+- Postman collection renamed to "HelloMentor resource-service" (was "... (Resources Hub v1)");
+  new folder "Webinars · Upcoming", new variable `webinarId`.
+
+## 2026-12-07 · 4cc6ad1..0dda248
+### resource-service
+Resources Hub write routes are now in code (mounted at `/v2/resources` by 5a42547). They are no longer
+`x-status: planned`, and their shapes and errors come from code. Admin routes use the `x-admin-key`
+header (`verifyAdminKey`).
+- Changed `POST /v2/resources/sources`: implemented. Body adds patterns and min lengths;
+  `approvedUrl` must be on `canonicalHost`. Response `Source` adds `createdAt`. Errors: 409
+  `DUPLICATE_SOURCE`, 401, 503 `ADMIN_KEY_NOT_CONFIGURED`
+  (5f4da67 feat: resources-hub resource-service add create source endpoint)
+- Changed `POST /v2/resources`: implemented. `publishStatus` is now optional (default `draft`).
+  `years` and `isEvergreen` exclude each other; limits added for badges, priority and collections.
+  `hm-communities` is rejected. Response is the full `Resource` record. Errors: 400 `INVALID_SOURCE`,
+  409 `DUPLICATE_SLUG` (942ef80 feat: resources-hub resource-service add create resource endpoint)
+- Changed `POST /v2/resources/communities`: implemented. `languages` is now optional; `stateCode`
+  pattern `KA`/`IN-KA`; `expiresAt` must be in the future. Response is the full `Community` record
+  (4fd4493 feat: resources-hub resource-service add create community endpoint)
+- Changed `POST /v2/resources/{id}/save`: implemented. Response `data` is now
+  `{ resourceId, savedAt }`. Errors: 404 `RESOURCE_NOT_FOUND`, 400 for a non-UUID id
+  (509cedc feat: resources-hub resource-service add save resource endpoint)
+- No API changes: 91b35d2 and 570c492 (webinars legacy tables schema and migration) touch only the schema.
+- Still planned (not in code): `GET /v2/resources/home`, `GET /v2/resources`, `GET /v2/resources/saved`,
+  `GET /v2/resources/communities`, `DELETE /v2/resources/{id}/save`.
+
+## 2026-12-07 · 165ff71..4cc6ad1
+### medical-service
+- No API changes. 9fca0d9 (feat: added the viewable bugs, merged in 4cc6ad1) adds only a comment in
+  `leaderboard.controllers.ts`. The rest of the commit changes the frontend and `libs/v2-ui-kit` UI.
+
+## 2026-12-03 · 1b8dc26..165ff71
+### resource-service
+- No API changes. a707a68 (merged in 165ff71) adds only the Drizzle schema and migration
+  `0001_motionless_quasar`. No router, validation or type changes. Planned routes stay `x-status: planned`.
+
 ## 2026-12-03 · planned · a707a68 (feat/resources-hub-backend)
 ### resource-service
 New spec `openapi/resource-service.yaml` and collection `postman/resource-service.postman_collection.json`.
@@ -17,6 +194,54 @@ Admin auth for POST routes is TBD.
 - Added (planned) `GET /v2/resources/saved` (B3)
 - Added (planned) `GET /v2/resources/communities` (B4)
 - Added (planned) `DELETE /v2/resources/{id}/save` (C1)
+
+## 2026-12-03 · f52b4b3..1b8dc26
+### resource-service
+No spec edits. The only service commit reset the Drizzle migration history to a single baseline,
+with no route or type effect (98dc5a64 chore: migrations resource-service reset drizzle history
+to single baseline). Other commits in range touched only `medical-portal` (resources UI).
+
+## 2026-12-03 · 602a39f..93a9434
+### medical-service
+- Changed `POST /speedlabs/session` — profile now read from auth DB; new error 404 `USER_NOT_FOUND`
+  (eaa51158 feat: refactor personal info retrieval to use auth_db and handle user not found error)
+
+Other commits in range touched only `medical-portal` and `libs/v2-ui-kit` (study plan UI); no API effect.
+
+## 2026-12-02 · 934d000..51e3562
+### workspace
+No spec edits. The only commit in range changed `medical-portal` (leaderboard UI) and
+`libs/v2-ui-kit` (SwitchTab), with no effect on any service (da32193e feat: added leader board fe initial).
+
+## 2026-12-02 · dfb9199..934d000
+### gateway-service
+No spec edits. The only change was a comment in `src/app.ts` (fe1ca032 chore: force restart comment).
+
+## 2026-12-01 · 076883c..dfb9199
+### medical-service
+- Added `POST /speedlabs/session`, which returns a SpeedLabs `launchUrl` and registers the user on first
+  call. Errors: 400 `SPEEDLABS_PHONE_MISSING`, 403 `SPEEDLABS_ACCESS_DENIED`, 502
+  `SPEEDLABS_UNAVAILABLE`, 503 `SPEEDLABS_NOT_CONFIGURED` (f551d2b2 feat: add SpeedLabs session endpoint)
+- No API effect: b2975c73 (speedlabs_registrations migration), 02b30344 (SpeedLabs env config).
+
+## 2026-12-01 · 66257b3..076883c
+### auth-service
+No spec edits. The changed routes are not in the partial auth-service spec yet (see NEEDS_REVIEW.md).
+- Behaviour: `PATCH /v2/users/me/personal-info` and `PATCH /v2/users/me/preferences` now update the
+  Zoho Account before saving. They can return 502 `ZOHO_SYNC_FAILED` ("Could not update your profile
+  right now. Please try again.") and 404 `USER_NOT_FOUND` (ecb05bbd feat: profile auth-service sync
+  profile updates to zoho before saving)
+### medical-service
+- No API changes. 41ac1fa4 adds in-code OpenAPI docs for `GET /profile/me` (profile.docs.ts); routes
+  and shapes are unchanged.
+### gateway-service
+- No API changes (928340a6 chore: gateway restart 1 dec 2026, comment only).
+
+## 2026-11-30 · 644f454..525b892
+### medical-service
+The route documented pre-merge (98fe238 entry below) is now on origin/development as c3ab952 (merged
+in 525b892). Re-checked against the merged code: no shape changes. Version and source now point to it.
+- Added `GET /profile/me` (c3ab952 feat: profile medical-service add merged profile endpoint)
 
 ## 2026-11-30 · 7c03602..644f454
 - No API changes. The only commit in range that touches tracked paths changes frontend UI only
