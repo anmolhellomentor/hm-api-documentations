@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: HelloMentor medical-service API
-  version: 7c03602
+  version: 'ebf5db3'
   description: |-
     REST API of `apps/medical-service` in the HelloMentor monorepo.
 
-    Generated from source commit `7c036026d601b2eb021c5aa00db2064f55aae165` (`origin/development`). All responses use the `ApiEnvelope` shape `{ success, code, status, message, data, errors }` unless an operation says otherwise. Routes mounted after `verifyAccessToken` require `Authorization: Bearer <JWT>`.
+    Generated from source commit `ebf5db397a8f13e1f10488ab3e45bcfdadcd16b7` (`origin/development`). All responses use the `ApiEnvelope` shape `{ success, code, status, message, data, errors }` unless an operation says otherwise. Routes mounted after `verifyAccessToken` require `Authorization: Bearer <JWT>`.
 servers:
   - url: '{baseUrl}'
     variables:
@@ -83,6 +83,12 @@ tags:
     description: Mounted at `/rank-analysis` (src/components/rank-analysis).
   - name: college-seat-predictor
     description: Mounted at `/college-seat-predictor` (src/components/college-seat-predictor).
+  - name: speedlabs
+    description: Mounted at `/speedlabs` (src/components/speedlabs).
+  - name: book-session
+    description: Mounted at `/sessions` (src/components/book-session). Guidance-session booking backed by Zoho CRM and Zoho Bookings.
+  - name: cutoff-allotments
+    description: Mounted at `/cutoff-allotments` (src/components/cutoff-allotments). Closing-rank cut-offs and allotment records, proxied from the upstream closing-rank data source.
   - name: degree-type
     description: Mounted at `/degree-type` (src/components/degree-type).
   - name: degrees
@@ -97,6 +103,8 @@ tags:
     description: Mounted at `/refer-and-earn` (src/components/refer_and_earn).
   - name: profile
     description: Mounted at `/profile` (src/components/profile). Merges auth-service personal info and preferences with the medical-service onboarding record.
+  - name: leaderboard
+    description: Mounted at `/leaderboard` (src/components/leaderboard). Only `GET /leaderboard/events` is documented so far; the other leaderboard routes are pending (see NEEDS_REVIEW.md).
 paths:
   /predict-rank-score/upload:
     post:
@@ -15642,6 +15650,779 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
+  /speedlabs/session:
+    post:
+      tags:
+        - speedlabs
+      summary: Create SpeedLabs session
+      operationId: handleCreateSpeedLabsSession
+      description: |-
+        Handler: `handleCreateSpeedLabsSession` (src/components/speedlabs/speedlabs.controller.ts:5).
+
+        Returns a launch URL for the SpeedLabs premium mock-test platform. The first call for a user registers them with SpeedLabs, using their name, email and gender from the auth database. Users whose `programLevel` preference is `PG` are rejected. No request body.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: SpeedLabs session created successfully
+                      data:
+                        type: object
+                        properties:
+                          launchUrl:
+                            type: string
+                            format: uri
+                            description: SpeedLabs login redirect URL with `loginId` and `accessToken` query params.
+                        required:
+                          - launchUrl
+        '400':
+          description: '`SPEEDLABS_PHONE_MISSING`: A phone number is required to open SpeedLabs. (first-time registration only)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`SPEEDLABS_ACCESS_DENIED`: SpeedLabs is available only for UG users.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: '`USER_NOT_FOUND`: User Not Found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          description: '`SPEEDLABS_UNAVAILABLE`: SpeedLabs is unavailable right now. Please try again later.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: '`SPEEDLABS_NOT_CONFIGURED`: SpeedLabs is not configured.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /sessions/zoho-book-session:
+    post:
+      tags:
+        - book-session
+      summary: Register zoho session
+      operationId: handleRegisterZohoSession
+      description: |-
+        Handler: `handleRegisterZohoSession` (src/components/book-session/book-session.controller.ts:44).
+
+        Looks up the student by `contact_number` in Zoho CRM `Leads`, then `Accounts`. If found, it reassigns the record to the next lead owner (round robin) and fills in a missing email. If neither resource has the number, it creates a new Lead (201). `data.staff` is the Zoho Bookings staff member who matches the assigned owner's email.
+
+        Errors come from Zoho and are returned in the envelope, not thrown: `errors` holds one item `{ field: null, message }`.
+
+        **No response is sent** when Leads answers 200 with no rows and Accounts does not answer 204 (book-session.controller.ts:53, book-session.service.ts:349). The request then hangs until the client times out.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Validation: Invalid name'
+                email:
+                  type: string
+                  format: email
+                  description: 'Validation: Invalid Email (must match `^[^\s@]+@[^\s@]+\.[^\s@]+$`)'
+                countryCode:
+                  type: string
+                  description: 'Validation: Invalid country Code'
+                contact_number:
+                  type: string
+                  description: 'Validation: Invalid Contact Number. Used to search Zoho CRM by phone.'
+                exam_category:
+                  type: string
+                  enum:
+                    - NEET UG
+                    - NEET PG
+                  description: 'Validation: Invalid exam category'
+                state:
+                  type: string
+                  description: 'Validation: Invalid stateId'
+                session_type:
+                  type: string
+                  description: 'Validation: Invalid session_type'
+                source:
+                  type: string
+              required:
+                - name
+                - email
+                - countryCode
+                - contact_number
+                - exam_category
+                - state
+                - session_type
+      responses:
+        '200':
+          description: Existing Lead or Account found (owner reassigned, email updated if it was missing).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: User found in Leads owner changed Successfully
+                      data:
+                        $ref: '#/components/schemas/ZohoSessionData'
+        '201':
+          description: No Lead or Account found; a new Lead was created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: New Leads created in Zoho CRM
+                      data:
+                        $ref: '#/components/schemas/ZohoSessionData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          description: 'Zoho token missing, Zoho search, update or create failed (`message` e.g. `Internal server error`, `Error creating new Leads`). A duplicate email is reported in `errors`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /sessions/createAppointment:
+    post:
+      tags:
+        - book-session
+      summary: Create appointment
+      operationId: handleCreateAppointment
+      description: |-
+        Handler: `handleCreateAppointment` (src/components/book-session/book-session.controller.ts:86).
+
+        Books a slot in Zoho Bookings. Accepts `multipart/form-data` (fields only, no files; `customer_details` and `additional_fields` as JSON strings) or JSON. When Zoho returns status `upcoming`, the booking is also saved to `book_sessions` under the authenticated user's id, so it appears in `GET /sessions/get-sessions` for that user. `data` is the raw Zoho Bookings response.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateAppointmentBody'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAppointmentBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Appointment created successfully
+                      data:
+                        type: object
+                        description: Raw Zoho Bookings response, passed through unchanged. Shape not typed in code.
+                        properties:
+                          response:
+                            type: object
+                            properties:
+                              returnvalue:
+                                type: object
+                                properties:
+                                  status:
+                                    type: string
+                                    example: upcoming
+                                  message:
+                                    type: string
+                                additionalProperties: true
+        '400':
+          description: 'Validation failed (`status: VALIDATION_ERROR`), or Zoho returned `status: failure` (`message: Zoho could not book the appointment`, Zoho message in `errors`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          description: Zoho token missing or Zoho request or DB insert failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /sessions/fetchAvailableSlots:
+    get:
+      tags:
+        - book-session
+      summary: Fetch available slots
+      operationId: handleFetchAvailableSlots
+      description: |-
+        Handler: `handleFetchAvailableSlots` (src/components/book-session/book-session.controller.ts:60).
+
+        Returns the Zoho Bookings available slots for one staff member, service and date. `availableSlots` is Zoho's `returnvalue`, passed through unchanged.
+      parameters:
+        - name: staff_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: 'Zoho Bookings staff ID. Validation: Missing required query parameters: staff_id, service_id, or selected_date'
+        - name: service_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Zoho Bookings service ID.
+        - name: selected_date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Date in the format Zoho Bookings expects (passed through unchanged).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Available slots fetched successfully
+                      data:
+                        type: object
+                        properties:
+                          availableSlots:
+                            description: Zoho Bookings `returnvalue` (untyped in code).
+                        required:
+                          - availableSlots
+        '400':
+          description: 'Validation failed (`status: VALIDATION_ERROR`), or Zoho rejected the parameters (`message: Bad request: Invalid parameters sent to Zoho API`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No available slots found for the given parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Zoho token missing or Zoho request failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /sessions/fetchMonthAvailability:
+    get:
+      tags:
+        - book-session
+      summary: Fetch month availability
+      operationId: handleFetchMonthAvailability
+      description: |-
+        Handler: `handleFetchMonthAvailability` (src/components/book-session/book-session.controller.ts:73).
+
+        Per-day availability for one staff member and service across a month. A day is `AVAILABLE` if it has slots, `FULL` if it has no slots but has a booked appointment, otherwise `NOT_AVAILABLE`.
+      parameters:
+        - name: staff_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: 'Validation: staff_id is required'
+        - name: service_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: 'Validation: service_id is required'
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            example: 2026-12
+          description: 'Validation: month must be in YYYY-MM format, e.g. 2026-12'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Month availability fetched successfully
+                      data:
+                        type: object
+                        properties:
+                          month:
+                            type: string
+                            example: 2026-12
+                          staff_id:
+                            type: string
+                          service_id:
+                            type: string
+                          days:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                date:
+                                  type: string
+                                  format: date
+                                zoho_date:
+                                  type: string
+                                  description: Same date in Zoho format `DD-Mon-YYYY`.
+                                  example: 15-Dec-2026
+                                status:
+                                  type: string
+                                  enum:
+                                    - AVAILABLE
+                                    - NOT_AVAILABLE
+                                    - FULL
+                                available_slots:
+                                  type: integer
+                              required:
+                                - date
+                                - zoho_date
+                                - status
+                                - available_slots
+                        required:
+                          - month
+                          - staff_id
+                          - service_id
+                          - days
+        '400':
+          description: 'Validation failed (`status: VALIDATION_ERROR`), or Zoho rejected the parameters (`message: Bad request: Invalid parameters sent to Zoho API`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          description: Zoho token missing or Zoho request failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /sessions/get-sessions:
+    get:
+      tags:
+        - book-session
+      summary: Get sessions
+      operationId: handleGetSessions_bookSession
+      description: |-
+        Handler: `handleGetSessions` (src/components/book-session/book-session.controller.ts:100).
+
+        Returns the authenticated user's own bookings from `book_sessions` (filtered by `user_id` = the access token's user id), newest first (`appointment_date DESC, appointment_time DESC`). No pagination. Bookings made before `user_id` was recorded have no owner and are not returned.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Registered users fetched successfully
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/BookSession'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /sessions/{sessionId}/cancel:
+    patch:
+      tags:
+        - book-session
+      summary: Cancel appointment
+      operationId: handleCancelAppointment
+      description: |-
+        Handler: `handleCancelAppointment` (src/components/book-session/book-session.controller.ts:119).
+
+        Cancels one of the authenticated user's own bookings in Zoho Bookings (frees the slot), then sets `status = cancelled` and stores the optional `cancel_reason` on the `book_sessions` row. `data` is Zoho's `returnvalue`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: '`book_sessions.id` (the `id` from `GET /sessions/get-sessions`). Validation: sessionId must be a valid UUID'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAppointmentBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Appointment cancelled successfully
+                      data:
+                        $ref: '#/components/schemas/ZohoAppointmentReturnValue'
+        '400':
+          description: 'Validation failed (`status: VALIDATION_ERROR`), or Zoho returned `status: failure` (`message: Zoho could not cancel the appointment`, Zoho message in `errors`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`Session not found` — no row with this id owned by the user.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          $ref: '#/components/responses/SessionNotChangeable'
+        '500':
+          description: Zoho token missing or Zoho request or DB update failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /sessions/{sessionId}/reschedule:
+    patch:
+      tags:
+        - book-session
+      summary: Reschedule appointment
+      operationId: handleRescheduleAppointment
+      description: |-
+        Handler: `handleRescheduleAppointment` (src/components/book-session/book-session.controller.ts:134).
+
+        Moves one of the authenticated user's own bookings to a new start time in Zoho Bookings (optionally to another staff member), then updates `appointment_date`, `appointment_time` and `booking_id` on the `book_sessions` row from Zoho's response. `data` is Zoho's `returnvalue`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: '`book_sessions.id` (the `id` from `GET /sessions/get-sessions`). Validation: sessionId must be a valid UUID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleAppointmentBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Appointment rescheduled successfully
+                      data:
+                        $ref: '#/components/schemas/ZohoAppointmentReturnValue'
+        '400':
+          description: 'Validation failed (`status: VALIDATION_ERROR`), or Zoho returned `status: failure` (`message: Zoho could not reschedule the appointment`, Zoho message in `errors`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: '`Session not found` — no row with this id owned by the user.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          $ref: '#/components/responses/SessionNotChangeable'
+        '500':
+          description: Zoho token missing or Zoho request or DB update failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /cutoff-allotments/filter-options:
+    post:
+      tags:
+        - cutoff-allotments
+      summary: Get cut-off filter options
+      operationId: handleGetCutoffFilterOptions
+      description: |-
+        Handler: `handleGetCutoffFilterOptions` (src/components/cutoff-allotments/cutoff-allotments.controller.ts:29).
+
+        Returns the dropdown values (institutes, categories, quotas, years and rounds, fee and rank bounds, ...) available for the given selection. POST because the filters are id arrays. The response is passed through from the upstream closing-rank source; every list may be `null`.
+
+        Users on the free plan (`MM Learn`, or no recognised plan claim in the JWT) get `403 PLAN_UPGRADE_REQUIRED` when any of the optional id filters is non-empty.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CutoffFilterRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Cut-off filter options fetched successfully.
+                      data:
+                        $ref: '#/components/schemas/CutoffFilterOptions'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`PLAN_UPGRADE_REQUIRED`: Upgrade your plan to filter cut-offs and allotments. (free plan with an id filter set)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          $ref: '#/components/responses/CutoffSourceError'
+        '503':
+          $ref: '#/components/responses/CutoffSourceNotConfigured'
+  /cutoff-allotments/list:
+    post:
+      tags:
+        - cutoff-allotments
+      summary: List cut-offs
+      operationId: handleGetCutoffList
+      description: |-
+        Handler: `handleGetCutoffList` (src/components/cutoff-allotments/cutoff-allotments.controller.ts:49).
+
+        Paginated closing-rank rows, one per institute / quota / category / degree (and course), each with per-round cut-offs in `value_array`. `data` contains its own `data` array and `pagination` object, passed through from the upstream source. Numeric columns may arrive as strings.
+
+        Free-plan users get `403 PLAN_UPGRADE_REQUIRED` when any optional id filter is non-empty or `rankRange` / `feeRange` is sent. Sorting and paging are allowed on every plan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CutoffListRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Cut-offs fetched successfully.
+                      data:
+                        type: object
+                        properties:
+                          data:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/CutoffRow'
+                          pagination:
+                            type: object
+                            properties:
+                              totalRecords:
+                                type: integer
+                              itemsInCurrentPage:
+                                type: integer
+                              totalPages:
+                                type: integer
+                            required:
+                              - totalRecords
+                              - itemsInCurrentPage
+                              - totalPages
+                        required:
+                          - data
+                          - pagination
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`PLAN_UPGRADE_REQUIRED`: Upgrade your plan to filter cut-offs and allotments. (free plan with an id filter, `rankRange` or `feeRange` set)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          $ref: '#/components/responses/CutoffSourceError'
+        '503':
+          $ref: '#/components/responses/CutoffSourceNotConfigured'
+  /cutoff-allotments/allotment-records:
+    post:
+      tags:
+        - cutoff-allotments
+      summary: Get allotment records
+      operationId: handleGetAllotmentRecords
+      description: |-
+        Handler: `handleGetAllotmentRecords` (src/components/cutoff-allotments/cutoff-allotments.controller.ts:62).
+
+        Individual allotments (id and rank) behind one cut-off cell: one row from `/cutoff-allotments/list` plus a year and round. Available on every plan. Field names are PascalCase to match the `CutoffRow` keys.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                InstituteId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: InstituteId must be a valid id'
+                CategoryId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: CategoryId must be a valid id'
+                DegreeId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: DegreeId must be a valid id'
+                QuotaDetailId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: QuotaDetailId must be a valid id'
+                StateId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: StateId must be a valid id'
+                CounsellingTypeId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: CounsellingTypeId must be a valid id'
+                DegreeTypeId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: DegreeTypeId must be a valid id'
+                CourseId:
+                  type: string
+                  format: uuid
+                  description: 'Validation: CourseId must be a valid id'
+                year:
+                  type: integer
+                  minimum: 2015
+                  maximum: 2100
+                  description: 'Validation: year must be a valid year'
+                round:
+                  type: integer
+                  minimum: 0
+                  maximum: 20
+                  description: 'Validation: round must be a valid round'
+                degreeTypeName:
+                  type: string
+                  enum:
+                    - UG
+                    - PG
+                  description: "Validation: degreeTypeName must be 'UG' or 'PG'"
+              required:
+                - InstituteId
+                - CategoryId
+                - DegreeId
+                - QuotaDetailId
+                - StateId
+                - CounsellingTypeId
+                - DegreeTypeId
+                - year
+                - round
+                - degreeTypeName
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Allotment records fetched successfully.
+                      data:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            rank:
+                              $ref: '#/components/schemas/CutoffNumericValue'
+                          required:
+                            - id
+                            - rank
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          $ref: '#/components/responses/CutoffSourceError'
+        '503':
+          $ref: '#/components/responses/CutoffSourceNotConfigured'
   /degree-type/{degreeTypeId}:
     get:
       tags:
@@ -17542,7 +18323,7 @@ paths:
         - profile
       summary: Get merged profile
       operationId: handleGetMergedProfile
-      description: 'Handler: `handleGetMergedProfile` (src/components/profile/profile.controller.ts:5). Forwards the caller''s bearer token to auth-service (`GET /v2/users/me/personal-info` and `/v2/users/me/preferences`, 5 s timeout) and adds the medical-service onboarding record plus the six plan-onboarding sections (each null until that step is saved). Source: 98fe238 on `feat/users-me-get` (pending merge to development).'
+      description: 'Handler: `handleGetMergedProfile` (src/components/profile/profile.controller.ts:5). Forwards the caller''s bearer token to auth-service (`GET /v2/users/me/personal-info` and `/v2/users/me/preferences`, 5 s timeout) and adds the medical-service onboarding record plus the six plan-onboarding sections (each null until that step is saved). Source: c3ab952 (merged to development in 525b892).'
       responses:
         '200':
           description: OK
@@ -17650,6 +18431,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /leaderboard/events:
+    get:
+      tags:
+        - leaderboard
+      summary: Subscribe to leaderboard events (SSE)
+      operationId: handleLeaderboardEvents
+      description: |-
+        Handler: `handleLeaderboardEvents` (src/components/leaderboard/leaderboard.controllers.ts:264); stream logic in `leaderboard.sse.ts`.
+
+        Opens a Server-Sent Events stream for the caller. It does **not** use the `ApiEnvelope`. No params, query or body. The stream starts with the comment `: connected`, then sends a `: ping` comment every 25 s. Each event is written as `event: <type>` plus `data: <JSON LeaderboardSseEvent>`. A user can hold several streams at once (tabs or devices). Events reach every service instance through Postgres `LISTEN/NOTIFY`.
+
+        Events are published by these routes:
+        - `FRIEND_REQUEST_RECEIVED` to the recipient when a friend request is sent (includes `notification`, type `INCOMING_FRIEND_REQUEST`).
+        - `FRIEND_REQUEST_ACCEPTED` to both users when a request is accepted, either directly or by sending a request back. Only the original sender gets `notification`.
+        - `FRIEND_REQUEST_DECLINED`, `FRIEND_REQUEST_CANCELLED` to both users (`requestId`).
+        - `FRIEND_REMOVED` to both users (`friendshipId`).
+        - `NOTIFICATION_READ` to the caller when a notification is first marked read (`notificationId`).
+
+        Browser `EventSource` cannot set an `Authorization` header. Clients need a fetch-based SSE reader, or the gateway must accept the token another way.
+      responses:
+        '200':
+          description: Event stream (kept open until the client disconnects).
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-cache, no-transform
+            X-Accel-Buffering:
+              schema:
+                type: string
+                example: 'no'
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: SSE frames. Each `data:` line is a JSON `LeaderboardSseEvent` (see components/schemas).
+              example: |+
+                : connected
+
+                event: FRIEND_REQUEST_RECEIVED
+                data: {"type":"FRIEND_REQUEST_RECEIVED","requestId":"00000000-0000-0000-0000-000000000001","notification":{"type":"INCOMING_FRIEND_REQUEST","actorPublicName":"Student","message":"Student sent you a friend request.","friendRequestId":"00000000-0000-0000-0000-000000000001"}}
+
+                : ping
+
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   securitySchemes:
     bearerAuth:
@@ -18015,6 +18844,235 @@ components:
                 - false
             data:
               description: May be null.
+    ZohoSessionData:
+      type: object
+      description: Zoho CRM Lead or Account after owner assignment (`ZohoSessionData` in book-session.type.ts).
+      properties:
+        owner_name:
+          type: string
+          nullable: true
+        owner_id:
+          type: string
+          nullable: true
+        owner_email:
+          type: string
+          nullable: true
+        student_email:
+          type: string
+          nullable: true
+        email:
+          type: string
+        record_id:
+          type: string
+          nullable: true
+          description: Zoho CRM record ID. Send it back as `record_id` to `POST /sessions/createAppointment`.
+        fullname:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        session_type:
+          type: string
+          nullable: true
+        staff:
+          type: object
+          description: Zoho Bookings staff record whose email matches the owner; omitted if none matches. Other Zoho fields pass through.
+          properties:
+            email:
+              type: string
+          additionalProperties: true
+      required:
+        - owner_name
+        - owner_id
+        - owner_email
+        - record_id
+        - phone
+        - last_name
+        - session_type
+    CreateAppointmentBody:
+      type: object
+      properties:
+        service_id:
+          type: string
+          description: 'Validation: service_id is required'
+        staff_id:
+          type: string
+          description: 'Validation: staff_id is required'
+        from_time:
+          type: string
+          description: 'Validation: from_time is required. Zoho format; the part before the first space is stored as the appointment date and the part after as the time.'
+          example: 15-Dec-2026 10:00:00
+        to_time:
+          type: string
+          description: 'Validation: to_time is required'
+          example: 15-Dec-2026 10:30:00
+        timezone:
+          type: string
+          description: 'Validation: timezone is required'
+          example: Asia/Kolkata
+        customer_details:
+          type: object
+          description: 'Object, or a JSON string in form-data. Validation: Invalid JSON format for customer_details; customer_details must contain name, email, and phone_number'
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+            phone_number:
+              type: string
+          required:
+            - name
+            - email
+            - phone_number
+        additional_fields:
+          type: object
+          description: "Object, or a JSON string in form-data. Validation: Invalid JSON format for additional_fields; additional_fields must contain 'Session Type'"
+          properties:
+            Session Type:
+              type: string
+          required:
+            - Session Type
+          additionalProperties:
+            type: string
+        record_id:
+          type: string
+          description: Zoho CRM record ID from `POST /sessions/zoho-book-session`.
+        state:
+          type: string
+        source:
+          type: string
+        exam_category:
+          type: string
+        guidance_topic:
+          type: string
+          maxLength: 1000
+          description: 'Trimmed. Validation: guidance_topic must be at most 1000 characters'
+      required:
+        - service_id
+        - staff_id
+        - from_time
+        - to_time
+        - timezone
+        - customer_details
+        - additional_fields
+    BookSession:
+      type: object
+      description: Row of `book_sessions`.
+      properties:
+        id:
+          type: string
+        booking_id:
+          type: string
+          nullable: true
+          description: Zoho Bookings booking ID. Null for bookings made before it was stored; those cannot be cancelled or rescheduled through the API.
+        status:
+          type: string
+          enum:
+            - upcoming
+            - cancelled
+          description: Defaults to `upcoming`. Cancelled sessions are still returned.
+        cancel_reason:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        contact_number:
+          type: string
+          nullable: true
+        exam_category:
+          type: string
+          nullable: true
+        appointment_date:
+          type: string
+          format: date
+          nullable: true
+        appointment_time:
+          type: string
+          nullable: true
+          example: '10:00:00'
+        state:
+          type: string
+          nullable: true
+        session_type:
+          type: string
+          nullable: true
+        source:
+          type: string
+          nullable: true
+        lead_square_Id:
+          type: string
+          nullable: true
+          description: Zoho CRM record ID (column `lead_square_id`; name kept from the LeadSquared flow).
+        lead_square_related_Id:
+          type: string
+          nullable: true
+          description: Always null for new bookings.
+        guidance_topic:
+          type: string
+          nullable: true
+      required:
+        - id
+        - name
+        - email
+        - contact_number
+        - exam_category
+        - appointment_date
+        - appointment_time
+        - state
+        - session_type
+        - source
+        - lead_square_Id
+        - lead_square_related_Id
+        - guidance_topic
+        - booking_id
+        - status
+        - cancel_reason
+    CancelAppointmentBody:
+      type: object
+      properties:
+        cancel_reason:
+          type: string
+          maxLength: 500
+          description: 'Optional, trimmed; empty is stored as null. Validation: cancel_reason must be at most 500 characters'
+          example: Exam clash, need another date
+    RescheduleAppointmentBody:
+      type: object
+      properties:
+        start_time:
+          type: string
+          pattern: ^\d{2}-[A-Z][a-z]{2}-\d{4} \d{2}:\d{2}:\d{2}$
+          example: 10-Dec-2026 11:40:00
+          description: 'New start time. Validation: start_time must be in dd-MMM-yyyy HH:mm:ss format, e.g. 10-Dec-2026 11:40:00'
+        staff_id:
+          type: string
+          description: Optional Zoho Bookings staff ID to move the booking to.
+      required:
+        - start_time
+    ZohoAppointmentReturnValue:
+      type: object
+      description: Zoho Bookings `returnvalue`, passed through. Only these keys are typed in code.
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+        booking_id:
+          type: string
+        start_time:
+          type: string
+          example: 10-Dec-2026 11:40:00
+      additionalProperties: true
     YearRange:
       type: object
       properties:
@@ -20307,7 +21365,401 @@ components:
             - completed_by_user
       required:
         - studyPlanSubjectId
+    LeaderboardSseEvent:
+      type: object
+      description: Payload of one leaderboard SSE `data:` line (leaderboard.sse.ts:27).
+      properties:
+        type:
+          type: string
+          enum:
+            - FRIEND_REQUEST_RECEIVED
+            - FRIEND_REQUEST_ACCEPTED
+            - FRIEND_REQUEST_DECLINED
+            - FRIEND_REQUEST_CANCELLED
+            - FRIEND_REMOVED
+            - NOTIFICATION_READ
+        requestId:
+          type: string
+          format: uuid
+          description: Friend request id (FRIEND_REQUEST_* events).
+        friendshipId:
+          type: string
+          format: uuid
+          description: Friendship row id (FRIEND_REMOVED).
+        notificationId:
+          type: string
+          format: uuid
+          description: Notification id (NOTIFICATION_READ).
+        notification:
+          type: object
+          description: Present when a stored notification was also created for the recipient.
+          properties:
+            type:
+              type: string
+              enum:
+                - INCOMING_FRIEND_REQUEST
+                - FRIEND_REQUEST_ACCEPTED
+            actorPublicName:
+              type: string
+              description: Actor's leaderboard public name, `Student` if unset.
+            message:
+              type: string
+            friendRequestId:
+              type: string
+              format: uuid
+          required:
+            - type
+            - actorPublicName
+            - message
+            - friendRequestId
+      required:
+        - type
+    CutoffNumericValue:
+      description: Postgres numeric/bigint passed through from the upstream source; may be a number, a numeric string or null.
+      oneOf:
+        - type: number
+          nullable: true
+        - type: string
+          nullable: true
+    CutoffIdName:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+    CutoffFilterRequest:
+      type: object
+      description: Shared cut-off filter body (cutoff-allotments.validations.ts:44). Each optional id list defaults to `[]`; a non-empty one is a paid filter.
+      properties:
+        counsellingTypeId:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+          description: 'Validation: counsellingTypeId must be a non-empty array / must contain valid ids'
+        degreeTypeId:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+          description: 'Validation: degreeTypeId must be a non-empty array / must contain valid ids'
+        seatStatus:
+          type: string
+          enum:
+            - ''
+            - Open
+          default: ''
+          description: "Validation: seatStatus must be '' or 'Open'"
+        stateId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        courseId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        degreeId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        instituteId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        instituteTypeId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        categoryId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        quotaId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+        courseTypeId:
+          type: array
+          default: []
+          items:
+            type: string
+            format: uuid
+      required:
+        - counsellingTypeId
+        - degreeTypeId
+    CutoffNumberRange:
+      type: array
+      description: '`[min, max]`; values are numbers >= -2 and min must not exceed max. Paid filter.'
+      minItems: 2
+      maxItems: 2
+      items:
+        type: number
+        minimum: -2
+    CutoffListRequest:
+      allOf:
+        - $ref: '#/components/schemas/CutoffFilterRequest'
+        - type: object
+          properties:
+            sort:
+              type: object
+              properties:
+                year:
+                  type: integer
+                  minimum: 2015
+                  maximum: 2100
+                round:
+                  type: integer
+                  minimum: 0
+                  maximum: 20
+                field:
+                  type: string
+                  enum:
+                    - round
+                    - fee
+                order:
+                  type: string
+                  enum:
+                    - ASC
+                    - DESC
+              required:
+                - year
+                - round
+                - field
+                - order
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 100
+            degreeType:
+              type: array
+              minItems: 1
+              items:
+                type: string
+                enum:
+                  - UG
+                  - PG
+            isInicetCounselling:
+              type: boolean
+              description: Must be a JSON boolean (strict).
+            rankRange:
+              $ref: '#/components/schemas/CutoffNumberRange'
+            feeRange:
+              $ref: '#/components/schemas/CutoffNumberRange'
+          required:
+            - sort
+            - page
+            - limit
+            - degreeType
+            - isInicetCounselling
+    CutoffFilterOptions:
+      type: object
+      description: Upstream dropdown payload (cutoff-allotments.type.ts:39). Any list may be null.
+      properties:
+        institutes:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        categories:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        quotas:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        degrees:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        states:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        courses:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        instituteTypes:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        courseTypes:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CutoffIdName'
+        fees:
+          type: array
+          nullable: true
+          items:
+            type: object
+            properties:
+              min:
+                type: number
+                nullable: true
+              max:
+                type: number
+                nullable: true
+        years:
+          type: array
+          nullable: true
+          items:
+            type: object
+            properties:
+              year:
+                type: integer
+              rounds:
+                type: array
+                items:
+                  type: integer
+            required:
+              - year
+              - rounds
+        rank:
+          type: array
+          nullable: true
+          items:
+            type: object
+            properties:
+              min_rank:
+                type: number
+                nullable: true
+              max_rank:
+                type: number
+                nullable: true
+      required:
+        - years
+        - states
+    CutoffRow:
+      type: object
+      description: One cut-off row (cutoff-allotments.type.ts:79). `CourseId` / `CourseName` are present for course-level rows only.
+      properties:
+        InstituteId:
+          type: string
+        InstituteName:
+          type: string
+        InstituteTypeId:
+          type: string
+          nullable: true
+        beds:
+          $ref: '#/components/schemas/CutoffNumericValue'
+        bond_years:
+          type: string
+          nullable: true
+        bond_penalty:
+          type: string
+          nullable: true
+        QuotaDetailId:
+          type: string
+        QuotaName:
+          type: string
+        CategoryId:
+          type: string
+        CategoryName:
+          type: string
+        DegreeId:
+          type: string
+        DegreeName:
+          type: string
+        StateId:
+          type: string
+        StateName:
+          type: string
+        CourseId:
+          type: string
+        CourseName:
+          type: string
+        value_array:
+          type: array
+          items:
+            type: object
+            properties:
+              year:
+                type: integer
+              round:
+                type: integer
+              count:
+                $ref: '#/components/schemas/CutoffNumericValue'
+              max_rank:
+                $ref: '#/components/schemas/CutoffNumericValue'
+            required:
+              - year
+              - round
+              - count
+              - max_rank
+        fee:
+          $ref: '#/components/schemas/CutoffNumericValue'
+        fee_prefix:
+          type: string
+          nullable: true
+        fee_session:
+          $ref: '#/components/schemas/CutoffNumericValue'
+        fee_remarks:
+          type: string
+          nullable: true
+      required:
+        - InstituteId
+        - InstituteName
+        - InstituteTypeId
+        - beds
+        - bond_years
+        - bond_penalty
+        - QuotaDetailId
+        - QuotaName
+        - CategoryId
+        - CategoryName
+        - DegreeId
+        - DegreeName
+        - StateId
+        - StateName
+        - value_array
+        - fee
+        - fee_prefix
+        - fee_session
+        - fee_remarks
   responses:
+    CutoffSourceError:
+      description: '`DEV_TOOL_UNAVAILABLE`: Cut-off data is unavailable right now. Please try again later. (upstream unreachable, timed out after 15 s, non-2xx or non-JSON) · `DEV_TOOL_BAD_RESPONSE`: Cut-off data came back in an unexpected format.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    CutoffSourceNotConfigured:
+      description: '`DEV_TOOL_NOT_CONFIGURED`: Cut-off data source is not configured.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
     ValidationError:
       description: 'Validation failed (`status: VALIDATION_ERROR`); `errors` holds the first message per field.'
       content:
@@ -20322,6 +21774,12 @@ components:
             $ref: '#/components/schemas/ErrorEnvelope'
     InternalError:
       description: 'Unhandled error (`status: INTERNAL_SERVER_ERROR`).'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    SessionNotChangeable:
+      description: '`status: CONFLICT`. `Session is already cancelled`, or `This session has no Zoho booking id, ask an admin to change it in Zoho Bookings` (bookings made before booking ids were stored).'
       content:
         application/json:
           schema:

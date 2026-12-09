@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "efd80343-774f-5b55-a502-eae156bfe6bb",
     "name": "HelloMentor medical-service",
-    "description": "Generated from HelloMentor/hm@81aac72952a0d7da0329ba77ddbe6f367fa9c366 (origin/development). Set `baseUrl` and `accessToken` in the hm environment.",
+    "description": "Generated from HelloMentor/hm@70ed34f8fff8160c823e88ab34ae4f0df5948b82 (origin/development). Set `baseUrl` and `accessToken` in the hm environment.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -5310,6 +5310,375 @@
       ]
     },
     {
+      "name": "speedlabs",
+      "item": [
+        {
+          "_postman_id": "4c4a6096-aa0a-58dd-b031-b762f0a96a6b",
+          "name": "POST /speedlabs/session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/speedlabs/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "speedlabs",
+                "session"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "book-session",
+      "item": [
+        {
+          "_postman_id": "750f0c40-5000-5778-9530-267bc5e17441",
+          "name": "POST /sessions/zoho-book-session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/zoho-book-session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "zoho-book-session"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<name>\",\n  \"email\": \"student@example.com\",\n  \"countryCode\": \"+91\",\n  \"contact_number\": \"<contact_number>\",\n  \"exam_category\": \"NEET UG\",\n  \"state\": \"<state>\",\n  \"session_type\": \"<session_type>\",\n  \"source\": \"<source>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "fd733b5d-04e0-5ce5-8247-b2eedd3a1e31",
+          "name": "POST /sessions/createAppointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/createAppointment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "createAppointment"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": \"<service_id>\",\n  \"staff_id\": \"<staff_id>\",\n  \"from_time\": \"15-Dec-2026 10:00:00\",\n  \"to_time\": \"15-Dec-2026 10:30:00\",\n  \"timezone\": \"Asia/Kolkata\",\n  \"customer_details\": {\n    \"name\": \"<name>\",\n    \"email\": \"student@example.com\",\n    \"phone_number\": \"<phone_number>\"\n  },\n  \"additional_fields\": {\n    \"Session Type\": \"<session_type>\"\n  },\n  \"record_id\": \"<record_id>\",\n  \"state\": \"<state>\",\n  \"source\": \"<source>\",\n  \"exam_category\": \"NEET UG\",\n  \"guidance_topic\": \"<guidance_topic>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "93c7f507-87ee-59d0-8190-91df2b5faa14",
+          "name": "GET /sessions/fetchAvailableSlots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/fetchAvailableSlots?staff_id=%3Cstaff_id%3E&service_id=%3Cservice_id%3E&selected_date=%3Cselected_date%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "fetchAvailableSlots"
+              ],
+              "query": [
+                {
+                  "key": "staff_id",
+                  "value": "<staff_id>",
+                  "disabled": false,
+                  "description": "Required. Zoho Bookings staff ID"
+                },
+                {
+                  "key": "service_id",
+                  "value": "<service_id>",
+                  "disabled": false,
+                  "description": "Required. Zoho Bookings service ID"
+                },
+                {
+                  "key": "selected_date",
+                  "value": "<selected_date>",
+                  "disabled": false,
+                  "description": "Required. Zoho date format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "067ce734-1714-5158-a74f-a57178100038",
+          "name": "GET /sessions/fetchMonthAvailability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/fetchMonthAvailability?staff_id=%3Cstaff_id%3E&service_id=%3Cservice_id%3E&month=2026-12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "fetchMonthAvailability"
+              ],
+              "query": [
+                {
+                  "key": "staff_id",
+                  "value": "<staff_id>",
+                  "disabled": false,
+                  "description": "Validation: staff_id is required"
+                },
+                {
+                  "key": "service_id",
+                  "value": "<service_id>",
+                  "disabled": false,
+                  "description": "Validation: service_id is required"
+                },
+                {
+                  "key": "month",
+                  "value": "2026-12",
+                  "disabled": false,
+                  "description": "Validation: month must be in YYYY-MM format"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "dd779fe8-a7e8-5efc-ba9c-008ae5033046",
+          "name": "GET /sessions/get-sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/get-sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "get-sessions"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "da49859f-cc7a-54cb-af9b-2ec25bfb9545",
+          "name": "PATCH /sessions/:sessionId/cancel",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cancel_reason\": \"Exam clash, need another date\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:sessionId/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":sessionId",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "book_sessions.id (UUID)"
+                }
+              ]
+            },
+            "description": "Cancels the user's booking in Zoho Bookings and marks it cancelled. `cancel_reason` is optional (max 500 chars)."
+          }
+        },
+        {
+          "_postman_id": "ea0b4d3f-f9fd-531b-addf-af585799c7dc",
+          "name": "PATCH /sessions/:sessionId/reschedule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"10-Dec-2026 11:40:00\",\n  \"staff_id\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:sessionId/reschedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":sessionId",
+                "reschedule"
+              ],
+              "variable": [
+                {
+                  "key": "sessionId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "description": "book_sessions.id (UUID)"
+                }
+              ]
+            },
+            "description": "Moves the user's booking to `start_time` (dd-MMM-yyyy HH:mm:ss) in Zoho Bookings. `staff_id` is optional."
+          }
+        }
+      ]
+    },
+    {
+      "name": "cutoff-allotments",
+      "item": [
+        {
+          "_postman_id": "27359c4d-05e5-5106-9632-c65e3be79a48",
+          "name": "POST /cutoff-allotments/filter-options",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"counsellingTypeId\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"degreeTypeId\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"seatStatus\": \"\",\n  \"stateId\": [],\n  \"courseId\": [],\n  \"degreeId\": [],\n  \"instituteId\": [],\n  \"instituteTypeId\": [],\n  \"categoryId\": [],\n  \"quotaId\": [],\n  \"courseTypeId\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cutoff-allotments/filter-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cutoff-allotments",
+                "filter-options"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "e9126c49-9783-5e25-ae2a-87776a464b97",
+          "name": "POST /cutoff-allotments/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"counsellingTypeId\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"degreeTypeId\": [\n    \"00000000-0000-0000-0000-000000000000\"\n  ],\n  \"seatStatus\": \"\",\n  \"stateId\": [],\n  \"courseId\": [],\n  \"degreeId\": [],\n  \"instituteId\": [],\n  \"instituteTypeId\": [],\n  \"categoryId\": [],\n  \"quotaId\": [],\n  \"courseTypeId\": [],\n  \"sort\": {\n    \"year\": 2025,\n    \"round\": 1,\n    \"field\": \"round\",\n    \"order\": \"ASC\"\n  },\n  \"page\": 1,\n  \"limit\": 20,\n  \"degreeType\": [\n    \"UG\"\n  ],\n  \"isInicetCounselling\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cutoff-allotments/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cutoff-allotments",
+                "list"
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "c5a0fce5-6e52-5e08-a0ef-bf7c0f0a908e",
+          "name": "POST /cutoff-allotments/allotment-records",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"InstituteId\": \"00000000-0000-0000-0000-000000000000\",\n  \"CategoryId\": \"00000000-0000-0000-0000-000000000000\",\n  \"DegreeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"QuotaDetailId\": \"00000000-0000-0000-0000-000000000000\",\n  \"StateId\": \"00000000-0000-0000-0000-000000000000\",\n  \"CounsellingTypeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"DegreeTypeId\": \"00000000-0000-0000-0000-000000000000\",\n  \"year\": 2025,\n  \"round\": 1,\n  \"degreeTypeName\": \"UG\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cutoff-allotments/allotment-records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cutoff-allotments",
+                "allotment-records"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "degree-type",
       "item": [
         {
@@ -6180,6 +6549,35 @@
                 "me"
               ]
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "leaderboard",
+      "item": [
+        {
+          "_postman_id": "d91df547-ced9-5649-872c-c0292f886223",
+          "name": "GET /leaderboard/events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leaderboard/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaderboard",
+                "events"
+              ]
+            },
+            "description": "Server-Sent Events stream (text/event-stream, not the ApiEnvelope). Starts with \": connected\" and sends \": ping\" every 25 s. Events: FRIEND_REQUEST_RECEIVED, FRIEND_REQUEST_ACCEPTED, FRIEND_REQUEST_DECLINED, FRIEND_REQUEST_CANCELLED, FRIEND_REMOVED, NOTIFICATION_READ. The request stays open until cancelled."
           }
         }
       ]
