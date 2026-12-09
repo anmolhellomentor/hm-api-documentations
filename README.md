@@ -7,13 +7,13 @@ Generated from `HelloMentor/hm` (`origin/development`); `STATE.json` records the
 | --- | --- |
 | `openapi/<service>.yaml` | OpenAPI 3.0.3 spec, one per service |
 | `postman/<service>.postman_collection.json` | Postman v2.1 collection, one per service |
-| `postman/hm-local.postman_environment.json` | Local environment: services on their own ports (auth 8005, medical 8011) |
+| `postman/hm-local.postman_environment.json` | Local environment: services on their own ports (gateway 9013, auth 8005, medical 8011, resource 8012, notification 8010, payment 3002) |
 | `postman/hm-dev.postman_environment.json` | Dev environment: through the gateway at `api.dev.hellomentor.in` |
 | `CHANGELOG.md` | API changes per sync, each citing the source commit |
 
 ## Using it
 - **Swagger UI:** `npx @redocly/cli preview-docs openapi/medical-service.yaml`, or import into editor.swagger.io.
-- **Postman:** Import the collection and the environment, pick `HelloMentor Local` or `HelloMentor Dev`, then run auth-service → `login` (set the collection variable `phoneNumber` first). It saves `accessToken` to the environment, and every collection uses it. Each collection maps its own `baseUrl` to `authServiceUrl` or `medicalServiceUrl`, so do not set `baseUrl` in an environment (it would override both).
+- **Postman:** Import the collection and the environment, pick `HelloMentor Local` or `HelloMentor Dev`, then run auth-service → `login` (set the collection variable `phoneNumber` first). It saves `accessToken` to the environment, and every collection uses it. Each collection maps its own `baseUrl` to `authServiceUrl`, `medicalServiceUrl` or `resourceServiceUrl`, so do not set `baseUrl` in an environment (it would override both).
 
 All responses use the envelope `{ success, code, status, message, data, errors }`.
 Authenticated routes take `Authorization: Bearer <token>`.
