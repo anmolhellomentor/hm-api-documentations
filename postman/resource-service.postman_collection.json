@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "35b0cb91-babb-509b-af57-8e7c27d1681c",
-    "name": "HelloMentor resource-service (Resources Hub v1, PLANNED)",
-    "description": "Resources Hub v1 routes are PLANNED and not yet implemented; requests will 404 until built. Source: plan section 12, schema at hm a707a68. baseUrl = gateway URL ending in /resource. Admin POST auth is TBD; x-admin-key / {{adminKey}} is a placeholder.",
+    "name": "HelloMentor resource-service",
+    "description": "resource-service routes. baseUrl = gateway URL ending in /resource-service (or the service root). Resources Hub: write routes (A1-A4) implemented; read routes (B1-B4) and C1 are PLANNED and will 404 until built; admin routes send x-admin-key = {{adminKey}}. Webinars: legacy v5 paths ported from dev-aws-portfolio-backend, public, no auth.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -35,6 +35,11 @@
       "key": "resourceId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "webinarId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -45,7 +50,7 @@
       "item": [
         {
           "_postman_id": "378e9745-f317-597a-ac03-093222775d0f",
-          "name": "A1 Create source (planned)",
+          "name": "A1 Create source",
           "request": {
             "method": "POST",
             "header": [
@@ -65,7 +70,7 @@
                 "sources"
               ]
             },
-            "description": "PLANNED, not yet implemented. Admin auth TBD (x-admin-key is a placeholder). Duplicate authorityId + canonicalHost returns 409.",
+            "description": "Admin only. authorityId/canonicalHost are lowercased; approvedUrl must be https on canonicalHost. 409 DUPLICATE_SOURCE if authorityId + canonicalHost exists.",
             "auth": {
               "type": "apikey",
               "apikey": [
@@ -100,7 +105,7 @@
         },
         {
           "_postman_id": "8d173e1f-8983-55c2-ace9-5f4bb97583a1",
-          "name": "A2 Create resource (planned)",
+          "name": "A2 Create resource",
           "request": {
             "method": "POST",
             "header": [
@@ -119,7 +124,7 @@
                 "resources"
               ]
             },
-            "description": "PLANNED, not yet implemented. Admin auth TBD. Writes resources + resource_collections. Unknown sourceId returns 400; duplicate slug returns 409. Set {{sourceId}} from A1.",
+            "description": "Admin only. Give years, or isEvergreen: true with no years. 400 INVALID_SOURCE for an unknown sourceId; 409 DUPLICATE_SLUG.",
             "auth": {
               "type": "apikey",
               "apikey": [
@@ -142,7 +147,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"neet-2027-information-bulletin\",\n  \"type\": \"notice\",\n  \"phases\": [\n    \"pre\"\n  ],\n  \"years\": [\n    2027\n  ],\n  \"isEvergreen\": false,\n  \"title\": \"NEET 2027 information bulletin\",\n  \"summary\": \"Official bulletin with dates and eligibility.\",\n  \"thumbnailUrl\": null,\n  \"ctaUrl\": \"https://example.org/neet/bulletin.pdf\",\n  \"sourceId\": \"{{sourceId}}\",\n  \"badges\": [\n    \"Official\"\n  ],\n  \"publishStatus\": \"published\",\n  \"priority\": 10,\n  \"collections\": [\n    {\n      \"key\": \"official-exam-links\",\n      \"sortOrder\": 1\n    },\n    {\n      \"key\": \"news-updates\",\n      \"sortOrder\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"slug\": \"neet-2027-information-bulletin\",\n  \"type\": \"notice\",\n  \"phases\": [\n    \"pre\"\n  ],\n  \"years\": [\n    2027\n  ],\n  \"isEvergreen\": false,\n  \"title\": \"NEET 2027 information bulletin\",\n  \"summary\": \"Official information bulletin.\",\n  \"thumbnailUrl\": null,\n  \"ctaUrl\": \"https://example.org/neet/bulletin\",\n  \"sourceId\": \"{{sourceId}}\",\n  \"badges\": [\n    \"official\"\n  ],\n  \"publishStatus\": \"draft\",\n  \"priority\": 0,\n  \"collections\": [\n    {\n      \"key\": \"official-exam-links\",\n      \"sortOrder\": 0\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -154,7 +159,7 @@
         },
         {
           "_postman_id": "142ceb21-89de-5a7c-a538-c7b2bc44c2de",
-          "name": "A3 Create community (planned)",
+          "name": "A3 Create community",
           "request": {
             "method": "POST",
             "header": [
@@ -174,7 +179,7 @@
                 "communities"
               ]
             },
-            "description": "PLANNED, not yet implemented. Admin auth TBD. status defaults to active.",
+            "description": "Admin only. platform/cohort are lowercased with hyphens; stateCode is uppercased; expiresAt must be in the future.",
             "auth": {
               "type": "apikey",
               "apikey": [
@@ -197,7 +202,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"NEET 2027 Aspirants\",\n  \"platform\": \"telegram\",\n  \"cohort\": \"neet-2027\",\n  \"phase\": \"pre\",\n  \"stateCode\": \"MH\",\n  \"languages\": [\n    \"en\",\n    \"hi\"\n  ],\n  \"inviteUrl\": \"https://example.org/invite/placeholder\",\n  \"ownerVerified\": true,\n  \"expiresAt\": null\n}",
+              "raw": "{\n  \"name\": \"NEET 2027 Karnataka group\",\n  \"platform\": \"telegram\",\n  \"cohort\": \"neet-2027\",\n  \"phase\": \"pre\",\n  \"stateCode\": \"KA\",\n  \"languages\": [\n    \"en\",\n    \"kn\"\n  ],\n  \"inviteUrl\": \"https://example.org/invite/placeholder\",\n  \"ownerVerified\": true,\n  \"expiresAt\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -209,7 +214,7 @@
         },
         {
           "_postman_id": "c566592a-46fc-5a83-ab8a-02f1e913d116",
-          "name": "A4 Save resource (planned)",
+          "name": "A4 Save resource",
           "request": {
             "method": "POST",
             "header": [],
@@ -225,7 +230,7 @@
                 "save"
               ]
             },
-            "description": "PLANNED, not yet implemented. Student token. Idempotent (keeps first saved_at). Unpublished/unknown id returns 404 RESOURCE_UNAVAILABLE. Returns {resourceId, saved, savedCounts:{pre,post}}."
+            "description": "Idempotent; keeps the first savedAt. 404 RESOURCE_NOT_FOUND for an unknown or unpublished id."
           },
           "response": []
         }
@@ -423,6 +428,558 @@
             "description": "PLANNED, not yet implemented. Student token. Clears saved_at, keeps the row."
           },
           "response": []
+        }
+      ]
+    },
+    {
+      "_postman_id": "d7275acf-32c2-4a4a-83c4-974b9d1cb825",
+      "name": "Webinars · Upcoming",
+      "item": [
+        {
+          "_postman_id": "7255977b-de9f-4386-a6e5-fd57dc79b56b",
+          "name": "W1 Get upcoming webinars",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v5/webinar/upcomingwebinars/get-upcomingwebinars",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v5",
+                "webinar",
+                "upcomingwebinars",
+                "get-upcomingwebinars"
+              ]
+            },
+            "description": "Public. Webinars dated in the future, or today until 3h after start, ordered by date/time. Each row adds signed_image_url (24h). 404 WEBINARS_NOT_FOUND when none. Copy an id into {{webinarId}}.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "_postman_id": "9c488bd6-cfa2-4951-b0f6-05ac0b29bcf7",
+          "name": "W2 Register for upcoming webinar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v5/webinar/upcomingwebinars/register-for-upcomingwebinar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v5",
+                "webinar",
+                "upcomingwebinars",
+                "register-for-upcomingwebinar"
+              ]
+            },
+            "description": "Public. Inserts webinar_registrations. 400 on validation (webinar_state letters/spaces only, valid email); 404 WEBINAR_NOT_FOUND for an unknown webinar_id. LeadSquared push from legacy is not ported.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"contact_number\": \"919876543210\",\n  \"email\": \"student@example.com\",\n  \"webinar_state\": \"Uttar Pradesh\",\n  \"webinar_id\": \"{{webinarId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "_postman_id": "deafcbc8-0e12-5b2b-9f0f-d4d103a159b8",
+      "name": "Official exam links",
+      "item": [
+        {
+          "_postman_id": "8fc115ad-8a95-5349-b962-9f86347947d7",
+          "name": "E1 List official exam links",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/official-exam-links?status=current&years=2027&sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "official-exam-links"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars; title, description or authority"
+                },
+                {
+                  "key": "status",
+                  "value": "current",
+                  "description": "CSV: current,historical"
+                },
+                {
+                  "key": "years",
+                  "value": "2027",
+                  "description": "CSV of 4-digit years (overlap match)"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "description": "relevance | newest | a-z (default relevance)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": ">=1, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true,
+                  "description": "1-50, default 20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. Active official exam links for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now."
+          },
+          "response": [
+            {
+              "name": "200 current, 2027, newest",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/official-exam-links?status=current&years=2027&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "official-exam-links"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description or authority"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "description": "CSV: current,historical"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2027",
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Official exam links retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000000\",\n        \"slug\": \"neet-ug-2027-information-bulletin\",\n        \"type\": \"link\",\n        \"title\": \"NEET UG 2027 Information Bulletin\",\n        \"summary\": \"Official bulletin with eligibility, dates and syllabus.\",\n        \"description\": \"Information bulletin published by the exam authority.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"Official\"\n        ],\n        \"ctaUrl\": \"https://example.com/neet-ug-2027-bulletin.pdf\",\n        \"isSaved\": false,\n        \"authority\": \"National Testing Agency\",\n        \"authorityShort\": \"NTA\",\n        \"sourceDomain\": \"example.com\",\n        \"status\": \"available\",\n        \"period\": \"current\",\n        \"yearBadge\": 2027,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Official public document\",\n        \"publishedAt\": \"2026-11-20\",\n        \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"status\": {\n        \"current\": 1,\n        \"historical\": 0\n      },\n      \"years\": {\n        \"2026\": 2,\n        \"2027\": 1\n      }\n    }\n  },\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "d0764b41-76a6-57bf-8285-e36bbe9625e5",
+          "name": "E2 Get official exam link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/official-exam-links/neet-ug-2027-registration",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "official-exam-links",
+                "neet-ug-2027-registration"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. One active official exam link by slug (1-160 chars, lowercase kebab-case) plus up to 3 related links (same exam, active, same period first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 OFFICIAL_EXAM_LINK_NOT_FOUND for unknown or inactive slugs."
+          },
+          "response": [
+            {
+              "name": "200 found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/official-exam-links/neet-ug-2027-registration",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "official-exam-links",
+                    "neet-ug-2027-registration"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Official exam link retrieved successfully\",\n  \"data\": {\n    \"link\": {\n      \"id\": \"00000000-0000-0000-0000-000000000001\",\n      \"slug\": \"neet-ug-2027-registration\",\n      \"type\": \"link\",\n      \"title\": \"NEET UG 2027 Registration\",\n      \"summary\": \"Official registration portal for NEET UG 2027.\",\n      \"description\": \"Online application form published by the exam authority.\",\n      \"thumbnailUrl\": null,\n      \"badges\": [\n        \"Official\"\n      ],\n      \"ctaUrl\": \"https://example.com/neet-ug-2027-registration\",\n      \"isSaved\": false,\n      \"authority\": \"National Testing Agency\",\n      \"authorityShort\": \"NTA\",\n      \"sourceDomain\": \"example.com\",\n      \"status\": \"available\",\n      \"period\": \"current\",\n      \"yearBadge\": 2027,\n      \"examYears\": [\n        2027\n      ],\n      \"language\": \"English\",\n      \"rights\": \"Official public document\",\n      \"publishedAt\": \"2026-11-25\",\n      \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\"\n    },\n    \"related\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000000\",\n        \"slug\": \"neet-ug-2027-information-bulletin\",\n        \"type\": \"link\",\n        \"title\": \"NEET UG 2027 Information Bulletin\",\n        \"summary\": \"Official bulletin with eligibility, dates and syllabus.\",\n        \"description\": \"Information bulletin published by the exam authority.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"Official\"\n        ],\n        \"ctaUrl\": \"https://example.com/neet-ug-2027-bulletin.pdf\",\n        \"isSaved\": false,\n        \"authority\": \"National Testing Agency\",\n        \"authorityShort\": \"NTA\",\n        \"sourceDomain\": \"example.com\",\n        \"status\": \"available\",\n        \"period\": \"current\",\n        \"yearBadge\": 2027,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Official public document\",\n        \"publishedAt\": \"2026-11-20\",\n        \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\"\n      }\n    ]\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/official-exam-links/neet-ug-2027-registration",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "official-exam-links",
+                    "neet-ug-2027-registration"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"OFFICIAL_EXAM_LINK_NOT_FOUND\",\n  \"message\": \"Official exam link not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Official exam link not found\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_postman_id": "c21e8692-798e-5052-ac16-eff201bf579b",
+      "name": "News updates",
+      "item": [
+        {
+          "_postman_id": "5ec690e9-77f3-5fe6-b1c1-2dcde6224ff2",
+          "name": "N1 List news updates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/news-updates?noticeTypes=results,policy&status=current&sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "news-updates"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars; title, description, meta or authority"
+                },
+                {
+                  "key": "noticeTypes",
+                  "value": "results,policy",
+                  "description": "CSV: answer-key,fraud-advisory,policy,results"
+                },
+                {
+                  "key": "sources",
+                  "value": "official",
+                  "disabled": true,
+                  "description": "CSV: hello-mentor,official"
+                },
+                {
+                  "key": "status",
+                  "value": "current",
+                  "description": "CSV: current,historical,superseded"
+                },
+                {
+                  "key": "years",
+                  "value": "2026",
+                  "disabled": true,
+                  "description": "CSV of 4-digit years (overlap match)"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "description": "relevance | newest | a-z (default relevance)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": ">=1, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true,
+                  "description": "1-50, default 20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. Active news notices for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now. Timestamps are ISO 8601 UTC."
+          },
+          "response": [
+            {
+              "name": "200 results+policy, current, newest",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/news-updates?noticeTypes=results,policy&status=current&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "news-updates"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description, meta or authority"
+                    },
+                    {
+                      "key": "noticeTypes",
+                      "value": "results,policy",
+                      "description": "CSV: answer-key,fraud-advisory,policy,results"
+                    },
+                    {
+                      "key": "sources",
+                      "value": "official",
+                      "disabled": true,
+                      "description": "CSV: hello-mentor,official"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "description": "CSV: current,historical,superseded"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "disabled": true,
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"News updates retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000000\",\n        \"slug\": \"neet-ug-2026-final-result-declared\",\n        \"type\": \"notice\",\n        \"title\": \"NEET UG 2026 final result declared\",\n        \"summary\": \"Scorecards are available on the official website.\",\n        \"description\": \"The exam authority has published the final result and scorecards.\",\n        \"meta\": \"Result notice\",\n        \"tags\": [\n          {\n            \"label\": \"Official\",\n            \"tone\": \"success\"\n          }\n        ],\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"Official\"\n        ],\n        \"ctaUrl\": \"https://example.com/neet-ug-2026-result\",\n        \"isSaved\": false,\n        \"noticeType\": \"results\",\n        \"source\": \"official\",\n        \"status\": \"current\",\n        \"examYears\": [\n          2026\n        ],\n        \"authority\": \"National Testing Agency\",\n        \"authorityShort\": \"NTA\",\n        \"sourceDomain\": \"example.com\",\n        \"language\": \"English\",\n        \"rights\": \"Official public document\",\n        \"officialPublishedAt\": \"2026-06-14T10:00:00Z\",\n        \"publishedAt\": \"2026-06-14T12:00:00Z\",\n        \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\",\n        \"reviewedAt\": \"2026-12-01T10:00:00Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"noticeTypes\": {\n        \"answer-key\": 0,\n        \"fraud-advisory\": 0,\n        \"policy\": 0,\n        \"results\": 1\n      },\n      \"sources\": {\n        \"hello-mentor\": 0,\n        \"official\": 1\n      },\n      \"status\": {\n        \"current\": 1,\n        \"historical\": 0,\n        \"superseded\": 0\n      },\n      \"years\": {\n        \"2026\": 1\n      }\n    }\n  },\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "7f80d75c-0bde-5bcc-abec-5905b55f0c28",
+          "name": "N2 Get news update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/news-updates/neet-ug-2026-re-exam-result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "news-updates",
+                "neet-ug-2026-re-exam-result"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. One active news update by slug (1-160 chars, lowercase kebab-case) plus up to 3 related updates (same exam, active, same status first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 NEWS_UPDATE_NOT_FOUND for unknown or inactive slugs."
+          },
+          "response": [
+            {
+              "name": "200 found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/news-updates/neet-ug-2026-re-exam-result",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "news-updates",
+                    "neet-ug-2026-re-exam-result"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"News update retrieved successfully\",\n  \"data\": {\n    \"news\": {\n      \"id\": \"00000000-0000-0000-0000-000000000001\",\n      \"slug\": \"neet-ug-2026-re-exam-result\",\n      \"type\": \"notice\",\n      \"title\": \"NEET UG 2026 re-exam result\",\n      \"summary\": \"Re-exam scorecards are available on the official website.\",\n      \"description\": \"The exam authority has published the re-exam result and scorecards.\",\n      \"meta\": \"Result notice\",\n      \"tags\": [\n        {\n          \"label\": \"Official\",\n          \"tone\": \"success\"\n        }\n      ],\n      \"thumbnailUrl\": null,\n      \"badges\": [\n        \"Official\"\n      ],\n      \"ctaUrl\": \"https://example.com/neet-ug-2026-re-exam-result\",\n      \"isSaved\": false,\n      \"noticeType\": \"results\",\n      \"source\": \"official\",\n      \"status\": \"current\",\n      \"examYears\": [\n        2026\n      ],\n      \"authority\": \"National Testing Agency\",\n      \"authorityShort\": \"NTA\",\n      \"sourceDomain\": \"example.com\",\n      \"language\": \"English\",\n      \"rights\": \"Official public document\",\n      \"officialPublishedAt\": \"2026-07-01T10:00:00Z\",\n      \"publishedAt\": \"2026-07-01T12:00:00Z\",\n      \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\",\n      \"reviewedAt\": \"2026-12-01T10:00:00Z\"\n    },\n    \"related\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000000\",\n        \"slug\": \"neet-ug-2026-final-result-declared\",\n        \"type\": \"notice\",\n        \"title\": \"NEET UG 2026 final result declared\",\n        \"summary\": \"Scorecards are available on the official website.\",\n        \"description\": \"The exam authority has published the final result and scorecards.\",\n        \"meta\": \"Result notice\",\n        \"tags\": [\n          {\n            \"label\": \"Official\",\n            \"tone\": \"success\"\n          }\n        ],\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"Official\"\n        ],\n        \"ctaUrl\": \"https://example.com/neet-ug-2026-result\",\n        \"isSaved\": false,\n        \"noticeType\": \"results\",\n        \"source\": \"official\",\n        \"status\": \"current\",\n        \"examYears\": [\n          2026\n        ],\n        \"authority\": \"National Testing Agency\",\n        \"authorityShort\": \"NTA\",\n        \"sourceDomain\": \"example.com\",\n        \"language\": \"English\",\n        \"rights\": \"Official public document\",\n        \"officialPublishedAt\": \"2026-06-14T10:00:00Z\",\n        \"publishedAt\": \"2026-06-14T12:00:00Z\",\n        \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\",\n        \"reviewedAt\": \"2026-12-01T10:00:00Z\"\n      }\n    ]\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/news-updates/neet-ug-2026-re-exam-result",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "news-updates",
+                    "neet-ug-2026-re-exam-result"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"NEWS_UPDATE_NOT_FOUND\",\n  \"message\": \"News update not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"News update not found\"\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     }

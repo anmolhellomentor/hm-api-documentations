@@ -1,39 +1,385 @@
 openapi: 3.0.3
 info:
   title: HelloMentor resource-service API
-  version: a707a68
+  version: ebf5db3
   description: |
-    resource-service API. **Resources Hub v1 (`/v2/resources`) is PLANNED and not yet implemented.**
-    Every operation tagged `resources-hub` carries `x-status: planned`. The shapes come from the
-    Resources Hub backend plan (sections 5 and 12) and the v1 Drizzle schema
-    (`apps/resource-service/src/drizzle/schemas/resources-hub.schema.ts`, source commit a707a68,
-    branch feat/resources-hub-backend). They may change when the routes are built.
+    resource-service API. Source commit ebf5db3 (HelloMentor/hm `origin/development`).
 
-    Service mount: `/v2/resources`. Through the gateway: `/resource/v2/resources`, so set
-    `baseUrl` to the gateway URL ending in `/resource`.
+    Resources Hub (`/v2/resources`): the four write routes (`POST /sources`, `POST /`,
+    `POST /communities`, `POST /{id}/save`) are implemented and documented from code. The read
+    routes and `DELETE /{id}/save` are not built yet. They carry `x-status: planned`, and their
+    shapes come from the Resources Hub backend plan, so they may change.
 
-    Auth: student routes use a bearer access token. The `home` and list routes accept an
-    optional token, which fills in `isSaved` and `savedCount`. Admin POST routes: **admin auth TBD**
-    (proposal: dashboard admin check or an internal API key header). They are documented with
-    the placeholder `adminKey` scheme.
+    Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
+    `/v2/resources/news-updates`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
+    `/resource-service`.
+
+    Auth: student routes use a bearer access token. Admin write routes use the `x-admin-key`
+    header (`adminKey` scheme). The code calls this a temporary guard until the CMS has a
+    real admin login.
 servers:
   - url: '{baseUrl}'
     variables:
       baseUrl:
         default: http://localhost
-        description: Gateway URL ending in /resource (or the service root when called directly)
+        description: Gateway URL ending in /resource-service (or the service root when called directly)
 tags:
   - name: resources-hub
-    description: Resources Hub v1 (planned)
+    description: Resources Hub v1 (write routes implemented, read routes planned)
+  - name: webinars
+    description: Legacy v5 webinar routes ported from dev-aws-portfolio-backend (public, no auth)
+  - name: official-exam-links
+    description: Official exam links for the Resources Hub (public, no auth)
+  - name: news-updates
+    description: News and updates notices for the Resources Hub (public, no auth)
 paths:
+  /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
+    get:
+      tags: [webinars]
+      operationId: getUpcomingWebinarsController
+      summary: List upcoming webinars
+      description: |
+        Public. Webinars dated after today, or today until 3 hours after `webinar_time`, ordered by
+        date and time. Each row gets `signed_image_url` (S3, valid 24 h).
+      security: []
+      responses:
+        '200':
+          description: Webinars retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/WebinarEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/UpcomingWebinar'
+        '404':
+          description: No webinars found (`WEBINARS_NOT_FOUND`)
+  /api/v5/webinar/upcomingwebinars/register-for-upcomingwebinar:
+    post:
+      tags: [webinars]
+      operationId: registerForUpcomingWebinarController
+      summary: Register for an upcoming webinar
+      description: |
+        Public. Inserts a `webinar_registrations` row. The legacy LeadSquared push is not ported, so
+        `lead_square_Id` / `lead_square_related_Id` stay null.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, contact_number, email, webinar_state, webinar_id]
+              properties:
+                name: { type: string, example: Test Student }
+                contact_number: { type: string, example: '919876543210' }
+                email: { type: string, format: email, example: student@example.com }
+                webinar_state:
+                  type: string
+                  description: Letters and single spaces only
+                  example: Uttar Pradesh
+                webinar_id: { type: string }
+      responses:
+        '201':
+          description: Registered successfully (`data` is null)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebinarEnvelope'
+        '400':
+          description: Validation error
+        '404':
+          description: Webinar id not found (`WEBINAR_NOT_FOUND`)
+  /v2/resources/official-exam-links:
+    get:
+      tags: [official-exam-links]
+      operationId: listOfficialExamLinksController
+      summary: List official exam links
+      description: |
+        Public. Active official links for one exam, paginated. `filterCounts` per group ignore that
+        group's own selection (status counts apply `years` but not `status`; year counts apply
+        `status` but not `years`). `total` is the sum of the selected status counts.
+        Mounted before the `/v2/resources` router, so it is not shadowed by it.
+        Source: 029217fb.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: search
+          in: query
+          required: false
+          description: Case-insensitive substring match on title, description or authority name
+          schema:
+            type: string
+            maxLength: 100
+        - name: status
+          in: query
+          required: false
+          description: CSV of periods (`current`, `historical`). Empty means both.
+          schema:
+            type: string
+            example: current
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit years. A link matches if any of its `examYears` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2027'
+        - name: sort
+          in: query
+          required: false
+          description: |
+            `relevance` = sort order, then newest, then title. `newest` = `publishedAt` desc
+            (nulls last), then title. `a-z` = title.
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Official exam links retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OfficialExamLinkList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/official-exam-links/{slug}:
+    get:
+      tags: [official-exam-links]
+      operationId: getOfficialExamLinkController
+      summary: Get an official exam link
+      description: |
+        Public. One active official link by slug, plus up to 3 related links (same exam, active,
+        excluding this one; same period first, then the Relevance order). Inactive or unknown slugs
+        return 404 OFFICIAL_EXAM_LINK_NOT_FOUND.
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: Trimmed before validation. Invalid values return 400 `Invalid slug`.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+            pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+            example: neet-ug-2027-registration
+      responses:
+        '200':
+          description: Official exam link retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OfficialExamLinkDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          description: OFFICIAL_EXAM_LINK_NOT_FOUND (no active link with this slug)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                success: false
+                code: 404
+                status: OFFICIAL_EXAM_LINK_NOT_FOUND
+                message: Official exam link not found
+                data: null
+                errors:
+                  - field: null
+                    message: Official exam link not found
+  /v2/resources/news-updates:
+    get:
+      tags: [news-updates]
+      operationId: listNewsUpdatesController
+      summary: List news updates
+      description: |
+        Public. Active news notices for one exam, paginated. `filterCounts` per group ignore that
+        group's own selection (e.g. `noticeTypes` counts apply `sources`, `status` and `years` but
+        not `noticeTypes`). `total` is the sum of the selected status counts (all statuses when
+        `status` is empty). Unknown CSV values fail validation; duplicates are dropped.
+        Mounted before the `/v2/resources` router, so it is not shadowed by it.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: search
+          in: query
+          required: false
+          description: Trimmed; case-insensitive substring match on title, description, meta or authority name
+          schema:
+            type: string
+            maxLength: 100
+        - name: noticeTypes
+          in: query
+          required: false
+          description: CSV of `answer-key`, `fraud-advisory`, `policy`, `results`. Empty means all.
+          schema:
+            type: string
+            example: results,policy
+        - name: sources
+          in: query
+          required: false
+          description: CSV of `hello-mentor`, `official`. Empty means all.
+          schema:
+            type: string
+            example: official
+        - name: status
+          in: query
+          required: false
+          description: CSV of `current`, `historical`, `superseded`. Empty means all.
+          schema:
+            type: string
+            example: current
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit years. A notice matches if any of its `examYears` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2026'
+        - name: sort
+          in: query
+          required: false
+          description: |
+            `relevance` = sort order, then `publishedAt` desc, then title. `newest` = `publishedAt`
+            desc, then title. `a-z` = title.
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: News updates retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/NewsUpdateList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/news-updates/{slug}:
+    get:
+      tags: [news-updates]
+      operationId: getNewsUpdateController
+      summary: Get a news update
+      description: |
+        Not on `origin/development` yet (only in the hm working tree as of ebf5db3).
+        Public. One active news update by slug, plus up to 3 related updates (same exam, active,
+        excluding this one; same status first, then the Relevance order). Inactive or unknown slugs
+        return 404 NEWS_UPDATE_NOT_FOUND.
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: Trimmed before validation. Invalid values return 400 `Invalid slug`.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+            pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+            example: neet-ug-2026-re-exam-result
+      responses:
+        '200':
+          description: News update retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/NewsUpdateDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          description: NEWS_UPDATE_NOT_FOUND (no active news update with this slug)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                success: false
+                code: 404
+                status: NEWS_UPDATE_NOT_FOUND
+                message: News update not found
+                data: null
+                errors:
+                  - field: null
+                    message: News update not found
   /v2/resources/sources:
     post:
       tags: [resources-hub]
-      operationId: createSource
-      x-status: planned
-      x-build-step: A1
-      summary: Create a source registry entry (planned)
-      description: 'Planned. Writes `source_registry`. Admin auth TBD.'
+      operationId: createSourceController
+      summary: Create a source registry entry
+      description: |
+        Admin only (`x-admin-key`). Writes `source_registry`. `authorityId` and `canonicalHost` are
+        trimmed and lowercased. `approvedUrl` must be https and on `canonicalHost`.
       security:
         - adminKey: []
       requestBody:
@@ -56,18 +402,27 @@ paths:
                         $ref: '#/components/schemas/Source'
         '400':
           $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: DUPLICATE_SOURCE (authorityId + canonicalHost already exists)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          $ref: '#/components/responses/AdminDisabled'
   /v2/resources:
     post:
       tags: [resources-hub]
-      operationId: createResource
-      x-status: planned
-      x-build-step: A2
-      summary: Create a resource with its collections (planned)
+      operationId: createResourceController
+      summary: Create a resource with its collections
       description: |
-        Planned. Writes `resources` and `resource_collections` in one transaction. Admin auth TBD.
-        An unknown `sourceId` returns 400. A duplicate `slug` returns 409.
+        Admin only (`x-admin-key`). Writes `resources` and `resource_collections` in one
+        transaction. Give `years`, or set `isEvergreen: true` with no years. `publishedAt` is set
+        when `publishStatus` is `published`. An unknown `sourceId` returns 400 `INVALID_SOURCE`. A
+        duplicate `slug` returns 409 `DUPLICATE_SLUG`. `hm-communities` is not accepted as a
+        collection key.
       security:
         - adminKey: []
       requestBody:
@@ -87,11 +442,23 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: '#/components/schemas/ResourceCard'
+                        $ref: '#/components/schemas/Resource'
         '400':
-          $ref: '#/components/responses/ValidationError'
+          description: VALIDATION_ERROR, or INVALID_SOURCE (sourceId does not exist)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: DUPLICATE_SLUG
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          $ref: '#/components/responses/AdminDisabled'
     get:
       tags: [resources-hub]
       operationId: listResources
@@ -135,11 +502,12 @@ paths:
   /v2/resources/communities:
     post:
       tags: [resources-hub]
-      operationId: createCommunity
-      x-status: planned
-      x-build-step: A3
-      summary: Create a community invite (planned)
-      description: 'Planned. Writes `communities`. `status` defaults to `active`. Admin auth TBD.'
+      operationId: createCommunityController
+      summary: Create a community invite
+      description: |
+        Admin only (`x-admin-key`). Writes `communities`. `platform` and `cohort` are lowercased,
+        with spaces replaced by hyphens. `stateCode` is uppercased. `expiresAt` must be in the
+        future. `status` comes from the database default.
       security:
         - adminKey: []
       requestBody:
@@ -159,9 +527,13 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: '#/components/schemas/CommunityCard'
+                        $ref: '#/components/schemas/Community'
         '400':
           $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/AdminUnauthorized'
+        '503':
+          $ref: '#/components/responses/AdminDisabled'
     get:
       tags: [resources-hub]
       operationId: listCommunities
@@ -263,22 +635,35 @@ paths:
           format: uuid
     post:
       tags: [resources-hub]
-      operationId: saveResource
-      x-status: planned
-      x-build-step: A4
-      summary: Save a resource for the student (planned)
+      operationId: saveResourceController
+      summary: Save a resource for the student
       description: |
-        Planned. Idempotent: a second call keeps the first `saved_at`. An unpublished or unknown id
-        returns 404. Sent with `Cache-Control: no-store`.
+        Idempotent: a second call keeps the first `savedAt`. An unknown or unpublished id
+        returns 404 `RESOURCE_NOT_FOUND`.
       security:
         - bearerAuth: []
       responses:
         '200':
-          $ref: '#/components/responses/SaveState'
+          description: Resource saved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SavedResource'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: RESOURCE_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
     delete:
       tags: [resources-hub]
       operationId: unsaveResource
@@ -295,6 +680,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -305,7 +691,10 @@ components:
       type: apiKey
       in: header
       name: x-admin-key
-      description: Placeholder only. Admin auth for Resources Hub POST routes is TBD.
+      description: |
+        Shared admin key for Resources Hub write routes (temporary, until the CMS has admin
+        login). A wrong or missing key returns 401. If the server has no key configured, the
+        routes return 503 `ADMIN_KEY_NOT_CONFIGURED`.
   parameters:
     Phase:
       name: phase
@@ -354,8 +743,14 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
-    Conflict:
-      description: Duplicate (resource slug, or source authorityId + canonicalHost)
+    AdminUnauthorized:
+      description: UNAUTHORIZED (missing or invalid `x-admin-key`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    AdminDisabled:
+      description: ADMIN_KEY_NOT_CONFIGURED (admin routes are disabled on this server)
       content:
         application/json:
           schema:
@@ -372,6 +767,34 @@ components:
                   data:
                     $ref: '#/components/schemas/SaveState'
   schemas:
+    WebinarEnvelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        code: { type: integer }
+        status: { type: string }
+        message: { type: string }
+        data: {}
+        errors: { type: array, items: {} }
+    UpcomingWebinar:
+      type: object
+      properties:
+        id: { type: string }
+        s3_image_name: { type: string }
+        upcoming_webinar_image_name: { type: string }
+        signed_image_url: { type: string, nullable: true }
+        degree_type: { type: string, nullable: true, example: UG }
+        webinar_title: { type: string, nullable: true }
+        webinar_description: { type: string, nullable: true }
+        webinar_state: { type: string }
+        webinar_date: { type: string, format: date, nullable: true }
+        webinar_time: { type: string, nullable: true, example: '18:00:00' }
+        webinar_link: { type: string, nullable: true }
+        subscription_type: { type: string, nullable: true }
+        amount: { type: string, nullable: true, description: numeric as string }
+        registered_users: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     ApiEnvelope:
       type: object
       required: [success, code, status, message, data, errors]
@@ -387,7 +810,7 @@ components:
         message:
           type: string
         data:
-          nullable: true
+          description: Endpoint payload; null on errors
         errors:
           type: array
           items:
@@ -402,18 +825,310 @@ components:
               example: false
             status:
               type: string
-              enum: [VALIDATION_ERROR, INVALID_FILTER, UNAUTHORIZED, RESOURCE_UNAVAILABLE, CONFLICT]
+              enum:
+                - VALIDATION_ERROR
+                - INVALID_FILTER
+                - UNAUTHORIZED
+                - RESOURCE_UNAVAILABLE
+                - RESOURCE_NOT_FOUND
+                - INVALID_SOURCE
+                - DUPLICATE_SOURCE
+                - DUPLICATE_SLUG
+                - ADMIN_KEY_NOT_CONFIGURED
+                - OFFICIAL_EXAM_LINK_NOT_FOUND
+                - NEWS_UPDATE_NOT_FOUND
+                - INTERNAL_SERVER_ERROR
     ErrorItem:
       type: object
       properties:
         field:
           type: string
+          nullable: true
         message:
           type: string
         requestId:
           type: string
         retryable:
           type: boolean
+    OfficialExamLink:
+      type: object
+      required: [id, slug, type, title, summary, description, thumbnailUrl, badges, ctaUrl, isSaved,
+        authority, authorityShort, sourceDomain, status, period, yearBadge, examYears, language,
+        rights, publishedAt, lastVerifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        type:
+          type: string
+          enum: [link]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+        badges:
+          type: array
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: The official source URL
+        isSaved:
+          type: boolean
+          description: Always false for now (saving is not wired for official links)
+        authority:
+          type: string
+        authorityShort:
+          type: string
+        sourceDomain:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [available, coming-soon]
+        period:
+          type: string
+          enum: [current, historical]
+        yearBadge:
+          type: integer
+          nullable: true
+        examYears:
+          type: array
+          items:
+            type: integer
+        language:
+          type: string
+        rights:
+          type: string
+        publishedAt:
+          type: string
+          format: date
+          nullable: true
+          example: '2026-11-20'
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 UTC, second precision
+          example: '2026-12-01T10:00:00Z'
+    OfficialExamLinkList:
+      type: object
+      required: [items, total, page, limit, filterCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfficialExamLink'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        filterCounts:
+          type: object
+          required: [status, years]
+          properties:
+            status:
+              type: object
+              required: [current, historical]
+              properties:
+                current:
+                  type: integer
+                historical:
+                  type: integer
+            years:
+              type: object
+              description: Year (as string key) to link count
+              additionalProperties:
+                type: integer
+              example:
+                '2027': 3
+    OfficialExamLinkDetail:
+      type: object
+      required: [link, related]
+      properties:
+        link:
+          $ref: '#/components/schemas/OfficialExamLink'
+        related:
+          type: array
+          maxItems: 3
+          description: >-
+            Other active links for the same exam, same period first, then Relevance order
+          items:
+            $ref: '#/components/schemas/OfficialExamLink'
+    NewsUpdate:
+      type: object
+      required: [id, slug, type, title, summary, description, meta, tags, thumbnailUrl, badges, ctaUrl,
+        isSaved, noticeType, source, status, examYears, authority, authorityShort, sourceDomain,
+        language, rights, officialPublishedAt, publishedAt, lastVerifiedAt, reviewedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        type:
+          type: string
+          enum: [notice]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+        meta:
+          type: string
+        tags:
+          type: array
+          items:
+            type: object
+            required: [label, tone]
+            properties:
+              label:
+                type: string
+              tone:
+                type: string
+                enum: [success, neutral, info]
+        thumbnailUrl:
+          type: string
+          nullable: true
+        badges:
+          type: array
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: The source URL
+        isSaved:
+          type: boolean
+          description: Always false for now (saving is not wired for news updates)
+        noticeType:
+          type: string
+          enum: [answer-key, fraud-advisory, policy, results]
+        source:
+          type: string
+          enum: [hello-mentor, official]
+        status:
+          type: string
+          enum: [current, historical, superseded]
+        examYears:
+          type: array
+          items:
+            type: integer
+        authority:
+          type: string
+        authorityShort:
+          type: string
+        sourceDomain:
+          type: string
+          nullable: true
+        language:
+          type: string
+        rights:
+          type: string
+        officialPublishedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 UTC, second precision
+          example: '2026-12-01T10:00:00Z'
+        publishedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC, second precision
+          example: '2026-12-01T10:00:00Z'
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 UTC, second precision
+          example: '2026-12-01T10:00:00Z'
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 UTC, second precision
+          example: '2026-12-01T10:00:00Z'
+    NewsUpdateList:
+      type: object
+      required: [items, total, page, limit, filterCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsUpdate'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        filterCounts:
+          type: object
+          required: [noticeTypes, sources, status, years]
+          properties:
+            noticeTypes:
+              type: object
+              required: [answer-key, fraud-advisory, policy, results]
+              properties:
+                answer-key:
+                  type: integer
+                fraud-advisory:
+                  type: integer
+                policy:
+                  type: integer
+                results:
+                  type: integer
+            sources:
+              type: object
+              required: [hello-mentor, official]
+              properties:
+                hello-mentor:
+                  type: integer
+                official:
+                  type: integer
+            status:
+              type: object
+              required: [current, historical, superseded]
+              properties:
+                current:
+                  type: integer
+                historical:
+                  type: integer
+                superseded:
+                  type: integer
+            years:
+              type: object
+              description: Year (as string key) to notice count
+              additionalProperties:
+                type: integer
+              example:
+                '2026': 3
+    NewsUpdateDetail:
+      type: object
+      required: [news, related]
+      properties:
+        news:
+          $ref: '#/components/schemas/NewsUpdate'
+        related:
+          type: array
+          maxItems: 3
+          description: >-
+            Other active news updates for the same exam, same status first, then Relevance order
+          items:
+            $ref: '#/components/schemas/NewsUpdate'
     Phase:
       type: string
       enum: [pre, post]
@@ -440,22 +1155,29 @@ components:
       properties:
         authorityId:
           type: string
+          minLength: 2
           maxLength: 64
+          pattern: '^[a-z0-9-]+$'
+          description: Trimmed and lowercased before the check
           example: nta
         name:
           type: string
+          minLength: 2
           maxLength: 200
           example: National Testing Agency
         canonicalHost:
           type: string
           maxLength: 255
+          description: Fully qualified host name, trimmed and lowercased
           example: example.org
         approvedUrl:
           type: string
           format: uri
+          description: https URL whose host equals `canonicalHost`
           example: https://example.org/neet
     Source:
       type: object
+      required: [id, authorityId, name, canonicalHost, approvedUrl, checkedAt, linkStatus, createdAt]
       properties:
         id:
           type: string
@@ -474,43 +1196,161 @@ components:
           nullable: true
         linkStatus:
           type: string
-          example: unknown
+          enum: [ok, broken, unknown]
+        createdAt:
+          type: string
+          format: date-time
+    WritableCollectionKey:
+      type: string
+      description: Collection keys accepted on create (`hm-communities` is filled from communities)
+      enum:
+        - official-exam-links
+        - news-updates
+        - learning-library
+        - reference-books
+        - pyqs-papers
+        - study-resources
+        - formula-quick-revision
+    CollectionPlacement:
+      type: object
+      required: [key]
+      properties:
+        key:
+          $ref: '#/components/schemas/WritableCollectionKey'
+        sortOrder:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
     CreateResourceBody:
       type: object
-      required: [slug, type, phases, title, publishStatus, collections]
+      required: [slug, type, phases, title, collections]
       properties:
         slug:
           type: string
+          minLength: 3
           maxLength: 200
+          pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
           example: neet-2027-information-bulletin
         type:
           $ref: '#/components/schemas/ResourceType'
         phases:
           type: array
           minItems: 1
+          maxItems: 2
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Phase'
+        years:
+          type: array
+          uniqueItems: true
+          description: Required (non-empty) unless `isEvergreen` is true, in which case it must be empty or absent
+          items:
+            type: integer
+            minimum: 2020
+            maximum: 2100
+          example: [2027]
+        isEvergreen:
+          type: boolean
+          default: false
+          description: Strict boolean
+        title:
+          type: string
+          minLength: 2
+          maxLength: 300
+          example: NEET 2027 information bulletin
+        summary:
+          type: string
+          maxLength: 2000
+          nullable: true
+        thumbnailUrl:
+          type: string
+          format: uri
+          description: https only
+          nullable: true
+        ctaUrl:
+          type: string
+          format: uri
+          description: https only
+          nullable: true
+        sourceId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Must exist in the source registry
+        badges:
+          type: array
+          maxItems: 6
+          uniqueItems: true
+          description: Each badge is trimmed, lowercased and has spaces replaced by hyphens before checks
+          items:
+            type: string
+            minLength: 2
+            maxLength: 32
+            pattern: '^[a-z0-9-]+$'
+          example: [official]
+        publishStatus:
+          $ref: '#/components/schemas/PublishStatus'
+        priority:
+          type: integer
+          minimum: -1000
+          maximum: 1000
+          default: 0
+        collections:
+          type: array
+          minItems: 1
+          maxItems: 7
+          description: One entry per section; a key must not repeat
+          items:
+            $ref: '#/components/schemas/CollectionPlacement'
+    Resource:
+      type: object
+      required:
+        - id
+        - slug
+        - type
+        - phases
+        - years
+        - isEvergreen
+        - title
+        - summary
+        - thumbnailUrl
+        - ctaUrl
+        - sourceId
+        - badges
+        - publishStatus
+        - priority
+        - publishedAt
+        - createdAt
+        - collections
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        type:
+          $ref: '#/components/schemas/ResourceType'
+        phases:
+          type: array
           items:
             $ref: '#/components/schemas/Phase'
         years:
           type: array
           items:
             type: integer
-          example: [2027]
         isEvergreen:
           type: boolean
-          default: false
         title:
           type: string
-          maxLength: 300
         summary:
           type: string
           nullable: true
         thumbnailUrl:
           type: string
-          format: uri
           nullable: true
         ctaUrl:
           type: string
-          format: uri
           nullable: true
         sourceId:
           type: string
@@ -524,54 +1364,133 @@ components:
           $ref: '#/components/schemas/PublishStatus'
         priority:
           type: integer
-          default: 0
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
         collections:
           type: array
           items:
             type: object
-            required: [key]
             properties:
               key:
                 $ref: '#/components/schemas/CollectionKey'
               sortOrder:
                 type: integer
-                default: 0
     CreateCommunityBody:
       type: object
-      required: [name, platform, phase, languages, inviteUrl]
+      required: [name, platform, phase, inviteUrl]
       properties:
         name:
           type: string
+          minLength: 2
           maxLength: 200
+          example: NEET 2027 Karnataka group
         platform:
           type: string
+          minLength: 2
           maxLength: 32
+          pattern: '^[a-z0-9-]+$'
+          description: Trimmed, lowercased, spaces replaced by hyphens before checks
           example: telegram
         cohort:
           type: string
+          minLength: 1
           maxLength: 64
+          pattern: '^[a-z0-9-]+$'
+          description: Trimmed, lowercased, spaces replaced by hyphens before checks
           nullable: true
         phase:
           $ref: '#/components/schemas/Phase'
         stateCode:
           type: string
-          maxLength: 8
+          pattern: '^[A-Z]{2}(-[A-Z]{2,3})?$'
+          description: Uppercased before the check, e.g. KA or IN-KA
+          nullable: true
+        languages:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items:
+            type: string
+            pattern: '^[a-z]{2,3}$'
+          example: [en, hi]
+        inviteUrl:
+          type: string
+          format: uri
+          description: https only
+          example: https://example.org/invite/placeholder
+        ownerVerified:
+          type: boolean
+          default: false
+          description: Strict boolean
+        expiresAt:
+          type: string
+          format: date-time
+          description: Strict ISO 8601, must be in the future
+          nullable: true
+    Community:
+      type: object
+      required:
+        - id
+        - name
+        - platform
+        - cohort
+        - phase
+        - stateCode
+        - languages
+        - inviteUrl
+        - ownerVerified
+        - expiresAt
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        platform:
+          type: string
+        cohort:
+          type: string
+          nullable: true
+        phase:
+          $ref: '#/components/schemas/Phase'
+        stateCode:
+          type: string
           nullable: true
         languages:
           type: array
           items:
             type: string
-          example: [en, hi]
         inviteUrl:
           type: string
-          format: uri
         ownerVerified:
           type: boolean
-          default: false
         expiresAt:
           type: string
           format: date-time
           nullable: true
+        status:
+          type: string
+          enum: [active, full, expired, revoked]
+        createdAt:
+          type: string
+          format: date-time
+    SavedResource:
+      type: object
+      required: [resourceId, savedAt]
+      properties:
+        resourceId:
+          type: string
+          format: uuid
+        savedAt:
+          type: string
+          format: date-time
     ResourceCard:
       type: object
       properties:
