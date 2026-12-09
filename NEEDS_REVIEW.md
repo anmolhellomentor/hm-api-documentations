@@ -27,12 +27,17 @@ Open questions where the code did not fully determine a request or response shap
   default (apps/resource-service/src/components/resources-hub/resources-hub.service.ts:186-197).
   The response documents the enum `active|full|expired|revoked` from resources-hub.type.ts:105.
 
-## auth-service (sync @ 076883c)
+## auth-service (sync @ 739e850): profile
 
-- [ ] `PATCH /v2/users/me/personal-info` and `PATCH /v2/users/me/preferences` are not documented. The
-  auth-service spec is partial and covers only the two GETs. Since ecb05bbd they can also return 502
-  `ZOHO_SYNC_FAILED` (apps/auth-service/src/helpers/zoho-profile-adapter.ts:31-32, :73, :96). Should
-  they be added now, or wait for an auth-service baseline?
+- [ ] `GET /v2/users/me/personal-info` now runs `SELECT * FROM users` (75fab9f3, a commit labelled
+  "leader-board phase1"; apps/auth-service/src/components/users/users.services.ts:225-235). The
+  response is the raw row with snake_case keys (`first_name`, `phone_number`, `ai_quota`,
+  `owner_id`, `prospect_id`, ...) instead of the typed `PersonalInfo` (`firstName`, `lastName`,
+  `email`, `gender`). `PATCH /me/personal-info` returns the same row. Documented as-is (`UserRow`).
+  This looks unintended: it breaks camelCase clients (medical-service `fetchPersonalInfo`,
+  medical-portal) and exposes internal columns. Should the explicit column list be restored?
+- [ ] `PATCH /v2/users/me/preferences`: `targetExams.*` has no `.optional()`, but express-validator
+  only runs it when array items exist, so it is documented as optional with `targetExams`.
 
 ## medical-service (sync @ 70ed34f): book-session cancel / reschedule
 

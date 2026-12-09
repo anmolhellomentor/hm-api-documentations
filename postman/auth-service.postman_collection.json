@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "bc0995f6-cb4c-5548-a337-74787e3314b8",
     "name": "HelloMentor auth-service",
-    "description": "Partial: GET /v2/users/me/personal-info and /v2/users/me/preferences (hm fa7782f, synced at c4a8a3d).",
+    "description": "Partial: profile endpoints /v2/users/me/personal-info, /v2/users/me/preferences and /v2/users/me/phone-change/* (synced at hm 739e850).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -135,8 +135,8 @@
                   "  pm.expect(body.data).to.be.an('object');",
                   "});",
                   "const d = body.data || {};",
-                  "pm.test('firstName string', () => pm.expect(d.firstName).to.be.a('string'));",
-                  "pm.test('lastName string|null', () => pm.expect(d.lastName === null || typeof d.lastName === 'string').to.be.true);",
+                  "pm.test('first_name string', () => pm.expect(d.first_name).to.be.a('string'));",
+                  "pm.test('last_name string|null', () => pm.expect(d.last_name === null || typeof d.last_name === 'string').to.be.true);",
                   "pm.test('email string', () => pm.expect(d.email).to.be.a('string'));",
                   "pm.test('gender enum|null', () => pm.expect([null, 'Male', 'Female', 'Transgender']).to.include(d.gender));"
                 ]
@@ -255,6 +255,52 @@
             }
           },
           "response": []
+        },
+        {
+          "_postman_id": "6b4cd962-5575-53a1-8df2-3fcc9437d8bc",
+          "name": "Update Personal Info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/personal-info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "personal-info"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"email\": \"user@example.com\",\n  \"gender\": \"Female\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
           "_postman_id": "78e79e61-6c1a-56b8-a837-ccc2560e6730",
@@ -403,6 +449,239 @@
             }
           },
           "response": []
+        },
+        {
+          "_postman_id": "a0ad0fea-8a0f-5944-aff7-ff67521a36f9",
+          "name": "Update Preferences",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "preferences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"programLevel\": \"PG\",\n  \"targetExams\": [\n    \"NEET_PG\"\n  ],\n  \"location\": {\n    \"city\": \"Delhi\",\n    \"state\": \"Delhi\",\n    \"country\": \"India\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "phone-change",
+      "item": [
+        {
+          "_postman_id": "c48f444a-6589-5896-919e-1a0392928f11",
+          "name": "Request Phone Change OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/phone-change/otp?medium=sms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "phone-change",
+                "otp"
+              ],
+              "query": [
+                {
+                  "key": "medium",
+                  "value": "sms"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"+91\",\n  \"phoneNumber\": \"9999999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "07f93f30-97ab-53f7-aeed-124f6d74bc82",
+          "name": "Verify Phone Change OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/phone-change/otp/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "phone-change",
+                "otp",
+                "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"+91\",\n  \"phoneNumber\": \"9999999999\",\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "41d79197-3c38-5c2d-b07c-19151ae2bc1e",
+          "name": "Submit Phone Change Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('envelope', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/phone-change/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "phone-change",
+                "requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationToken\": \"00000000-0000-0000-0000-000000000000\",\n  \"numberOwner\": \"STUDENT\",\n  \"reason\": \"CHANGED_OR_LOST_SIM\",\n  \"additionalDetails\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "cbe54225-4f3f-5f94-8950-320c888d8b02",
+          "name": "Get Current Phone Change Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('envelope', () => pm.expect(pm.response.json().errors).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/users/me/phone-change/requests/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "users",
+                "me",
+                "phone-change",
+                "requests",
+                "current"
+              ]
+            }
+          }
         }
       ]
     }

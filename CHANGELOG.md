@@ -2,6 +2,29 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-09 · 076883c..739e850 (auth-service, profile scope)
+### auth-service
+- Changed `GET /v2/users/me/personal-info`: `data` is now the raw `users` row with snake_case
+  keys (`SELECT *`), not `{ firstName, lastName, email, gender }` (75fab9f3 feat: added
+  leader-board phase1 code). See NEEDS_REVIEW.md.
+- Added `PATCH /v2/users/me/personal-info` to the docs (route from cd11019d feat: personal info
+  update api; 502 `ZOHO_SYNC_FAILED` from ecb05bbd; response shape per 75fab9f3).
+- Added `PATCH /v2/users/me/preferences` to the docs (route from 38d1379b fix: profile; 502
+  `ZOHO_SYNC_FAILED` from ecb05bbd).
+- Added `POST /v2/users/me/phone-change/otp`, `POST /v2/users/me/phone-change/otp/verify`,
+  `POST /v2/users/me/phone-change/requests`, `GET /v2/users/me/phone-change/requests/current`
+  to the docs (0ba35119 feat: add phone change otp request, verify and submit apis).
+- Removed: none.
+
+## 2026-12-09 · 49a88ec..739e850
+- No API change. fc814d08 (feat: config medical-service force restart in development) only adds
+  a comment to `apps/medical-service/src/main.ts`; 739e8506 merges it (PR #277).
+
+## 2026-12-09 · ebf5db3..49a88ec
+- No API change. The only commit in range, 341aabce (refactor(medical-portal): use ui-kit
+  components and inline SVGs in book session drawer), touches `apps/medical-portal` and
+  `libs/v2-ui-kit` (TagModal UI component) only; no service routes, validations or types.
+
 ## 2026-12-09 · 70ed34f..ebf5db3
 ### resource-service
 - Added `GET /v2/resources/news-updates` is now on `origin/development` (029217fb feat:
