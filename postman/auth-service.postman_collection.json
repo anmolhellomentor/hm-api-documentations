@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "bc0995f6-cb4c-5548-a337-74787e3314b8",
     "name": "HelloMentor auth-service",
-    "description": "Partial: profile endpoints /v2/users/me/personal-info, /v2/users/me/preferences and /v2/users/me/phone-change/* (synced at hm 739e850).",
+    "description": "Client-facing v2 routes: /v2/auth, /v2/auth/otp/*, /v2/location/cities, /v2/users/me/* and /v2/users/me/phone-change/* (synced at hm 739e850). Run otp > Request OTP then Verify OTP to log in.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -17,17 +17,124 @@
   },
   "item": [
     {
-      "name": "login",
+      "name": "auth",
       "item": [
         {
-          "name": "1. Request OTP",
+          "_postman_id": "d8dbaccd-19ba-5020-aca3-bbbbeb20c754",
+          "name": "Register User",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('OTP requested', () => pm.response.to.have.status(200));",
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "if (d?.accessToken) pm.environment.set('accessToken', d.accessToken);",
+                  "if (d?.refreshToken) pm.environment.set('refreshToken', d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "`registrationToken` comes from Verify OTP when `isRegistrationRequired` is true (saved automatically).",
+            "url": {
+              "raw": "{{baseUrl}}/v2/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationToken\": \"{{registrationToken}}\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"email\": \"test.user@example.com\",\n  \"source\": \"web\",\n  \"userType\": \"student\",\n  \"utmSource\": \"google\",\n  \"userDiscovery\": \"search\",\n  \"domain\": \"Medical\",\n  \"degreeType\": \"UG\",\n  \"location\": {\n    \"city\": \"Pune\",\n    \"state\": \"Maharashtra\",\n    \"country\": \"India\"\n  },\n  \"targetExams\": [\n    \"NEET PG\"\n  ],\n  \"gender\": \"Male\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "d3d9af90-c5c3-5400-aea8-a91cdff7bae1",
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "if (d?.accessToken) pm.environment.set('accessToken', d.accessToken);",
+                  "if (d?.refreshToken) pm.environment.set('refreshToken', d.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "otp",
+      "item": [
+        {
+          "_postman_id": "77e32cb5-9585-577a-89f0-7cb8492503dd",
+          "name": "Request OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "const otp = pm.response.json().data?.otp;",
                   "if (otp) pm.environment.set('otp', String(otp));"
                 ]
@@ -39,19 +146,15 @@
               "type": "noauth"
             },
             "method": "POST",
-            "description": "Set the collection variable `phoneNumber` first. In development mode the OTP comes back in `data.otp` and is saved to the environment.",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
-            },
+            "description": "Set the collection variable `phoneNumber` first. In development mode the OTP comes back in `data.otp` and is saved to the environment.",
             "url": {
-              "raw": "{{baseUrl}}/v2/auth/otp/request",
+              "raw": "{{baseUrl}}/v2/auth/otp/request?medium=sms",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -60,22 +163,39 @@
                 "auth",
                 "otp",
                 "request"
+              ],
+              "query": [
+                {
+                  "key": "medium",
+                  "value": "sms"
+                }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
         {
-          "name": "2. Verify OTP (saves accessToken)",
+          "_postman_id": "e84601d5-3823-5d65-bb03-2c28a8a22aab",
+          "name": "Verify OTP (saves accessToken)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Logged in', () => pm.response.to.have.status(200));",
-                  "const token = pm.response.json().data?.accessToken;",
-                  "pm.test('accessToken returned', () => pm.expect(token).to.be.a('string'));",
-                  "if (token) pm.environment.set('accessToken', token);"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "if (d?.accessToken) pm.environment.set('accessToken', d.accessToken);",
+                  "if (d?.refreshToken) pm.environment.set('refreshToken', d.refreshToken);",
+                  "if (d?.registrationToken) pm.environment.set('registrationToken', d.registrationToken);"
                 ]
               }
             }
@@ -85,17 +205,13 @@
               "type": "noauth"
             },
             "method": "POST",
-            "description": "Saves `data.accessToken` to the active environment, so every collection using that environment is authenticated.",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"{{otp}}\"\n}"
-            },
+            "description": "Saves `data.accessToken` / `data.refreshToken` to the active environment, or `data.registrationToken` when registration is required.",
             "url": {
               "raw": "{{baseUrl}}/v2/auth/otp/verify",
               "host": [
@@ -106,6 +222,147 @@
                 "auth",
                 "otp",
                 "verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "_postman_id": "e7323e7b-6b5c-52b1-896d-65330f6cd00f",
+          "name": "Raw Verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Verifies and consumes the OTP without issuing tokens.",
+            "url": {
+              "raw": "{{baseUrl}}/v2/auth/otp/raw-verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "auth",
+                "otp",
+                "raw-verify"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"{{countryCode}}\",\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "location",
+      "item": [
+        {
+          "_postman_id": "13623171-9149-58b3-b6b9-ea6b8168f811",
+          "name": "Search Cities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/location/cities?search=Pune",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "location",
+                "cities"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Pune"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "_postman_id": "c7fe4788-71eb-5c06-8ce9-fee994e7b411",
+          "name": "Cities In Same State",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/location/cities?cityId=1001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "location",
+                "cities"
+              ],
+              "query": [
+                {
+                  "key": "cityId",
+                  "value": "1001"
+                }
               ]
             }
           }

@@ -3,10 +3,11 @@ info:
   title: HelloMentor auth-service API
   version: 739e850
   description: >-
-    Partial spec. Covers the profile endpoints only: /v2/users/me/personal-info,
-    /v2/users/me/preferences and /v2/users/me/phone-change/*. Documented from HelloMentor/hm
-    origin/development at 739e8506c97ae10fa908b2f26315eb7f0b93c1d0. No full auth-service
-    baseline yet.
+    All client-facing v2 routes: /v2/auth (register, refresh), /v2/auth/otp/*, /v2/location/cities,
+    /v2/users/me/personal-info, /v2/users/me/preferences and /v2/users/me/phone-change/*.
+    Documented from HelloMentor/hm origin/development at 739e8506c97ae10fa908b2f26315eb7f0b93c1d0.
+    v1 routes and the admin/Zoho routes /v2/users/update-subscription and
+    /v2/users/update-ai-quota are not documented.
 servers:
   - url: '{baseUrl}'
     variables:
@@ -15,9 +16,342 @@ servers:
 security:
   - bearerAuth: []
 tags:
+  - name: auth
+  - name: otp
+  - name: location
   - name: users
   - name: phone-change
 paths:
+  /v2/auth/register:
+    post:
+      tags: [auth]
+      operationId: registerUserHandler
+      summary: Register a new user with the registration token from OTP verify
+      description: >-
+        Public. `registrationToken` is the token returned by `POST /v2/auth/otp/verify` when
+        `isRegistrationRequired` is true; phone number and country code are taken from it. Creates
+        a Zoho account and contact, the user row and a default subscription, then returns tokens.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterUserRequest'
+      responses:
+        '201':
+          description: user registered successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthTokensWithUser'
+        '400':
+          description: >-
+            VALIDATION_ERROR, or BAD_REQUEST (Zoho CRM rejected the payload: "Bad request to Zoho
+            CRM API")
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '401':
+          description: >-
+            INVALID_REGISTRATION_TOKEN (token invalid or expired), INVALID_DOMAIN, INVALID_DEGREE_TYPE
+            or INVALID_PLAN (unknown `domain` / `degreeType` / default plan; these are returned as
+            401 by the code)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '409':
+          description: >-
+            USER_ALREADY_EXISTS ("User already exists with the provided phone number." / "... email."),
+            USER_PHONE_ALREADY_EXISTS or USER_EMAIL_ALREADY_EXISTS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v2/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshTokenHandler
+      summary: Rotate the access and refresh tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+                  minLength: 1
+                  description: refresh token is required
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthTokensWithUser'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: >-
+            INVALID_REGISTRATION_TOKEN when the refresh JWT fails verification (the shared JWT
+            helper throws this code), or INVALID_REFRESH_TOKEN when no user matches the token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '500':
+          description: >-
+            INTERNAL_SERVER_ERROR. Reused, expired or unknown refresh-token families are thrown as
+            plain errors by the token service and currently surface as 500. See NEEDS_REVIEW.md.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+  /v2/auth/otp/request:
+    post:
+      tags: [otp]
+      operationId: otpRequestHandler
+      summary: Send a login OTP by SMS or WhatsApp
+      description: >-
+        Public. Also emails the OTP when a user with this phone number exists and has an email.
+        `data.otp` is returned only when the service runs with NODE_ENV=development; otherwise
+        `data` is null. This handler returns `errors: null` on success.
+      security: []
+      parameters:
+        - name: medium
+          in: query
+          required: false
+          description: >-
+            Delivery channel. Not validated: any other value stores the OTP but sends neither SMS
+            nor WhatsApp.
+          schema:
+            type: string
+            enum: [sms, whatsapp]
+            default: sms
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+      responses:
+        '200':
+          description: >-
+            OTP_SUCCESS (message "OTP sent successfullyd"). Unexpected failures also return HTTP 200
+            with `success: false`, `code: 500`, `status: INTERNAL_SERVER_ERROR`.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        nullable: true
+                        properties:
+                          otp:
+                            type: string
+                            description: Development only
+                            example: '123456'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: >-
+            OTP_REQUEST_TOO_SOON (an active OTP was issued within the timeout) or
+            OTP_REQUEST_LIMIT_EXCEEDED (per phone/IP limit in the window)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '500':
+          description: FAILED_TO_SEND_OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+  /v2/auth/otp/verify:
+    post:
+      tags: [otp]
+      operationId: otpVerifyHandler
+      summary: Verify the login OTP and log in, or get a registration token
+      description: >-
+        Public. Looks the user up in PostgreSQL, then Zoho Accounts, then Zoho Leads (importing
+        Zoho records into PostgreSQL). If found, returns tokens and the user with
+        `isRegistrationRequired: false`; that success body has only `success`, `code` and `data`
+        (no `status`, `message`, `errors`). If not found, returns `status: REGISTRATION_REQUIRED`
+        with a `registrationToken` for `POST /v2/auth/register`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+      responses:
+        '200':
+          description: >-
+            Logged in, or REGISTRATION_REQUIRED. Unexpected failures (including the max-attempts
+            case, see NEEDS_REVIEW.md) also return HTTP 200 with `success: false`, `code: 500`,
+            `status: INTERNAL_SERVER_ERROR`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  code:
+                    type: integer
+                    example: 200
+                  status:
+                    type: string
+                    example: REGISTRATION_REQUIRED
+                  message:
+                    type: string
+                  errors:
+                    type: array
+                    nullable: true
+                    items:
+                      $ref: '#/components/schemas/ApiFieldError'
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/OtpLoginResult'
+                      - $ref: '#/components/schemas/OtpRegistrationRequired'
+        '400':
+          description: >-
+            VALIDATION_ERROR, INVALID_OTP (no active OTP or wrong OTP) or ZOHO_CONVERSION_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '403':
+          description: >-
+            OTP_MAX_ATTEMPTS_EXCEEDED. Handled in the controller but not reachable today (the
+            service throws MAX_ATTEMPT_REACHED); see NEEDS_REVIEW.md.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+  /v2/auth/otp/raw-verify:
+    post:
+      tags: [otp]
+      operationId: handleRawOtpVerify
+      summary: Verify an OTP without logging in
+      description: >-
+        Public. Consumes the OTP and returns `status: VERIFIED` with `data: []` and
+        `errors: null`. Does not issue tokens.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerifyRequest'
+      responses:
+        '200':
+          description: VERIFIED (OTP verified successfully.)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        maxItems: 0
+                        items: {}
+        '400':
+          description: VALIDATION_ERROR or INVALID_OTP (no active OTP or wrong OTP)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '403':
+          description: OTP_MAX_ATTEMPTS_EXCEEDED (handled but not reachable today; see NEEDS_REVIEW.md)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '500':
+          description: INTERNAL_SERVER_ERROR (also returned when max attempts are reached)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+  /v2/location/cities:
+    get:
+      tags: [location]
+      operationId: handleGetCities
+      summary: Search cities by name, or list the cities in a city's state
+      description: >-
+        Public. If `search` is set (non-blank), returns up to 20 cities whose name contains it
+        (case-insensitive), ordered by city. Otherwise, if `cityId` is set, returns every city in
+        the same state as that city. `search` wins when both are given.
+      security: []
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          example: Pune
+        - name: cityId
+          in: query
+          required: false
+          description: Location UUID (`id`) or numeric `cityId`
+          schema:
+            type: string
+          example: '1001'
+      responses:
+        '200':
+          description: Cities retrieved successfully.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/City'
+        '400':
+          description: >-
+            VALIDATION_ERROR, or BAD_REQUEST when neither `search` nor `cityId` is given (this
+            response has `data: []`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '404':
+          description: CITY_NOT_FOUND (cityId is neither a known UUID nor a known numeric id)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /v2/users/me/personal-info:
     get:
       tags: [users]
@@ -600,6 +934,169 @@ components:
           nullable: true
           allOf:
             - $ref: '#/components/schemas/Location'
+    RegisterUserRequest:
+      type: object
+      required:
+        - registrationToken
+        - firstName
+        - lastName
+        - email
+        - source
+        - userType
+        - userDiscovery
+        - domain
+        - degreeType
+        - location
+      properties:
+        registrationToken:
+          type: string
+          minLength: 1
+        firstName:
+          type: string
+          minLength: 1
+        lastName:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        source:
+          type: string
+          minLength: 1
+        userType:
+          type: string
+          minLength: 1
+        utmSource:
+          type: string
+        userDiscovery:
+          type: string
+          minLength: 1
+        domain:
+          type: string
+          minLength: 1
+          description: Must match a domain name in the DB (e.g. Medical, Engineering), else 401 INVALID_DOMAIN
+          example: Medical
+        degreeType:
+          type: string
+          enum: [UG, PG]
+        location:
+          type: object
+          required: [city, state, country]
+          properties:
+            city:
+              type: string
+              minLength: 1
+            state:
+              type: string
+              minLength: 1
+            country:
+              type: string
+              minLength: 1
+        image:
+          type: string
+          description: Validated but not used by the service
+        targetExams:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        gender:
+          type: string
+          enum: [Male, Female, Transgender]
+    AuthTokensWithUser:
+      type: object
+      properties:
+        user:
+          type: object
+          additionalProperties: true
+          description: >-
+            Register returns the inserted users row plus `degreeType` (name). Refresh returns the
+            row from findUserByPhoneNumber. Exact columns not pinned down; see NEEDS_REVIEW.md.
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+    OtpRequest:
+      type: object
+      required: [countryCode, phoneNumber]
+      properties:
+        countryCode:
+          type: string
+          minLength: 1
+          example: '+91'
+        phoneNumber:
+          type: string
+          description: Any valid mobile number format (isMobilePhone('any'))
+          example: '9999999999'
+    OtpVerifyRequest:
+      allOf:
+        - $ref: '#/components/schemas/OtpRequest'
+        - type: object
+          required: [otp]
+          properties:
+            otp:
+              type: string
+              minLength: 1
+              example: '123456'
+    OtpLoginResult:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          type: object
+          additionalProperties: true
+          description: >-
+            User with details, plus `userId`, `subscriptionPlans` and `aiQuota`. Exact columns not
+            pinned down; see NEEDS_REVIEW.md.
+          properties:
+            userId:
+              type: string
+              format: uuid
+            subscriptionPlans:
+              type: array
+              items:
+                type: object
+                properties:
+                  plan:
+                    type: string
+                  domain:
+                    type: string
+                  degreeType:
+                    type: string
+            aiQuota:
+              type: integer
+        isRegistrationRequired:
+          type: boolean
+          enum: [false]
+    OtpRegistrationRequired:
+      type: object
+      properties:
+        registrationToken:
+          type: string
+        isRegistrationRequired:
+          type: boolean
+          enum: [true]
+    City:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        cityId:
+          type: integer
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
   responses:
     Unauthorized:
       description: UNAUTHORIZED (no Bearer token) or INVALID_TOKEN (invalid or expired token)

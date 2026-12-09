@@ -2,6 +2,20 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-09 · 739e850..739e850 (auth-service, remaining v2 routes)
+### auth-service
+- Added `POST /v2/auth/register`, `POST /v2/auth/refresh` to the docs (64a82832 feat: implemnet
+  and re-structure the v2 auth-service; register response per 9cc35262).
+- Added `POST /v2/auth/otp/request`, `POST /v2/auth/otp/verify`, `POST /v2/auth/otp/raw-verify`
+  to the docs (915489d7 feat: add otp end points; login guard per 0ba35119).
+- Added `GET /v2/location/cities` to the docs (0ebdda92 feat: added location end point and
+  migration things).
+- Postman: the ad-hoc `login` folder is replaced by `auth`, `otp` and `location` folders (same
+  OTP/token auto-save scripts; verify/refresh also save `refreshToken` / `registrationToken`).
+- Skipped (not client-facing, no auth): `POST /v2/users/update-subscription`,
+  `POST /v2/users/update-ai-quota`. All v1 routes skipped.
+- Removed: none.
+
 ## 2026-12-09 · 076883c..739e850 (auth-service, profile scope)
 ### auth-service
 - Changed `GET /v2/users/me/personal-info`: `data` is now the raw `users` row with snake_case

@@ -163,3 +163,24 @@ Open questions where the code did not fully determine a request or response shap
 - [ ] Several create handlers send HTTP 200 with `code: 201` in the body (e.g. `POST /chapters`, `POST /my-schedules/add-new-event`). The spec documents the real HTTP status and notes the mismatch on each operation.
 - [ ] `/colleges-seats`, `/categories/*` and `/reservation-types` responses do not use the standard envelope; their actual bodies are documented as-is.
 - [ ] `/v2-study-plan` is mounted twice in app.ts (harmless, documented once).
+
+## auth-service (sync @ 739e850): auth, otp, location
+
+- [ ] OTP max attempts: `isOtpValid` throws `MAX_ATTEMPT_REACHED`
+  (apps/auth-service/src/components/otp/otp-service.ts:182) but both controllers check
+  `OTP_MAX_ATTEMPTS_EXCEEDED` (otp-controller.ts:366, :451). So the documented 403 never fires:
+  `/verify` returns HTTP 200 `{ success: false, code: 500 }`, `/raw-verify` returns 500.
+- [ ] `/v2/auth/otp/request` and `/verify` fallback errors use `res.json(...)` without a status,
+  so HTTP is 200 with `code: 500` in the body. Success bodies also deviate from the envelope
+  (`errors: null`; `/verify` login success has no `status`/`message`/`errors`).
+- [ ] `/v2/auth/refresh`: a bad refresh JWT gives 401 `INVALID_REGISTRATION_TOKEN` (shared
+  `verifyJWTToken`, helpers/jwt-helpers.ts:31), and reused/expired/invalid token families throw
+  plain `Error`s (services/token-service-v2.ts:173-203) which the error handler turns into 500.
+  Documented as-is.
+- [ ] `user` object in register/refresh/verify responses is documented as a free-form object;
+  exact columns come from auth-helper.ts (`registerUser` returning(), `findUserByPhoneNumber`,
+  `findUserWithDetailsByPhoneNumber`). Confirm whether to pin a schema.
+- [ ] Register: `INVALID_DOMAIN` / `INVALID_DEGREE_TYPE` / `INVALID_PLAN` are 401 in
+  components/auth/auth.errors.ts; probably meant to be 400. `image` is validated but unused.
+- [ ] OTP request message typo "OTP sent successfullyd" (otp-controller.ts) is documented verbatim.
+- [ ] `medium` query on `/v2/auth/otp/request` is not validated; documented enum `sms|whatsapp`.
