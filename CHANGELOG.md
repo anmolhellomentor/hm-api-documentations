@@ -2,6 +2,12 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-10 · feat/hm-communities (working tree)
+### resource-service
+- Added `GET /v2/resources/hm-communities` and `GET /v2/resources/hm-communities/{slug}`
+  (feat: hm-communities resource-service add list and detail endpoints; not on
+  `origin/development` yet). Table `hm_communities`, migration `0005_gigantic_quasar`.
+
 ## 2026-12-09 · 739e850..739e850 (auth-service, remaining v2 routes)
 ### auth-service
 - Added `POST /v2/auth/register`, `POST /v2/auth/refresh` to the docs (64a82832 feat: implemnet

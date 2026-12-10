@@ -982,6 +982,269 @@
           ]
         }
       ]
+    },
+    {
+      "name": "HM communities",
+      "description": "HM-managed WhatsApp and Telegram groups for the Resources Hub. Public, no auth. Load hm-docs sample data to see rows locally.",
+      "item": [
+        {
+          "_postman_id": "e7f81483-cd52-5d79-8655-1150ce560568",
+          "name": "H1 List HM communities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/hm-communities?scopes=karnataka,all-india&years=2027&sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "hm-communities"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars; title, description or scope label"
+                },
+                {
+                  "key": "scopes",
+                  "value": "karnataka,all-india",
+                  "description": "CSV: aaccc,all-india,chhattisgarh,gujarat,karnataka,kerala,maharashtra,mcc,nmc,tamil-nadu,uttar-pradesh,west-bengal"
+                },
+                {
+                  "key": "years",
+                  "value": "2027",
+                  "description": "CSV of 4-digit years (overlap match)"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "description": "relevance | newest | a-z (default relevance)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": ">=1, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true,
+                  "description": "1-50, default 20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. Active HM community groups for one exam, paginated. filterCounts per group ignore that group's own selection; total counts every row matching all filters. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown scope, sort, exam or a bad year/page/limit."
+          },
+          "response": [
+            {
+              "name": "200 karnataka+all-india, 2027, newest",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/hm-communities?scopes=karnataka,all-india&years=2027&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "hm-communities"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description or scope label"
+                    },
+                    {
+                      "key": "scopes",
+                      "value": "karnataka,all-india",
+                      "description": "CSV: aaccc,all-india,chhattisgarh,gujarat,karnataka,kerala,maharashtra,mcc,nmc,tamil-nadu,uttar-pradesh,west-bengal"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2027",
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Communities retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000003\",\n        \"slug\": \"hm-biology-doubt-circle-2027\",\n        \"type\": \"link\",\n        \"title\": \"HM Biology Doubt Circle 2027\",\n        \"summary\": null,\n        \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://t.me/\",\n        \"isSaved\": false,\n        \"platform\": \"telegram\",\n        \"scope\": \"All India\",\n        \"scopeKey\": \"all-india\",\n        \"isHmManaged\": true,\n        \"memberCount\": null,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Hello Mentor owned\",\n        \"publishedAt\": \"2026-10-05T04:30:00Z\",\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      },\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000001\",\n        \"slug\": \"hm-neet-2027-aspirants-karnataka\",\n        \"type\": \"link\",\n        \"title\": \"HM NEET 2027 Aspirants · Karnataka\",\n        \"summary\": null,\n        \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://chat.whatsapp.com/\",\n        \"isSaved\": false,\n        \"platform\": \"whatsapp\",\n        \"scope\": \"Karnataka\",\n        \"scopeKey\": \"karnataka\",\n        \"isHmManaged\": true,\n        \"memberCount\": null,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Hello Mentor owned\",\n        \"publishedAt\": \"2026-09-01T04:30:00Z\",\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      },\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000002\",\n        \"slug\": \"hm-neet-2027-aspirants-all-india\",\n        \"type\": \"link\",\n        \"title\": \"HM NEET 2027 Aspirants · All India\",\n        \"summary\": null,\n        \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://t.me/\",\n        \"isSaved\": false,\n        \"platform\": \"telegram\",\n        \"scope\": \"All India\",\n        \"scopeKey\": \"all-india\",\n        \"isHmManaged\": true,\n        \"memberCount\": null,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Hello Mentor owned\",\n        \"publishedAt\": \"2026-08-15T04:30:00Z\",\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      }\n    ],\n    \"total\": 3,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"scopes\": {\n        \"all-india\": 2,\n        \"gujarat\": 1,\n        \"karnataka\": 1\n      },\n      \"years\": {\n        \"2027\": 3\n      }\n    }\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "400 unknown scope",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/hm-communities?scopes=goa",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "hm-communities"
+                  ],
+                  "query": [
+                    {
+                      "key": "scopes",
+                      "value": "goa"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"scopes\",\n      \"message\": \"scopes must be from: aaccc, all-india, chhattisgarh, gujarat, karnataka, kerala, maharashtra, mcc, nmc, tamil-nadu, uttar-pradesh, west-bengal\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "2ca9f61e-35b5-5e45-9dd1-9359d928c4b0",
+          "name": "H2 Get HM community",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/hm-communities/hm-neet-2027-aspirants-karnataka",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "hm-communities",
+                "hm-neet-2027-aspirants-karnataka"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. One active community group by slug (1-160 chars, lowercase kebab-case) plus up to 3 related groups (same exam, active, same scope first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 HM_COMMUNITY_NOT_FOUND for unknown or inactive slugs."
+          },
+          "response": [
+            {
+              "name": "200 found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/hm-communities/hm-neet-2027-aspirants-karnataka",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "hm-communities",
+                    "hm-neet-2027-aspirants-karnataka"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Community retrieved successfully\",\n  \"data\": {\n    \"community\": {\n      \"id\": \"00000000-0000-0000-0000-000000000001\",\n      \"slug\": \"hm-neet-2027-aspirants-karnataka\",\n      \"type\": \"link\",\n      \"title\": \"HM NEET 2027 Aspirants · Karnataka\",\n      \"summary\": null,\n      \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n      \"thumbnailUrl\": null,\n      \"badges\": [],\n      \"ctaUrl\": \"https://chat.whatsapp.com/\",\n      \"isSaved\": false,\n      \"platform\": \"whatsapp\",\n      \"scope\": \"Karnataka\",\n      \"scopeKey\": \"karnataka\",\n      \"isHmManaged\": true,\n      \"memberCount\": null,\n      \"examYears\": [\n        2027\n      ],\n      \"language\": \"English\",\n      \"rights\": \"Hello Mentor owned\",\n      \"publishedAt\": \"2026-09-01T04:30:00Z\",\n      \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n    },\n    \"related\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000002\",\n        \"slug\": \"hm-neet-2027-aspirants-all-india\",\n        \"type\": \"link\",\n        \"title\": \"HM NEET 2027 Aspirants · All India\",\n        \"summary\": null,\n        \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://t.me/\",\n        \"isSaved\": false,\n        \"platform\": \"telegram\",\n        \"scope\": \"All India\",\n        \"scopeKey\": \"all-india\",\n        \"isHmManaged\": true,\n        \"memberCount\": null,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Hello Mentor owned\",\n        \"publishedAt\": \"2026-08-15T04:30:00Z\",\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      },\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000004\",\n        \"slug\": \"hm-neet-2027-aspirants-gujarat\",\n        \"type\": \"link\",\n        \"title\": \"HM NEET 2027 Aspirants · Gujarat\",\n        \"summary\": null,\n        \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://chat.whatsapp.com/\",\n        \"isSaved\": false,\n        \"platform\": \"whatsapp\",\n        \"scope\": \"Gujarat\",\n        \"scopeKey\": \"gujarat\",\n        \"isHmManaged\": true,\n        \"memberCount\": null,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Hello Mentor owned\",\n        \"publishedAt\": \"2026-09-10T04:30:00Z\",\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      },\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000003\",\n        \"slug\": \"hm-biology-doubt-circle-2027\",\n        \"type\": \"link\",\n        \"title\": \"HM Biology Doubt Circle 2027\",\n        \"summary\": null,\n        \"description\": \"Group for announcements and doubts, moderated by Hello Mentor admins.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://t.me/\",\n        \"isSaved\": false,\n        \"platform\": \"telegram\",\n        \"scope\": \"All India\",\n        \"scopeKey\": \"all-india\",\n        \"isHmManaged\": true,\n        \"memberCount\": null,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Hello Mentor owned\",\n        \"publishedAt\": \"2026-10-05T04:30:00Z\",\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      }\n    ]\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/hm-communities/no-such-group",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "hm-communities",
+                    "no-such-group"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"HM_COMMUNITY_NOT_FOUND\",\n  \"message\": \"Community not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Community not found\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
