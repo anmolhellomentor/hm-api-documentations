@@ -2,6 +2,13 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-11 · feat/learning-library (working tree)
+### resource-service
+- Added `GET /v2/resources/learning-library`, `GET /v2/resources/learning-library/{slug}` (optional
+  Bearer token; a bad token returns 401) and `PUT /v2/resources/learning-library/{slug}/progress`
+  (Bearer required) (uncommitted learning-library router; schema and migration in 6528eb29,
+  ef50c377; not on `origin/development` yet).
+
 ## 2026-12-10 · feat/hm-communities (working tree)
 ### resource-service
 - Added `GET /v2/resources/hm-communities` and `GET /v2/resources/hm-communities/{slug}`

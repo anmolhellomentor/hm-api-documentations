@@ -11,7 +11,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -35,6 +35,8 @@ tags:
     description: News and updates notices for the Resources Hub (public, no auth)
   - name: hm-communities
     description: HM-managed WhatsApp and Telegram community groups for the Resources Hub (public, no auth)
+  - name: learning-library
+    description: Learning library videos for the Resources Hub (optional auth; progress needs auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -506,6 +508,192 @@ paths:
                 errors:
                   - field: null
                     message: Community not found
+  /v2/resources/learning-library:
+    get:
+      tags: [learning-library]
+      operationId: listLearningLibraryController
+      summary: List learning library videos
+      description: |
+        Optional Bearer token. Active videos for one exam and phase, paginated. With a valid token,
+        `resumeAtSeconds`, `progressPercent` and `isCompleted` reflect the caller's progress;
+        anonymous callers get `null`, `null`, `false`. A malformed, invalid or expired token returns
+        401 INVALID_TOKEN (it is not ignored). `filterCounts` per group ignore that group's own
+        selection. `total` counts every row that matches all filters. CSV values are trimmed and
+        lowercased; unknown values fail validation; duplicates are dropped.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
+        - name: search
+          in: query
+          required: false
+          description: Trimmed; case-insensitive substring match on title, description, presenter or category
+          schema:
+            type: string
+            maxLength: 100
+        - name: subjects
+          in: query
+          required: false
+          description: CSV of `biology`, `chemistry`, `physics`, `general`. Empty means all.
+          schema:
+            type: string
+            example: biology,chemistry
+        - name: access
+          in: query
+          required: false
+          description: CSV of `free`, `plan`. Empty means all.
+          schema:
+            type: string
+            example: free
+        - name: status
+          in: query
+          required: false
+          description: CSV of `current`, `historical`. Empty means all.
+          schema:
+            type: string
+            example: current
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit years. A video matches if any of its `examYears` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2026'
+        - name: sort
+          in: query
+          required: false
+          description: |
+            `relevance` = sort order, then `publishedAt` desc, then title. `newest` = `publishedAt`
+            desc, then title. `a-z` = title.
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Learning library retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LearningVideoList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v2/resources/learning-library/{slug}:
+    get:
+      tags: [learning-library]
+      operationId: getLearningVideoController
+      summary: Get a learning library video
+      description: |
+        Optional Bearer token (a bad token returns 401 INVALID_TOKEN). One active video by slug with
+        chapters, transcript and playback, plus up to 3 related videos (same exam and phase, active,
+        excluding this one; same subject first, then the Relevance order). `playback` holds signed
+        URLs valid for 1 hour; it is `null` for `plan` videos when no token is sent (the paid-plan
+        check is not wired yet, so any signed-in user gets playback). Inactive or unknown slugs
+        return 404 LEARNING_VIDEO_NOT_FOUND.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LearningVideoSlug'
+      responses:
+        '200':
+          description: Video retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LearningVideoDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/LearningVideoNotFound'
+  /v2/resources/learning-library/{slug}/progress:
+    put:
+      tags: [learning-library]
+      operationId: saveLearningVideoProgressController
+      summary: Save learning video progress
+      description: |
+        Bearer token required. Upserts the caller's playback position for one active video.
+        `positionSeconds` is clamped to the video duration. A video is completed once the position
+        reaches 95% of its duration, and stays completed on later saves (even from the start).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LearningVideoSlug'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [positionSeconds]
+              properties:
+                positionSeconds:
+                  type: integer
+                  minimum: 0
+                  maximum: 86400
+                  example: 120
+      responses:
+        '200':
+          description: Progress saved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LearningVideoProgress'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/LearningVideoNotFound'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -830,6 +1018,17 @@ components:
         login). A wrong or missing key returns 401. If the server has no key configured, the
         routes return 503 `ADMIN_KEY_NOT_CONFIGURED`.
   parameters:
+    LearningVideoSlug:
+      name: slug
+      in: path
+      required: true
+      description: Trimmed before validation. Invalid values return 400 `Invalid slug`.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 160
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        example: kangaroo-test-sample
     Phase:
       name: phase
       in: query
@@ -877,6 +1076,21 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiError'
+    LearningVideoNotFound:
+      description: LEARNING_VIDEO_NOT_FOUND (no active video with this slug)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            success: false
+            code: 404
+            status: LEARNING_VIDEO_NOT_FOUND
+            message: Video not found
+            data: null
+            errors:
+              - field: null
+                message: Video not found
     AdminUnauthorized:
       description: UNAUTHORIZED (missing or invalid `x-admin-key`)
       content:
@@ -1377,6 +1591,230 @@ components:
             Other active groups for the same exam, same scope first, then Relevance order
           items:
             $ref: '#/components/schemas/HmCommunity'
+    LearningVideo:
+      type: object
+      required: [id, slug, type, title, summary, description, thumbnailUrl, posterAlt, badges, ctaUrl,
+        isSaved, phase, subject, category, presenter, durationSeconds, examYears, language, access,
+        status, isVerified, source, rights, accessibility, resumeAtSeconds, progressPercent,
+        isCompleted, publishedAt, reviewedAt, lastVerifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          example: kangaroo-test-sample
+        type:
+          type: string
+          enum: [video]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          description: Signed poster URL, valid for 24 hours
+        posterAlt:
+          type: string
+          nullable: true
+        badges:
+          type: array
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: Always null for videos
+        isSaved:
+          type: boolean
+          description: Always false for now (saving is not wired for videos)
+        phase:
+          type: string
+          enum: [pre, post]
+        subject:
+          type: string
+          enum: [Biology, Chemistry, Physics, General]
+        category:
+          type: string
+        presenter:
+          type: string
+        durationSeconds:
+          type: integer
+        examYears:
+          type: array
+          items:
+            type: integer
+        language:
+          type: string
+        access:
+          type: string
+          enum: [free, plan]
+        status:
+          type: string
+          enum: [current, historical]
+        isVerified:
+          type: boolean
+        source:
+          type: string
+        rights:
+          type: string
+        accessibility:
+          type: string
+          nullable: true
+        resumeAtSeconds:
+          type: integer
+          nullable: true
+          description: Caller's saved position; null when anonymous or never played
+        progressPercent:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: Null when anonymous or never played
+        isCompleted:
+          type: boolean
+        publishedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC, second precision
+          example: '2026-09-01T04:30:00Z'
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 UTC, second precision
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO 8601 UTC, second precision
+          example: '2026-11-13T04:30:00Z'
+    LearningVideoList:
+      type: object
+      required: [items, total, page, limit, filterCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LearningVideo'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        filterCounts:
+          type: object
+          required: [subjects, access, status, years]
+          properties:
+            subjects:
+              type: object
+              description: Lowercase subject key to video count (only subjects with videos appear)
+              additionalProperties:
+                type: integer
+              example:
+                biology: 3
+                physics: 1
+            access:
+              type: object
+              description: Access key (`free`, `plan`) to video count
+              additionalProperties:
+                type: integer
+              example:
+                free: 3
+                plan: 1
+            status:
+              type: object
+              description: Status key (`current`, `historical`) to video count
+              additionalProperties:
+                type: integer
+              example:
+                current: 4
+            years:
+              type: object
+              description: Year (as string key) to video count
+              additionalProperties:
+                type: integer
+              example:
+                '2026': 4
+    LearningVideoDetail:
+      type: object
+      required: [video, related]
+      properties:
+        video:
+          allOf:
+            - $ref: '#/components/schemas/LearningVideo'
+            - type: object
+              required: [chapters, transcript, playback]
+              properties:
+                chapters:
+                  type: array
+                  items:
+                    type: object
+                    required: [title, startSecond]
+                    properties:
+                      title:
+                        type: string
+                      startSecond:
+                        type: integer
+                transcript:
+                  type: string
+                  nullable: true
+                playback:
+                  type: object
+                  nullable: true
+                  description: Null for `plan` videos when no token is sent
+                  required: [url, mimeType, sizeBytes, captionsUrl, expiresAt]
+                  properties:
+                    url:
+                      type: string
+                      description: Signed video URL, valid for 1 hour
+                    mimeType:
+                      type: string
+                      example: video/mp4
+                    sizeBytes:
+                      type: number
+                      nullable: true
+                    captionsUrl:
+                      type: string
+                      nullable: true
+                      description: Signed captions URL, valid for 1 hour
+                    expiresAt:
+                      type: string
+                      format: date-time
+                      description: ISO 8601 UTC with milliseconds (when the signed URLs expire)
+                      example: '2026-12-11T10:30:00.000Z'
+        related:
+          type: array
+          maxItems: 3
+          description: >-
+            Other active videos for the same exam and phase, same subject first, then Relevance order
+          items:
+            $ref: '#/components/schemas/LearningVideo'
+    LearningVideoProgress:
+      type: object
+      required: [slug, positionSeconds, progressPercent, isCompleted, updatedAt]
+      properties:
+        slug:
+          type: string
+          example: kangaroo-test-sample
+        positionSeconds:
+          type: integer
+          description: Saved position, clamped to the video duration
+        progressPercent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        isCompleted:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC, second precision
+          example: '2026-12-11T09:30:00Z'
     Phase:
       type: string
       enum: [pre, post]
