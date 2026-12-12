@@ -11,7 +11,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -37,6 +37,8 @@ tags:
     description: HM-managed WhatsApp and Telegram community groups for the Resources Hub (public, no auth)
   - name: learning-library
     description: Learning library videos for the Resources Hub (optional auth; progress needs auth)
+  - name: reference-books
+    description: Reference books for the Resources Hub (list public; detail takes optional auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -694,6 +696,254 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/LearningVideoNotFound'
+  /v2/resources/reference-books:
+    get:
+      tags: [reference-books]
+      operationId: listReferenceBooksController
+      summary: List reference books
+      description: |
+        No auth. Active books for one exam and phase, paginated. `filterCounts` per group ignore
+        that group's own selection. `total` counts every row that matches all filters. CSV values
+        are trimmed and lowercased; unknown values fail validation; duplicates are dropped.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
+        - name: search
+          in: query
+          required: false
+          description: Trimmed; at most 100 characters
+          schema:
+            type: string
+            maxLength: 100
+        - name: sources
+          in: query
+          required: false
+          description: CSV of `official`, `hm`. Empty means all.
+          schema:
+            type: string
+            example: official,hm
+        - name: subjects
+          in: query
+          required: false
+          description: CSV of `physics`, `chemistry`, `biology`, `general`. Empty means all.
+          schema:
+            type: string
+            example: biology
+        - name: classes
+          in: query
+          required: false
+          description: CSV of `xi`, `xii`. Empty means all.
+          schema:
+            type: string
+            example: xi,xii
+        - name: states
+          in: query
+          required: false
+          description: CSV of kebab-case state keys. Invalid keys return 400.
+          schema:
+            type: string
+            pattern: '^[a-z]+(?:-[a-z]+)*(,[a-z]+(?:-[a-z]+)*)*$'
+            example: tamil-nadu,karnataka
+        - name: status
+          in: query
+          required: false
+          description: CSV of `current`, `archived`. Empty means all.
+          schema:
+            type: string
+            example: current
+        - name: access
+          in: query
+          required: false
+          description: CSV of `free`, `plan`. Empty means all.
+          schema:
+            type: string
+            example: free
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit years. A book matches if any of its `years` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2026'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Reference books retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ReferenceBookList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/reference-books/{slug}:
+    get:
+      tags: [reference-books]
+      operationId: getReferenceBookController
+      summary: Get a reference book
+      description: |
+        Optional Bearer token (a bad token returns 401). One active book by slug plus up to 3
+        related books (same exam and phase, active, excluding this one; same state and subject
+        first, then same source type, then the Relevance order). `book.reader` is `null` for
+        official books (open `ctaUrl`) and for `plan` books when no token is sent (the paid-plan
+        check is not wired yet). HM books return a signed PDF (valid 1 hour) or, until exported,
+        the legacy Publuu flipbook embed. Inactive or unknown slugs return 404
+        REFERENCE_BOOK_NOT_FOUND.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReferenceBookSlug'
+      responses:
+        '200':
+          description: Reference book retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ReferenceBookDetail'
+              examples:
+                official:
+                  summary: Official book (reader null, open ctaUrl)
+                  value:
+                    success: true
+                    code: 200
+                    status: OK
+                    message: Reference book retrieved successfully
+                    data:
+                      book:
+                        id: 00000000-0000-0000-0000-000000000011
+                        slug: ncert-biology-class-xi
+                        type: book
+                        title: NCERT Biology Class XI
+                        summary: null
+                        description: Official NCERT textbook.
+                        thumbnailUrl: https://example.com/signed/cover.jpg
+                        coverAlt: null
+                        badges: []
+                        ctaUrl: https://ncert.nic.in/textbook.php
+                        isSaved: false
+                        phase: pre
+                        sourceType: official
+                        publisher: NCERT
+                        subject: Biology
+                        classLevel: XI
+                        stateKey: null
+                        state: null
+                        edition: null
+                        years: [2026]
+                        language: English
+                        status: current
+                        access: free
+                        pageCount: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceDomain: ncert.nic.in
+                        rights: Official publisher
+                        isVerified: true
+                        lastVerifiedAt: '2026-11-13T04:30:00Z'
+                        publishedAt: '2026-09-01T04:30:00Z'
+                        version: 1
+                        updatedAt: '2026-11-13T04:30:00Z'
+                        reader: null
+                      related: []
+                    errors: []
+                flipbook:
+                  summary: HM book with legacy flipbook reader
+                  value:
+                    success: true
+                    code: 200
+                    status: OK
+                    message: Reference book retrieved successfully
+                    data:
+                      book:
+                        id: 00000000-0000-0000-0000-000000000012
+                        slug: karnataka-ug-counselling-ebook
+                        type: book
+                        title: Karnataka UG Counselling eBook
+                        summary: null
+                        description: Counselling guide by the Hello Mentor team.
+                        thumbnailUrl: https://example.com/signed/cover.jpg
+                        coverAlt: null
+                        badges: []
+                        ctaUrl: null
+                        isSaved: false
+                        phase: post
+                        sourceType: hm
+                        publisher: Hello Mentor
+                        subject: null
+                        classLevel: null
+                        stateKey: karnataka
+                        state: Karnataka
+                        edition: null
+                        years: [2026]
+                        language: English
+                        status: current
+                        access: free
+                        pageCount: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceDomain: null
+                        rights: Hello Mentor owned
+                        isVerified: true
+                        lastVerifiedAt: '2026-11-13T04:30:00Z'
+                        publishedAt: '2026-09-01T04:30:00Z'
+                        version: 1
+                        updatedAt: '2026-11-13T04:30:00Z'
+                        reader:
+                          kind: flipbook
+                          embedUrl: https://publuu.com/flip-book/152166/1085513/page/1?embed&transparent
+                      related: []
+                    errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/ReferenceBookNotFound'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -1018,6 +1268,17 @@ components:
         login). A wrong or missing key returns 401. If the server has no key configured, the
         routes return 503 `ADMIN_KEY_NOT_CONFIGURED`.
   parameters:
+    ReferenceBookSlug:
+      name: slug
+      in: path
+      required: true
+      description: Trimmed before validation. Invalid values return 400 `Invalid slug`.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 160
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        example: ncert-biology-class-xi
     LearningVideoSlug:
       name: slug
       in: path
@@ -1091,6 +1352,21 @@ components:
             errors:
               - field: null
                 message: Video not found
+    ReferenceBookNotFound:
+      description: REFERENCE_BOOK_NOT_FOUND (no active book with this slug)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            success: false
+            code: 404
+            status: REFERENCE_BOOK_NOT_FOUND
+            message: Book not found
+            data: null
+            errors:
+              - field: null
+                message: Book not found
     AdminUnauthorized:
       description: UNAUTHORIZED (missing or invalid `x-admin-key`)
       content:
@@ -1767,7 +2043,7 @@ components:
                   type: object
                   nullable: true
                   description: Null for `plan` videos when no token is sent
-                  required: [url, mimeType, sizeBytes, captionsUrl, expiresAt]
+                  required: [url, mimeType, sizeBytes, captionsUrl, captions, expiresAt]
                   properties:
                     url:
                       type: string
@@ -1782,6 +2058,22 @@ components:
                       type: string
                       nullable: true
                       description: Signed captions URL, valid for 1 hour
+                    captions:
+                      type: array
+                      description: Cues parsed from the S3 `.vtt` file; empty array when there is none
+                      items:
+                        type: object
+                        required: [startSecond, endSecond, text]
+                        properties:
+                          startSecond:
+                            type: number
+                            example: 0
+                          endSecond:
+                            type: number
+                            example: 4.5
+                          text:
+                            type: string
+                            example: Welcome to the walkthrough.
                     expiresAt:
                       type: string
                       format: date-time
@@ -1815,6 +2107,234 @@ components:
           format: date-time
           description: ISO 8601 UTC, second precision
           example: '2026-12-11T09:30:00Z'
+    ReferenceBook:
+      type: object
+      required: [id, slug, type, title, summary, description, thumbnailUrl, coverAlt, badges, ctaUrl,
+        isSaved, phase, sourceType, publisher, subject, classLevel, stateKey, state, edition, years,
+        language, status, access, pageCount, pdfSizeBytes, isDownloadable, sourceDomain, rights,
+        isVerified, lastVerifiedAt, publishedAt, version, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          example: ncert-biology-class-xi
+        type:
+          type: string
+          enum: [book]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          description: Signed cover URL
+        coverAlt:
+          type: string
+          nullable: true
+        badges:
+          type: array
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: Publisher URL for `official` books; null for `hm` books
+        isSaved:
+          type: boolean
+          description: Always false for now (saving is not wired for books)
+        phase:
+          type: string
+          enum: [pre, post]
+        sourceType:
+          type: string
+          enum: [official, hm]
+        publisher:
+          type: string
+        subject:
+          type: string
+          nullable: true
+          enum: [Physics, Chemistry, Biology, General, null]
+        classLevel:
+          type: string
+          nullable: true
+          enum: [XI, XII, null]
+        stateKey:
+          type: string
+          nullable: true
+          description: Kebab-case state key
+          example: tamil-nadu
+        state:
+          type: string
+          nullable: true
+          description: State label
+        edition:
+          type: string
+          nullable: true
+        years:
+          type: array
+          items:
+            type: integer
+        language:
+          type: string
+        status:
+          type: string
+          enum: [current, archived]
+        access:
+          type: string
+          enum: [free, plan]
+        pageCount:
+          type: integer
+          nullable: true
+        pdfSizeBytes:
+          type: number
+          nullable: true
+        isDownloadable:
+          type: boolean
+        sourceDomain:
+          type: string
+          nullable: true
+        rights:
+          type: string
+        isVerified:
+          type: boolean
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    ReferenceBookList:
+      type: object
+      required: [items, total, page, limit, filterCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferenceBook'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        filterCounts:
+          type: object
+          required: [sources, subjects, classes, states, status, access, years]
+          description: Value key to book count per group (only values with books appear)
+          properties:
+            sources:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                official: 12
+                hm: 4
+            subjects:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                biology: 4
+            classes:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                xi: 6
+                xii: 6
+            states:
+              type: object
+              description: Kebab-case state key to book count
+              additionalProperties:
+                type: integer
+              example:
+                tamil-nadu: 1
+            status:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                current: 16
+            access:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                free: 16
+            years:
+              type: object
+              description: Year (as string key) to book count
+              additionalProperties:
+                type: integer
+              example:
+                '2026': 16
+    ReferenceBookReader:
+      description: |
+        How to read an HM book. `pdf` = signed S3 PDF URL valid for 1 hour; `flipbook` = legacy
+        Publuu embed (until the PDF is exported).
+      oneOf:
+        - type: object
+          required: [kind, pdfUrl, pageCount, expiresAt]
+          properties:
+            kind:
+              type: string
+              enum: [pdf]
+            pdfUrl:
+              type: string
+              description: Signed PDF URL, valid for 1 hour
+            pageCount:
+              type: integer
+              nullable: true
+            expiresAt:
+              type: string
+              format: date-time
+              description: ISO 8601 UTC with milliseconds
+              example: '2026-12-12T10:30:00.000Z'
+        - type: object
+          required: [kind, embedUrl]
+          properties:
+            kind:
+              type: string
+              enum: [flipbook]
+            embedUrl:
+              type: string
+              example: https://publuu.com/flip-book/152166/1085513/page/1?embed&transparent
+      discriminator:
+        propertyName: kind
+    ReferenceBookDetail:
+      type: object
+      required: [book, related]
+      properties:
+        book:
+          allOf:
+            - $ref: '#/components/schemas/ReferenceBook'
+            - type: object
+              required: [reader]
+              properties:
+                reader:
+                  type: object
+                  nullable: true
+                  description: |
+                    Null for official books (use `ctaUrl`), for `plan` books when no token is
+                    sent, and for HM books with neither a PDF nor a flipbook.
+                  allOf:
+                    - $ref: '#/components/schemas/ReferenceBookReader'
+        related:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/ReferenceBook'
     Phase:
       type: string
       enum: [pre, post]

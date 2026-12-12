@@ -2,6 +2,17 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-12 · feat/learning-library (working tree)
+### resource-service
+- Added `GET /v2/resources/reference-books` (public) and `GET /v2/resources/reference-books/{slug}`
+  (optional Bearer token; a bad token returns 401; `book.reader` is null, a signed `pdf` or a
+  legacy `flipbook`; 404 `REFERENCE_BOOK_NOT_FOUND`) (uncommitted reference-books router; schema
+  and migration in 8068b568, 0f08a2d4; not on `origin/development` yet).
+- Changed `GET /v2/resources/learning-library/{slug}`: `playback.captions` now returns
+  `[{ startSecond, endSecond, text }]` cues parsed from the S3 `.vtt` (empty array when there is
+  none) (72d26865 feat: learning-library resource-service return caption cues with video
+  playback).
+
 ## 2026-12-11 · feat/learning-library (working tree)
 ### resource-service
 - Added `GET /v2/resources/learning-library`, `GET /v2/resources/learning-library/{slug}` (optional

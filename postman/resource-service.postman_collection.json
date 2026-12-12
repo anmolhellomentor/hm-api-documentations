@@ -1512,7 +1512,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Optional Bearer token (switch auth to inherit to send {{accessToken}}). One active video by slug (1-160 chars, lowercase kebab-case) with chapters, transcript and playback (signed URLs, 1 hour), plus up to 3 related videos (same exam and phase, same subject first, then relevance order). playback is null for plan videos when no token is sent. 400 VALIDATION_ERROR for an invalid slug; 401 INVALID_TOKEN for a bad token; 404 LEARNING_VIDEO_NOT_FOUND for unknown or inactive slugs."
+            "description": "Optional Bearer token (switch auth to inherit to send {{accessToken}}). One active video by slug (1-160 chars, lowercase kebab-case) with chapters, transcript and playback (signed URLs, 1 hour), plus up to 3 related videos (same exam and phase, same subject first, then relevance order). playback is null for plan videos when no token is sent. 400 VALIDATION_ERROR for an invalid slug; 401 INVALID_TOKEN for a bad token; 404 LEARNING_VIDEO_NOT_FOUND for unknown or inactive slugs. playback.captions holds cues parsed from the S3 .vtt ([{startSecond,endSecond,text}]; empty array when there is none)."
           },
           "response": [
             {
@@ -1543,7 +1543,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Video retrieved successfully\",\n  \"data\": {\n    \"video\": {\n      \"id\": \"00000000-0000-0000-0000-000000000001\",\n      \"slug\": \"kangaroo-test-sample\",\n      \"type\": \"video\",\n      \"title\": \"Kangaroo Test Sample\",\n      \"summary\": null,\n      \"description\": \"Walkthrough recorded by the Hello Mentor team.\",\n      \"thumbnailUrl\": \"https://example.com/signed/poster.jpg\",\n      \"posterAlt\": null,\n      \"badges\": [],\n      \"ctaUrl\": null,\n      \"isSaved\": false,\n      \"phase\": \"pre\",\n      \"subject\": \"Biology\",\n      \"category\": \"Strategy\",\n      \"presenter\": \"Hello Mentor\",\n      \"durationSeconds\": 600,\n      \"examYears\": [\n        2026\n      ],\n      \"language\": \"English\",\n      \"access\": \"free\",\n      \"status\": \"current\",\n      \"isVerified\": true,\n      \"source\": \"Hello Mentor\",\n      \"rights\": \"Hello Mentor owned\",\n      \"accessibility\": null,\n      \"resumeAtSeconds\": null,\n      \"progressPercent\": null,\n      \"isCompleted\": false,\n      \"publishedAt\": \"2026-09-01T04:30:00Z\",\n      \"reviewedAt\": null,\n      \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\",\n      \"chapters\": [\n        {\n          \"title\": \"Introduction\",\n          \"startSecond\": 0\n        },\n        {\n          \"title\": \"Worked example\",\n          \"startSecond\": 120\n        }\n      ],\n      \"transcript\": null,\n      \"playback\": {\n        \"url\": \"https://example.com/signed/video.mp4\",\n        \"mimeType\": \"video/mp4\",\n        \"sizeBytes\": 10485760,\n        \"captionsUrl\": null,\n        \"expiresAt\": \"2026-12-11T10:30:00.000Z\"\n      }\n    },\n    \"related\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000002\",\n        \"slug\": \"organic-chemistry-strategy\",\n        \"type\": \"video\",\n        \"title\": \"Organic Chemistry Strategy\",\n        \"summary\": null,\n        \"description\": \"Walkthrough recorded by the Hello Mentor team.\",\n        \"thumbnailUrl\": \"https://example.com/signed/poster.jpg\",\n        \"posterAlt\": null,\n        \"badges\": [],\n        \"ctaUrl\": null,\n        \"isSaved\": false,\n        \"phase\": \"pre\",\n        \"subject\": \"Chemistry\",\n        \"category\": \"Strategy\",\n        \"presenter\": \"Hello Mentor\",\n        \"durationSeconds\": 600,\n        \"examYears\": [\n          2026\n        ],\n        \"language\": \"English\",\n        \"access\": \"plan\",\n        \"status\": \"current\",\n        \"isVerified\": true,\n        \"source\": \"Hello Mentor\",\n        \"rights\": \"Hello Mentor owned\",\n        \"accessibility\": null,\n        \"resumeAtSeconds\": null,\n        \"progressPercent\": null,\n        \"isCompleted\": false,\n        \"publishedAt\": \"2026-09-01T04:30:00Z\",\n        \"reviewedAt\": null,\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      }\n    ]\n  },\n  \"errors\": []\n}"
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Video retrieved successfully\",\n  \"data\": {\n    \"video\": {\n      \"id\": \"00000000-0000-0000-0000-000000000001\",\n      \"slug\": \"kangaroo-test-sample\",\n      \"type\": \"video\",\n      \"title\": \"Kangaroo Test Sample\",\n      \"summary\": null,\n      \"description\": \"Walkthrough recorded by the Hello Mentor team.\",\n      \"thumbnailUrl\": \"https://example.com/signed/poster.jpg\",\n      \"posterAlt\": null,\n      \"badges\": [],\n      \"ctaUrl\": null,\n      \"isSaved\": false,\n      \"phase\": \"pre\",\n      \"subject\": \"Biology\",\n      \"category\": \"Strategy\",\n      \"presenter\": \"Hello Mentor\",\n      \"durationSeconds\": 600,\n      \"examYears\": [\n        2026\n      ],\n      \"language\": \"English\",\n      \"access\": \"free\",\n      \"status\": \"current\",\n      \"isVerified\": true,\n      \"source\": \"Hello Mentor\",\n      \"rights\": \"Hello Mentor owned\",\n      \"accessibility\": null,\n      \"resumeAtSeconds\": null,\n      \"progressPercent\": null,\n      \"isCompleted\": false,\n      \"publishedAt\": \"2026-09-01T04:30:00Z\",\n      \"reviewedAt\": null,\n      \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\",\n      \"chapters\": [\n        {\n          \"title\": \"Introduction\",\n          \"startSecond\": 0\n        },\n        {\n          \"title\": \"Worked example\",\n          \"startSecond\": 120\n        }\n      ],\n      \"transcript\": null,\n      \"playback\": {\n        \"url\": \"https://example.com/signed/video.mp4\",\n        \"mimeType\": \"video/mp4\",\n        \"sizeBytes\": 10485760,\n        \"captionsUrl\": null,\n        \"captions\": [\n          {\n            \"startSecond\": 0,\n            \"endSecond\": 4.5,\n            \"text\": \"Welcome to the walkthrough.\"\n          },\n          {\n            \"startSecond\": 4.5,\n            \"endSecond\": 9,\n            \"text\": \"Let us start with the first question.\"\n          }\n        ],\n        \"expiresAt\": \"2026-12-11T10:30:00.000Z\"\n      }\n    },\n    \"related\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000002\",\n        \"slug\": \"organic-chemistry-strategy\",\n        \"type\": \"video\",\n        \"title\": \"Organic Chemistry Strategy\",\n        \"summary\": null,\n        \"description\": \"Walkthrough recorded by the Hello Mentor team.\",\n        \"thumbnailUrl\": \"https://example.com/signed/poster.jpg\",\n        \"posterAlt\": null,\n        \"badges\": [],\n        \"ctaUrl\": null,\n        \"isSaved\": false,\n        \"phase\": \"pre\",\n        \"subject\": \"Chemistry\",\n        \"category\": \"Strategy\",\n        \"presenter\": \"Hello Mentor\",\n        \"durationSeconds\": 600,\n        \"examYears\": [\n          2026\n        ],\n        \"language\": \"English\",\n        \"access\": \"plan\",\n        \"status\": \"current\",\n        \"isVerified\": true,\n        \"source\": \"Hello Mentor\",\n        \"rights\": \"Hello Mentor owned\",\n        \"accessibility\": null,\n        \"resumeAtSeconds\": null,\n        \"progressPercent\": null,\n        \"isCompleted\": false,\n        \"publishedAt\": \"2026-09-01T04:30:00Z\",\n        \"reviewedAt\": null,\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\"\n      }\n    ]\n  },\n  \"errors\": []\n}"
             },
             {
               "name": "404 not found",
@@ -1716,6 +1716,430 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"UNAUTHORIZED\",\n  \"message\": \"No token provided\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"No token provided\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reference books",
+      "description": "Reference books for the Resources Hub. List is public; detail takes an optional Bearer token (anonymous by default; switch to inherit to send {{accessToken}}; a bad token is rejected). Load hm-docs sample data to see rows locally.",
+      "item": [
+        {
+          "_postman_id": "1b3aabf4-67b3-5543-9e1b-f90e7c182c81",
+          "name": "R1 List reference books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/reference-books?phase=pre&sources=official&classes=xi&sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "reference-books"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "description": "pre | post (default pre)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars"
+                },
+                {
+                  "key": "sources",
+                  "value": "official",
+                  "description": "CSV: official,hm"
+                },
+                {
+                  "key": "subjects",
+                  "value": "biology,chemistry",
+                  "disabled": true,
+                  "description": "CSV: physics,chemistry,biology,general"
+                },
+                {
+                  "key": "classes",
+                  "value": "xi",
+                  "description": "CSV: xi,xii"
+                },
+                {
+                  "key": "states",
+                  "value": "tamil-nadu",
+                  "disabled": true,
+                  "description": "CSV of kebab-case state keys"
+                },
+                {
+                  "key": "status",
+                  "value": "current",
+                  "disabled": true,
+                  "description": "CSV: current,archived"
+                },
+                {
+                  "key": "access",
+                  "value": "free",
+                  "disabled": true,
+                  "description": "CSV: free,plan"
+                },
+                {
+                  "key": "years",
+                  "value": "2026",
+                  "disabled": true,
+                  "description": "CSV of 4-digit years (overlap match)"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "description": "relevance | newest | a-z (default relevance)"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": ">=1, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true,
+                  "description": "1-50, default 20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown source, subject, class, status, access, phase, sort, exam, a non-kebab-case state or a bad year/page/limit."
+          },
+          "response": [
+            {
+              "name": "200 pre, official, class XI, newest",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books?phase=pre&sources=official&classes=xi&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars"
+                    },
+                    {
+                      "key": "sources",
+                      "value": "official",
+                      "description": "CSV: official,hm"
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "biology,chemistry",
+                      "disabled": true,
+                      "description": "CSV: physics,chemistry,biology,general"
+                    },
+                    {
+                      "key": "classes",
+                      "value": "xi",
+                      "description": "CSV: xi,xii"
+                    },
+                    {
+                      "key": "states",
+                      "value": "tamil-nadu",
+                      "disabled": true,
+                      "description": "CSV of kebab-case state keys"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "disabled": true,
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Reference books retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000011\",\n        \"slug\": \"ncert-biology-class-xi\",\n        \"type\": \"book\",\n        \"title\": \"NCERT Biology Class XI\",\n        \"summary\": null,\n        \"description\": \"Official NCERT textbook.\",\n        \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n        \"coverAlt\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://ncert.nic.in/textbook.php\",\n        \"isSaved\": false,\n        \"phase\": \"pre\",\n        \"sourceType\": \"official\",\n        \"publisher\": \"NCERT\",\n        \"subject\": \"Biology\",\n        \"classLevel\": \"XI\",\n        \"stateKey\": null,\n        \"state\": null,\n        \"edition\": null,\n        \"years\": [\n          2026\n        ],\n        \"language\": \"English\",\n        \"status\": \"current\",\n        \"access\": \"free\",\n        \"pageCount\": null,\n        \"pdfSizeBytes\": null,\n        \"isDownloadable\": false,\n        \"sourceDomain\": \"ncert.nic.in\",\n        \"rights\": \"Official publisher\",\n        \"isVerified\": true,\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\",\n        \"publishedAt\": \"2026-09-01T04:30:00Z\",\n        \"version\": 1,\n        \"updatedAt\": \"2026-11-13T04:30:00Z\"\n      },\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000013\",\n        \"slug\": \"ncert-chemistry-class-xi\",\n        \"type\": \"book\",\n        \"title\": \"NCERT Chemistry Class XI\",\n        \"summary\": null,\n        \"description\": \"Official NCERT textbook.\",\n        \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n        \"coverAlt\": null,\n        \"badges\": [],\n        \"ctaUrl\": \"https://ncert.nic.in/textbook.php\",\n        \"isSaved\": false,\n        \"phase\": \"pre\",\n        \"sourceType\": \"official\",\n        \"publisher\": \"NCERT\",\n        \"subject\": \"Chemistry\",\n        \"classLevel\": \"XI\",\n        \"stateKey\": null,\n        \"state\": null,\n        \"edition\": null,\n        \"years\": [\n          2026\n        ],\n        \"language\": \"English\",\n        \"status\": \"current\",\n        \"access\": \"free\",\n        \"pageCount\": null,\n        \"pdfSizeBytes\": null,\n        \"isDownloadable\": false,\n        \"sourceDomain\": \"ncert.nic.in\",\n        \"rights\": \"Official publisher\",\n        \"isVerified\": true,\n        \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\",\n        \"publishedAt\": \"2026-09-01T04:30:00Z\",\n        \"version\": 1,\n        \"updatedAt\": \"2026-11-13T04:30:00Z\"\n      }\n    ],\n    \"total\": 2,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"sources\": {\n        \"official\": 2,\n        \"hm\": 1\n      },\n      \"subjects\": {\n        \"biology\": 1,\n        \"chemistry\": 1\n      },\n      \"classes\": {\n        \"xi\": 2,\n        \"xii\": 2\n      },\n      \"states\": {},\n      \"status\": {\n        \"current\": 2\n      },\n      \"access\": {\n        \"free\": 2\n      },\n      \"years\": {\n        \"2026\": 2\n      }\n    }\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "400 unknown subject",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books?subjects=maths",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books"
+                  ],
+                  "query": [
+                    {
+                      "key": "subjects",
+                      "value": "maths"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"subjects\",\n      \"message\": \"subjects must be from: physics, chemistry, biology, general\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "f05d7829-c975-5c7d-8371-2c62ec45650f",
+          "name": "R2 Get reference book (official)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/reference-books/ncert-biology-class-xi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "reference-books",
+                "ncert-biology-class-xi"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Official book: reader is null; open ctaUrl. Optional Bearer token: noauth here is anonymous. Switch auth to inherit to send {{accessToken}} (needed for reader on plan books). A bad token returns 401 INVALID_TOKEN. related holds up to 3 books."
+          },
+          "response": [
+            {
+              "name": "200 official (reader null)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books/ncert-biology-class-xi",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books",
+                    "ncert-biology-class-xi"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Reference book retrieved successfully\",\n  \"data\": {\n    \"book\": {\n      \"id\": \"00000000-0000-0000-0000-000000000011\",\n      \"slug\": \"ncert-biology-class-xi\",\n      \"type\": \"book\",\n      \"title\": \"NCERT Biology Class XI\",\n      \"summary\": null,\n      \"description\": \"Official NCERT textbook.\",\n      \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n      \"coverAlt\": null,\n      \"badges\": [],\n      \"ctaUrl\": \"https://ncert.nic.in/textbook.php\",\n      \"isSaved\": false,\n      \"phase\": \"pre\",\n      \"sourceType\": \"official\",\n      \"publisher\": \"NCERT\",\n      \"subject\": \"Biology\",\n      \"classLevel\": \"XI\",\n      \"stateKey\": null,\n      \"state\": null,\n      \"edition\": null,\n      \"years\": [\n        2026\n      ],\n      \"language\": \"English\",\n      \"status\": \"current\",\n      \"access\": \"free\",\n      \"pageCount\": null,\n      \"pdfSizeBytes\": null,\n      \"isDownloadable\": false,\n      \"sourceDomain\": \"ncert.nic.in\",\n      \"rights\": \"Official publisher\",\n      \"isVerified\": true,\n      \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\",\n      \"publishedAt\": \"2026-09-01T04:30:00Z\",\n      \"version\": 1,\n      \"updatedAt\": \"2026-11-13T04:30:00Z\",\n      \"reader\": null\n    },\n    \"related\": []\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books/no-such-book",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books",
+                    "no-such-book"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"REFERENCE_BOOK_NOT_FOUND\",\n  \"message\": \"Book not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Book not found\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-token"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books/ncert-biology-class-xi",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books",
+                    "ncert-biology-class-xi"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "6acb0e10-865a-5e38-85e9-5bdb985b23fc",
+          "name": "R3 Get reference book (HM flipbook)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/reference-books/karnataka-ug-counselling-ebook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "reference-books",
+                "karnataka-ug-counselling-ebook"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "HM book with a legacy Publuu flipbook: reader {kind:'flipbook', embedUrl}. HM books with an S3 PDF return reader {kind:'pdf', pdfUrl, pageCount, expiresAt} (signed, 1 hour). Optional Bearer token: noauth here is anonymous. Switch auth to inherit to send {{accessToken}} (needed for reader on plan books). A bad token returns 401 INVALID_TOKEN. related holds up to 3 books."
+          },
+          "response": [
+            {
+              "name": "200 hm flipbook",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books/karnataka-ug-counselling-ebook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books",
+                    "karnataka-ug-counselling-ebook"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Reference book retrieved successfully\",\n  \"data\": {\n    \"book\": {\n      \"id\": \"00000000-0000-0000-0000-000000000012\",\n      \"slug\": \"karnataka-ug-counselling-ebook\",\n      \"type\": \"book\",\n      \"title\": \"Karnataka UG Counselling eBook\",\n      \"summary\": null,\n      \"description\": \"Counselling guide by the Hello Mentor team.\",\n      \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n      \"coverAlt\": null,\n      \"badges\": [],\n      \"ctaUrl\": null,\n      \"isSaved\": false,\n      \"phase\": \"post\",\n      \"sourceType\": \"hm\",\n      \"publisher\": \"Hello Mentor\",\n      \"subject\": null,\n      \"classLevel\": null,\n      \"stateKey\": \"karnataka\",\n      \"state\": \"Karnataka\",\n      \"edition\": null,\n      \"years\": [\n        2026\n      ],\n      \"language\": \"English\",\n      \"status\": \"current\",\n      \"access\": \"free\",\n      \"pageCount\": null,\n      \"pdfSizeBytes\": null,\n      \"isDownloadable\": false,\n      \"sourceDomain\": null,\n      \"rights\": \"Hello Mentor owned\",\n      \"isVerified\": true,\n      \"lastVerifiedAt\": \"2026-11-13T04:30:00Z\",\n      \"publishedAt\": \"2026-09-01T04:30:00Z\",\n      \"version\": 1,\n      \"updatedAt\": \"2026-11-13T04:30:00Z\",\n      \"reader\": {\n        \"kind\": \"flipbook\",\n        \"embedUrl\": \"https://publuu.com/flip-book/152166/1085513/page/1?embed&transparent\"\n      }\n    },\n    \"related\": []\n  },\n  \"errors\": []\n}"
             }
           ]
         }
