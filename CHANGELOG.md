@@ -2,6 +2,17 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-12 · feat/learning-library (working tree): pyq-papers
+### resource-service
+- Added `GET /v2/resources/pyq-papers` (public; filters `exam`, `phase`, `search`, CSV `kinds`,
+  `status`, `access`, `examYears`, `years`; `sort`, `page`, `limit` 1-50) and
+  `GET /v2/resources/pyq-papers/{slug}` (optional Bearer token; a bad token returns 401;
+  `paper.viewer` is null or a signed `pdf`; `linked` = same exam sitting, `related` ≤ 3; 404
+  `PYQ_PAPER_NOT_FOUND`) (uncommitted pyq-papers router; schema and migration in 506bfee4,
+  1830acb1; not on `origin/development` yet).
+- Docs fix: `ApiError.status` enum now lists `LEARNING_VIDEO_NOT_FOUND`,
+  `REFERENCE_BOOK_NOT_FOUND`, `PYQ_PAPER_NOT_FOUND` and `HM_COMMUNITY_NOT_FOUND` (no API change).
+
 ## 2026-12-12 · feat/learning-library (working tree)
 ### resource-service
 - Added `GET /v2/resources/reference-books` (public) and `GET /v2/resources/reference-books/{slug}`

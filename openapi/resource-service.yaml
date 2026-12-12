@@ -1,9 +1,11 @@
 openapi: 3.0.3
 info:
   title: HelloMentor resource-service API
-  version: ebf5db3
+  version: c185e75
   description: |
-    resource-service API. Source commit ebf5db3 (HelloMentor/hm `origin/development`).
+    resource-service API. Source commit c185e75 (HelloMentor/hm `origin/development`).
+    The learning-library, reference-books and pyq-papers routes are not on `origin/development` yet
+    (feature-branch docs).
 
     Resources Hub (`/v2/resources`): the four write routes (`POST /sources`, `POST /`,
     `POST /communities`, `POST /{id}/save`) are implemented and documented from code. The read
@@ -11,7 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -39,6 +41,8 @@ tags:
     description: Learning library videos for the Resources Hub (optional auth; progress needs auth)
   - name: reference-books
     description: Reference books for the Resources Hub (list public; detail takes optional auth)
+  - name: pyq-papers
+    description: NEET previous-year question papers and answer keys (list public; detail takes optional auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -944,6 +948,500 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/ReferenceBookNotFound'
+  /v2/resources/pyq-papers:
+    get:
+      tags: [pyq-papers]
+      operationId: listPyqPapersController
+      summary: List PYQ papers
+      description: |
+        No auth. Active question papers and answer keys for one exam and phase, paginated.
+        `filterCounts` per group ignore that group's own selection. `total` counts every row that
+        matches all filters. CSV values are trimmed and lowercased; unknown values fail validation;
+        duplicates are dropped. `search` matches title, description and source name (ILIKE). A
+        paper with a newer replacement key always reads as `superseded`, whatever its stored status.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
+        - name: search
+          in: query
+          required: false
+          description: Trimmed; at most 100 characters
+          schema:
+            type: string
+            maxLength: 100
+        - name: kinds
+          in: query
+          required: false
+          description: CSV of `question-paper`, `answer-key`, `final-answer-key`. Empty means all.
+          schema:
+            type: string
+            example: question-paper,final-answer-key
+        - name: status
+          in: query
+          required: false
+          description: CSV of `current`, `superseded`, `archived`. Empty means all.
+          schema:
+            type: string
+            example: current
+        - name: access
+          in: query
+          required: false
+          description: CSV of `free`, `plan`. Empty means all.
+          schema:
+            type: string
+            example: free
+        - name: examYears
+          in: query
+          required: false
+          description: CSV of 4-digit years the exam was held (matches `year`).
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: 2025,2024
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit target years. A paper matches if any of its `examYears` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2026'
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: PYQ papers retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PyqPaperList'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: PYQ papers retrieved successfully
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000021
+                    slug: neet-ug-2025-question-paper
+                    type: paper
+                    title: NEET UG 2025 question paper (4 May 2025)
+                    summary: null
+                    description: Official question paper from the 4 May 2025 exam, all booklet codes.
+                    thumbnailUrl: null
+                    badges: []
+                    ctaUrl: https://neet.nta.nic.in/
+                    isSaved: false
+                    phase: pre
+                    kind: question-paper
+                    kindLabel: Question paper
+                    authority: NTA
+                    year: 2025
+                    examDate: '2025-05-04'
+                    isReExam: false
+                    languages: [English, Hindi]
+                    bookletCodes: []
+                    examYears: [2027, 2026]
+                    questionPaperId: null
+                    isSuperseded: false
+                    supersededBySlug: null
+                    canPractise: false
+                    practiseUrl: null
+                    hasPdf: false
+                    pages: null
+                    pdfSizeBytes: null
+                    isDownloadable: false
+                    sourceName: National Testing Agency
+                    sourceDomain: neet.nta.nic.in
+                    rights: Official public document
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: false
+                    lastVerifiedAt: null
+                    publishedAt: '2025-05-04T12:00:00Z'
+                    version: 1
+                    updatedAt: '2026-12-12T06:30:00Z'
+                  - id: 00000000-0000-0000-0000-000000000024
+                    slug: neet-ug-2024-question-paper
+                    type: paper
+                    title: NEET UG 2024 question paper (5 May 2024)
+                    summary: null
+                    description: Official question paper from the 5 May 2024 exam, all booklet codes.
+                    thumbnailUrl: null
+                    badges: []
+                    ctaUrl: https://neet.nta.nic.in/
+                    isSaved: false
+                    phase: pre
+                    kind: question-paper
+                    kindLabel: Question paper
+                    authority: NTA
+                    year: 2024
+                    examDate: '2024-05-05'
+                    isReExam: false
+                    languages: [English, Hindi]
+                    bookletCodes: []
+                    examYears: [2027, 2026]
+                    questionPaperId: null
+                    isSuperseded: false
+                    supersededBySlug: null
+                    canPractise: false
+                    practiseUrl: null
+                    hasPdf: false
+                    pages: null
+                    pdfSizeBytes: null
+                    isDownloadable: false
+                    sourceName: National Testing Agency
+                    sourceDomain: neet.nta.nic.in
+                    rights: Official public document
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: false
+                    lastVerifiedAt: null
+                    publishedAt: '2024-05-05T12:00:00Z'
+                    version: 1
+                    updatedAt: '2026-12-12T06:30:00Z'
+                  - id: 00000000-0000-0000-0000-000000000025
+                    slug: neet-ug-2023-question-paper
+                    type: paper
+                    title: NEET UG 2023 question paper (7 May 2023)
+                    summary: null
+                    description: Official question paper from the 7 May 2023 exam, all booklet codes.
+                    thumbnailUrl: null
+                    badges: []
+                    ctaUrl: https://neet.nta.nic.in/
+                    isSaved: false
+                    phase: pre
+                    kind: question-paper
+                    kindLabel: Question paper
+                    authority: NTA
+                    year: 2023
+                    examDate: '2023-05-07'
+                    isReExam: false
+                    languages: [English, Hindi]
+                    bookletCodes: []
+                    examYears: [2027, 2026]
+                    questionPaperId: null
+                    isSuperseded: false
+                    supersededBySlug: null
+                    canPractise: false
+                    practiseUrl: null
+                    hasPdf: false
+                    pages: null
+                    pdfSizeBytes: null
+                    isDownloadable: false
+                    sourceName: National Testing Agency
+                    sourceDomain: neet.nta.nic.in
+                    rights: Official public document
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: false
+                    lastVerifiedAt: null
+                    publishedAt: '2023-05-07T12:00:00Z'
+                    version: 1
+                    updatedAt: '2026-12-12T06:30:00Z'
+                  total: 3
+                  page: 1
+                  limit: 20
+                  filterCounts:
+                    kinds: {question-paper: 3, answer-key: 1, final-answer-key: 1}
+                    status: {current: 3}
+                    access: {free: 3}
+                    examYears: {'2023': 1, '2024': 1, '2025': 1}
+                    years: {'2026': 3, '2027': 3}
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/pyq-papers/{slug}:
+    get:
+      tags: [pyq-papers]
+      operationId: getPyqPaperController
+      summary: Get a PYQ paper
+      description: |
+        Optional Bearer token (a bad token returns 401). One active paper by slug, plus `linked`
+        (the same exam sitting: the question paper and every answer key that points to it,
+        excluding this one, ordered by kind then newest) and up to 3 `related` papers (same exam
+        and phase, outside this family, not superseded; same kind first, then the Relevance
+        order). `paper.viewer` is `null` when there is no S3 PDF (open `ctaUrl`) and for `plan`
+        papers when no token is sent; otherwise a signed PDF valid for 1 hour. Inactive or unknown
+        slugs return 404 PYQ_PAPER_NOT_FOUND.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PyqPaperSlug'
+      responses:
+        '200':
+          description: PYQ paper retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PyqPaperDetail'
+              examples:
+                superseded:
+                  summary: Provisional key superseded by the final key (link-only, viewer null)
+                  value:
+                    success: true
+                    code: 200
+                    status: OK
+                    message: PYQ paper retrieved successfully
+                    data:
+                      paper:
+                        id: 00000000-0000-0000-0000-000000000023
+                        slug: neet-ug-2025-provisional-answer-key
+                        type: paper
+                        title: NEET UG 2025 provisional answer key
+                        summary: null
+                        description: Provisional key released for challenges. The final answer key replaced it.
+                        thumbnailUrl: null
+                        badges: []
+                        ctaUrl: https://neet.nta.nic.in/
+                        isSaved: false
+                        phase: pre
+                        kind: answer-key
+                        kindLabel: Provisional answer key
+                        authority: NTA
+                        year: 2025
+                        examDate: '2025-05-04'
+                        isReExam: false
+                        languages: [English, Hindi]
+                        bookletCodes: []
+                        examYears: [2027, 2026]
+                        questionPaperId: 00000000-0000-0000-0000-000000000021
+                        isSuperseded: true
+                        supersededBySlug: neet-ug-2025-final-answer-key
+                        canPractise: false
+                        practiseUrl: null
+                        hasPdf: false
+                        pages: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceName: National Testing Agency
+                        sourceDomain: neet.nta.nic.in
+                        rights: Official public document
+                        accessibility: null
+                        status: superseded
+                        access: free
+                        isVerified: false
+                        lastVerifiedAt: null
+                        publishedAt: '2025-06-03T12:00:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                        viewer: null
+                      linked:
+                      - id: 00000000-0000-0000-0000-000000000022
+                        slug: neet-ug-2025-final-answer-key
+                        type: paper
+                        title: NEET UG 2025 final answer key
+                        summary: null
+                        description: Final key used for scoring. It replaces the provisional key.
+                        thumbnailUrl: null
+                        badges: []
+                        ctaUrl: https://neet.nta.nic.in/
+                        isSaved: false
+                        phase: pre
+                        kind: final-answer-key
+                        kindLabel: Final answer key
+                        authority: NTA
+                        year: 2025
+                        examDate: '2025-05-04'
+                        isReExam: false
+                        languages: [English, Hindi]
+                        bookletCodes: []
+                        examYears: [2027, 2026]
+                        questionPaperId: 00000000-0000-0000-0000-000000000021
+                        isSuperseded: false
+                        supersededBySlug: null
+                        canPractise: false
+                        practiseUrl: null
+                        hasPdf: false
+                        pages: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceName: National Testing Agency
+                        sourceDomain: neet.nta.nic.in
+                        rights: Official public document
+                        accessibility: null
+                        status: current
+                        access: free
+                        isVerified: false
+                        lastVerifiedAt: null
+                        publishedAt: '2025-06-14T12:00:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                      - id: 00000000-0000-0000-0000-000000000021
+                        slug: neet-ug-2025-question-paper
+                        type: paper
+                        title: NEET UG 2025 question paper (4 May 2025)
+                        summary: null
+                        description: Official question paper from the 4 May 2025 exam, all booklet codes.
+                        thumbnailUrl: null
+                        badges: []
+                        ctaUrl: https://neet.nta.nic.in/
+                        isSaved: false
+                        phase: pre
+                        kind: question-paper
+                        kindLabel: Question paper
+                        authority: NTA
+                        year: 2025
+                        examDate: '2025-05-04'
+                        isReExam: false
+                        languages: [English, Hindi]
+                        bookletCodes: []
+                        examYears: [2027, 2026]
+                        questionPaperId: null
+                        isSuperseded: false
+                        supersededBySlug: null
+                        canPractise: false
+                        practiseUrl: null
+                        hasPdf: false
+                        pages: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceName: National Testing Agency
+                        sourceDomain: neet.nta.nic.in
+                        rights: Official public document
+                        accessibility: null
+                        status: current
+                        access: free
+                        isVerified: false
+                        lastVerifiedAt: null
+                        publishedAt: '2025-05-04T12:00:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                      related:
+                      - id: 00000000-0000-0000-0000-000000000024
+                        slug: neet-ug-2024-question-paper
+                        type: paper
+                        title: NEET UG 2024 question paper (5 May 2024)
+                        summary: null
+                        description: Official question paper from the 5 May 2024 exam, all booklet codes.
+                        thumbnailUrl: null
+                        badges: []
+                        ctaUrl: https://neet.nta.nic.in/
+                        isSaved: false
+                        phase: pre
+                        kind: question-paper
+                        kindLabel: Question paper
+                        authority: NTA
+                        year: 2024
+                        examDate: '2024-05-05'
+                        isReExam: false
+                        languages: [English, Hindi]
+                        bookletCodes: []
+                        examYears: [2027, 2026]
+                        questionPaperId: null
+                        isSuperseded: false
+                        supersededBySlug: null
+                        canPractise: false
+                        practiseUrl: null
+                        hasPdf: false
+                        pages: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceName: National Testing Agency
+                        sourceDomain: neet.nta.nic.in
+                        rights: Official public document
+                        accessibility: null
+                        status: current
+                        access: free
+                        isVerified: false
+                        lastVerifiedAt: null
+                        publishedAt: '2024-05-05T12:00:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                      - id: 00000000-0000-0000-0000-000000000025
+                        slug: neet-ug-2023-question-paper
+                        type: paper
+                        title: NEET UG 2023 question paper (7 May 2023)
+                        summary: null
+                        description: Official question paper from the 7 May 2023 exam, all booklet codes.
+                        thumbnailUrl: null
+                        badges: []
+                        ctaUrl: https://neet.nta.nic.in/
+                        isSaved: false
+                        phase: pre
+                        kind: question-paper
+                        kindLabel: Question paper
+                        authority: NTA
+                        year: 2023
+                        examDate: '2023-05-07'
+                        isReExam: false
+                        languages: [English, Hindi]
+                        bookletCodes: []
+                        examYears: [2027, 2026]
+                        questionPaperId: null
+                        isSuperseded: false
+                        supersededBySlug: null
+                        canPractise: false
+                        practiseUrl: null
+                        hasPdf: false
+                        pages: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceName: National Testing Agency
+                        sourceDomain: neet.nta.nic.in
+                        rights: Official public document
+                        accessibility: null
+                        status: current
+                        access: free
+                        isVerified: false
+                        lastVerifiedAt: null
+                        publishedAt: '2023-05-07T12:00:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                    errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/PyqPaperNotFound'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -1279,6 +1777,17 @@ components:
         maxLength: 160
         pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
         example: ncert-biology-class-xi
+    PyqPaperSlug:
+      name: slug
+      in: path
+      required: true
+      description: Trimmed before validation. Invalid values return 400 `Invalid slug`.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 160
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        example: neet-ug-2025-provisional-answer-key
     LearningVideoSlug:
       name: slug
       in: path
@@ -1367,6 +1876,21 @@ components:
             errors:
               - field: null
                 message: Book not found
+    PyqPaperNotFound:
+      description: PYQ_PAPER_NOT_FOUND (no active paper with this slug)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            success: false
+            code: 404
+            status: PYQ_PAPER_NOT_FOUND
+            message: Paper not found
+            data: null
+            errors:
+              - field: null
+                message: Paper not found
     AdminUnauthorized:
       description: UNAUTHORIZED (missing or invalid `x-admin-key`)
       content:
@@ -1461,6 +1985,10 @@ components:
                 - ADMIN_KEY_NOT_CONFIGURED
                 - OFFICIAL_EXAM_LINK_NOT_FOUND
                 - NEWS_UPDATE_NOT_FOUND
+                - HM_COMMUNITY_NOT_FOUND
+                - LEARNING_VIDEO_NOT_FOUND
+                - REFERENCE_BOOK_NOT_FOUND
+                - PYQ_PAPER_NOT_FOUND
                 - INTERNAL_SERVER_ERROR
     ErrorItem:
       type: object
@@ -2335,6 +2863,231 @@ components:
           maxItems: 3
           items:
             $ref: '#/components/schemas/ReferenceBook'
+    PyqPaper:
+      type: object
+      required: [id, slug, type, title, summary, description, thumbnailUrl, badges, ctaUrl,
+        isSaved, phase, kind, kindLabel, authority, year, examDate, isReExam, languages,
+        bookletCodes, examYears, questionPaperId, isSuperseded, supersededBySlug, canPractise,
+        practiseUrl, hasPdf, pages, pdfSizeBytes, isDownloadable, sourceName, sourceDomain,
+        rights, accessibility, status, access, isVerified, lastVerifiedAt, publishedAt, version,
+        updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          example: neet-ug-2025-question-paper
+        type:
+          type: string
+          enum: [paper]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+          description: Signed cover URL (valid 24 h); null without a cover
+        badges:
+          type: array
+          description: '[official] when the paper is verified, else empty'
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: Official source URL
+        isSaved:
+          type: boolean
+          description: Always false for now (saving is not wired for papers)
+        phase:
+          type: string
+          enum: [pre, post]
+        kind:
+          type: string
+          enum: [question-paper, answer-key, final-answer-key]
+        kindLabel:
+          type: string
+          enum: [Question paper, Provisional answer key, Final answer key]
+        authority:
+          type: string
+        year:
+          type: integer
+          description: Year the exam was held
+          example: 2025
+        examDate:
+          type: string
+          format: date
+          nullable: true
+        isReExam:
+          type: boolean
+        languages:
+          type: array
+          items:
+            type: string
+        bookletCodes:
+          type: array
+          items:
+            type: string
+        examYears:
+          type: array
+          description: Target years the paper is useful for
+          items:
+            type: integer
+        questionPaperId:
+          type: string
+          format: uuid
+          nullable: true
+          description: For answer keys, the question paper they belong to
+        isSuperseded:
+          type: boolean
+        supersededBySlug:
+          type: string
+          nullable: true
+          description: Slug of the paper that replaces this one
+        canPractise:
+          type: boolean
+          description: True for question papers with a practise URL
+        practiseUrl:
+          type: string
+          nullable: true
+          description: Set only when `canPractise` is true
+        hasPdf:
+          type: boolean
+          description: True when an S3 PDF exists (detail then returns a viewer)
+        pages:
+          type: integer
+          nullable: true
+        pdfSizeBytes:
+          type: number
+          nullable: true
+        isDownloadable:
+          type: boolean
+        sourceName:
+          type: string
+        sourceDomain:
+          type: string
+          nullable: true
+        rights:
+          type: string
+        accessibility:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [current, superseded, archived]
+          description: '`superseded` whenever a newer key replaces the paper'
+        access:
+          type: string
+          enum: [free, plan]
+        isVerified:
+          type: boolean
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    PyqPaperList:
+      type: object
+      required: [items, total, page, limit, filterCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PyqPaper'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        filterCounts:
+          type: object
+          required: [kinds, status, access, examYears, years]
+          description: Value key to paper count per group (only values with papers appear)
+          properties:
+            kinds:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {question-paper: 3, answer-key: 1, final-answer-key: 1}
+            status:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {current: 3}
+            access:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {free: 3}
+            examYears:
+              type: object
+              description: Exam year (as string key) to paper count
+              additionalProperties:
+                type: integer
+              example:
+                {'2023': 1, '2024': 1, '2025': 1}
+            years:
+              type: object
+              description: Target year (as string key) to paper count
+              additionalProperties:
+                type: integer
+              example:
+                {'2026': 3, '2027': 3}
+    PyqPaperDetail:
+      type: object
+      required: [paper, linked, related]
+      properties:
+        paper:
+          allOf:
+            - $ref: '#/components/schemas/PyqPaper'
+            - type: object
+              required: [viewer]
+              properties:
+                viewer:
+                  type: object
+                  nullable: true
+                  description: |
+                    Signed S3 PDF (valid 1 hour). Null when the paper has no S3 PDF (use
+                    `ctaUrl`) and for `plan` papers when no token is sent.
+                  required: [kind, pdfUrl, pageCount, expiresAt]
+                  properties:
+                    kind:
+                      type: string
+                      enum: [pdf]
+                    pdfUrl:
+                      type: string
+                    pageCount:
+                      type: integer
+                      nullable: true
+                    expiresAt:
+                      type: string
+                      format: date-time
+        linked:
+          type: array
+          description: Same exam sitting (question paper and its answer keys), excluding this paper
+          items:
+            $ref: '#/components/schemas/PyqPaper'
+        related:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/PyqPaper'
     Phase:
       type: string
       enum: [pre, post]
