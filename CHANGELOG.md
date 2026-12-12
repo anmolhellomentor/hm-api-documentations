@@ -2,6 +2,16 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-12 · feat/learning-library (working tree): study-resources
+### resource-service
+- Added `GET /v2/resources/study-resources` (public; filters `exam`, `phase`, `search`, CSV
+  `formats`, `subjects`, `actions`, `difficulty`, `status`, `access`, `years`; `chapterId` uuid;
+  `sort`, `page`, `limit` 1-50) and `GET /v2/resources/study-resources/{slug}` (optional Bearer
+  token; a bad token returns 401; `resource.viewer` is null, a signed `pdf` or `read` markdown;
+  `related` ≤ 3; 404 `STUDY_RESOURCE_NOT_FOUND`) (uncommitted study-resources router; schema and
+  migration in 014d435f, 35a7205b; not on `origin/development` yet).
+- `ApiError.status` enum now lists `STUDY_RESOURCE_NOT_FOUND`.
+
 ## 2026-12-12 · feat/learning-library (working tree): pyq-papers
 ### resource-service
 - Added `GET /v2/resources/pyq-papers` (public; filters `exam`, `phase`, `search`, CSV `kinds`,

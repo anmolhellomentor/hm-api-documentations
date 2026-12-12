@@ -4,8 +4,8 @@ info:
   version: c185e75
   description: |
     resource-service API. Source commit c185e75 (HelloMentor/hm `origin/development`).
-    The learning-library, reference-books and pyq-papers routes are not on `origin/development` yet
-    (feature-branch docs).
+    The learning-library, reference-books, pyq-papers and study-resources routes are not on
+    `origin/development` yet (feature-branch docs).
 
     Resources Hub (`/v2/resources`): the four write routes (`POST /sources`, `POST /`,
     `POST /communities`, `POST /{id}/save`) are implemented and documented from code. The read
@@ -13,7 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -43,6 +43,8 @@ tags:
     description: Reference books for the Resources Hub (list public; detail takes optional auth)
   - name: pyq-papers
     description: NEET previous-year question papers and answer keys (list public; detail takes optional auth)
+  - name: study-resources
+    description: Study resources (notes, mind maps, sheets) for the Resources Hub (list public; detail takes optional auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -1442,6 +1444,410 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/PyqPaperNotFound'
+  /v2/resources/study-resources:
+    get:
+      tags: [study-resources]
+      operationId: listStudyResourcesController
+      summary: List study resources
+      description: |
+        No auth. Active study resources (notes, mind maps, sheets) for one exam and phase,
+        paginated. `filterCounts` per group ignore that group's own selection. `total` counts every
+        row that matches all filters. CSV values are trimmed and lowercased; unknown values fail
+        validation; duplicates are dropped. `search` matches title, description and chapter label
+        (ILIKE).
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
+        - name: search
+          in: query
+          required: false
+          description: Trimmed; at most 100 characters
+          schema:
+            type: string
+            maxLength: 100
+        - name: formats
+          in: query
+          required: false
+          description: |
+            CSV of `mind-map`, `notes`, `checklist`, `concept-sheet`, `strategy`, `formula-sheet`,
+            `reactions-sheet`, `quick-revision`. Empty means all.
+          schema:
+            type: string
+            example: mind-map,notes
+        - name: subjects
+          in: query
+          required: false
+          description: CSV of `physics`, `chemistry`, `biology`, `general`. Empty means all.
+          schema:
+            type: string
+            example: biology
+        - name: actions
+          in: query
+          required: false
+          description: CSV of `pdf`, `read`. Empty means all.
+          schema:
+            type: string
+            example: pdf
+        - name: difficulty
+          in: query
+          required: false
+          description: CSV of `easy`, `medium`, `hard`. Empty means all.
+          schema:
+            type: string
+            example: easy,medium
+        - name: status
+          in: query
+          required: false
+          description: CSV of `current`, `archived`. Empty means all.
+          schema:
+            type: string
+            example: current
+        - name: access
+          in: query
+          required: false
+          description: CSV of `free`, `plan`. Empty means all.
+          schema:
+            type: string
+            example: free
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit target years. A resource matches if any of its `examYears` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2026'
+        - name: chapterId
+          in: query
+          required: false
+          description: Syllabus chapter id (matches `syllabusChapterId`)
+          schema:
+            type: string
+            format: uuid
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Study resources retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/StudyResourceList'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Study resources retrieved successfully
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000041
+                    slug: cell-biology-mind-map
+                    type: study
+                    title: Cell biology mind map
+                    summary: null
+                    description: Cell biology mind map for quick NEET UG revision.
+                    thumbnailUrl: null
+                    badges: [hm-verified]
+                    ctaUrl: null
+                    isSaved: false
+                    phase: pre
+                    format: mind-map
+                    formatLabel: Mind map
+                    action: pdf
+                    subject: biology
+                    syllabusSubjectId: null
+                    syllabusChapterId: null
+                    chapter: Cell - the unit of life
+                    difficulty: medium
+                    readMinutes: 8
+                    examYears: [2026, 2027]
+                    pages: 2
+                    pdfSizeBytes: 480000
+                    isDownloadable: true
+                    sourceName: HelloMentor
+                    authorName: null
+                    edition: null
+                    language: English
+                    rights: HelloMentor original
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: true
+                    lastVerifiedAt: null
+                    reviewedAt: null
+                    publishedAt: '2026-11-20T06:30:00Z'
+                    version: 1
+                    updatedAt: '2026-12-12T06:30:00Z'
+                  - id: 00000000-0000-0000-0000-000000000042
+                    slug: electrostatics-formula-sheet
+                    type: study
+                    title: Electrostatics formula sheet
+                    summary: null
+                    description: Electrostatics formula sheet for quick NEET UG revision.
+                    thumbnailUrl: null
+                    badges: [hm-verified]
+                    ctaUrl: null
+                    isSaved: false
+                    phase: pre
+                    format: formula-sheet
+                    formatLabel: Formula sheet
+                    action: read
+                    subject: physics
+                    syllabusSubjectId: null
+                    syllabusChapterId: null
+                    chapter: Electrostatics
+                    difficulty: easy
+                    readMinutes: 5
+                    examYears: [2026, 2027]
+                    pages: null
+                    pdfSizeBytes: null
+                    isDownloadable: false
+                    sourceName: HelloMentor
+                    authorName: null
+                    edition: null
+                    language: English
+                    rights: HelloMentor original
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: true
+                    lastVerifiedAt: null
+                    reviewedAt: null
+                    publishedAt: '2026-11-18T06:30:00Z'
+                    version: 1
+                    updatedAt: '2026-12-12T06:30:00Z'
+                  total: 2
+                  page: 1
+                  limit: 20
+                  filterCounts:
+                    formats: {mind-map: 1, formula-sheet: 1, notes: 1}
+                    subjects: {biology: 1, physics: 1}
+                    actions: {pdf: 1, read: 1}
+                    difficulties: {medium: 1, easy: 1}
+                    status: {current: 2}
+                    access: {free: 2}
+                    years: {'2026': 2, '2027': 2}
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/study-resources/{slug}:
+    get:
+      tags: [study-resources]
+      operationId: getStudyResourceController
+      summary: Get a study resource
+      description: |
+        Optional Bearer token (a bad token returns 401). One active resource by slug, plus up to 3
+        `related` resources (same exam and phase, status `current`; same chapter first, then same
+        subject, then the Relevance order). `resource.viewer` is `null` for `plan` resources when
+        no token is sent, for `read` resources without a body and for `pdf` resources without an
+        S3 PDF; otherwise `read` returns the markdown body and `pdf` a signed PDF valid for 1 hour.
+        Inactive or unknown slugs return 404 STUDY_RESOURCE_NOT_FOUND.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/StudyResourceSlug'
+      responses:
+        '200':
+          description: Study resource retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/StudyResourceDetail'
+              examples:
+                read:
+                  summary: Read-in-app resource (markdown viewer)
+                  value:
+                    success: true
+                    code: 200
+                    status: OK
+                    message: Study resource retrieved successfully
+                    data:
+                      resource:
+                        id: 00000000-0000-0000-0000-000000000042
+                        slug: electrostatics-formula-sheet
+                        type: study
+                        title: Electrostatics formula sheet
+                        summary: null
+                        description: Electrostatics formula sheet for quick NEET UG revision.
+                        thumbnailUrl: null
+                        badges: [hm-verified]
+                        ctaUrl: null
+                        isSaved: false
+                        phase: pre
+                        format: formula-sheet
+                        formatLabel: Formula sheet
+                        action: read
+                        subject: physics
+                        syllabusSubjectId: null
+                        syllabusChapterId: null
+                        chapter: Electrostatics
+                        difficulty: easy
+                        readMinutes: 5
+                        examYears: [2026, 2027]
+                        pages: null
+                        pdfSizeBytes: null
+                        isDownloadable: false
+                        sourceName: HelloMentor
+                        authorName: null
+                        edition: null
+                        language: English
+                        rights: HelloMentor original
+                        accessibility: null
+                        status: current
+                        access: free
+                        isVerified: true
+                        lastVerifiedAt: null
+                        reviewedAt: null
+                        publishedAt: '2026-11-18T06:30:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                        viewer:
+                          kind: read
+                          bodyMarkdown: "# Electrostatics\n\n- Coulomb's law: F = kq1q2/r^2"
+                      related:
+                        - id: 00000000-0000-0000-0000-000000000043
+                          slug: chemical-bonding-notes
+                          type: study
+                          title: Chemical bonding notes
+                          summary: null
+                          description: Chemical bonding notes for quick NEET UG revision.
+                          thumbnailUrl: null
+                          badges: [hm-verified]
+                          ctaUrl: null
+                          isSaved: false
+                          phase: pre
+                          format: notes
+                          formatLabel: Notes
+                          action: pdf
+                          subject: chemistry
+                          syllabusSubjectId: null
+                          syllabusChapterId: null
+                          chapter: Chemical bonding
+                          difficulty: hard
+                          readMinutes: 15
+                          examYears: [2026, 2027]
+                          pages: 6
+                          pdfSizeBytes: 1250000
+                          isDownloadable: true
+                          sourceName: HelloMentor
+                          authorName: null
+                          edition: null
+                          language: English
+                          rights: HelloMentor original
+                          accessibility: null
+                          status: current
+                          access: free
+                          isVerified: true
+                          lastVerifiedAt: null
+                          reviewedAt: null
+                          publishedAt: '2026-11-15T06:30:00Z'
+                          version: 1
+                          updatedAt: '2026-12-12T06:30:00Z'
+                    errors: []
+                pdf:
+                  summary: PDF resource (signed URL, valid 1 hour)
+                  value:
+                    success: true
+                    code: 200
+                    status: OK
+                    message: Study resource retrieved successfully
+                    data:
+                      resource:
+                        id: 00000000-0000-0000-0000-000000000041
+                        slug: cell-biology-mind-map
+                        type: study
+                        title: Cell biology mind map
+                        summary: null
+                        description: Cell biology mind map for quick NEET UG revision.
+                        thumbnailUrl: null
+                        badges: [hm-verified]
+                        ctaUrl: null
+                        isSaved: false
+                        phase: pre
+                        format: mind-map
+                        formatLabel: Mind map
+                        action: pdf
+                        subject: biology
+                        syllabusSubjectId: null
+                        syllabusChapterId: null
+                        chapter: Cell - the unit of life
+                        difficulty: medium
+                        readMinutes: 8
+                        examYears: [2026, 2027]
+                        pages: 2
+                        pdfSizeBytes: 480000
+                        isDownloadable: true
+                        sourceName: HelloMentor
+                        authorName: null
+                        edition: null
+                        language: English
+                        rights: HelloMentor original
+                        accessibility: null
+                        status: current
+                        access: free
+                        isVerified: true
+                        lastVerifiedAt: null
+                        reviewedAt: null
+                        publishedAt: '2026-11-20T06:30:00Z'
+                        version: 1
+                        updatedAt: '2026-12-12T06:30:00Z'
+                        viewer:
+                          kind: pdf
+                          pdfUrl: https://example-bucket.s3.amazonaws.com/study/cell-biology-mind-map.pdf?X-Amz-Signature=placeholder
+                          pageCount: 2
+                          expiresAt: '2026-12-12T07:30:00.000Z'
+                      related: []
+                    errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/StudyResourceNotFound'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -1788,6 +2194,17 @@ components:
         maxLength: 160
         pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
         example: neet-ug-2025-provisional-answer-key
+    StudyResourceSlug:
+      name: slug
+      in: path
+      required: true
+      description: Trimmed before validation. Invalid values return 400 `Invalid slug`.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 160
+        pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        example: electrostatics-formula-sheet
     LearningVideoSlug:
       name: slug
       in: path
@@ -1891,6 +2308,21 @@ components:
             errors:
               - field: null
                 message: Paper not found
+    StudyResourceNotFound:
+      description: STUDY_RESOURCE_NOT_FOUND (no active study resource with this slug)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            success: false
+            code: 404
+            status: STUDY_RESOURCE_NOT_FOUND
+            message: Study resource not found
+            data: null
+            errors:
+              - field: null
+                message: Study resource not found
     AdminUnauthorized:
       description: UNAUTHORIZED (missing or invalid `x-admin-key`)
       content:
@@ -1989,6 +2421,7 @@ components:
                 - LEARNING_VIDEO_NOT_FOUND
                 - REFERENCE_BOOK_NOT_FOUND
                 - PYQ_PAPER_NOT_FOUND
+                - STUDY_RESOURCE_NOT_FOUND
                 - INTERNAL_SERVER_ERROR
     ErrorItem:
       type: object
@@ -3088,6 +3521,246 @@ components:
           maxItems: 3
           items:
             $ref: '#/components/schemas/PyqPaper'
+    StudyResource:
+      type: object
+      required: [id, slug, type, title, summary, description, thumbnailUrl, badges, ctaUrl,
+        isSaved, phase, format, formatLabel, action, subject, syllabusSubjectId,
+        syllabusChapterId, chapter, difficulty, readMinutes, examYears, pages, pdfSizeBytes,
+        isDownloadable, sourceName, authorName, edition, language, rights, accessibility, status,
+        access, isVerified, lastVerifiedAt, reviewedAt, publishedAt, version, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          example: electrostatics-formula-sheet
+        type:
+          type: string
+          enum: [study]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+          description: Signed cover URL (valid 24 h); null without a cover
+        badges:
+          type: array
+          description: '[hm-verified] when the resource is verified, else empty'
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: Always null for study resources
+        isSaved:
+          type: boolean
+          description: Always false (save state is not read yet)
+        phase:
+          type: string
+          enum: [pre, post]
+        format:
+          type: string
+          enum: [mind-map, notes, checklist, concept-sheet, strategy, formula-sheet,
+            reactions-sheet, quick-revision]
+        formatLabel:
+          type: string
+          example: Formula sheet
+        action:
+          type: string
+          enum: [pdf, read]
+          description: '`pdf` opens a PDF viewer; `read` renders `bodyMarkdown` in the app'
+        subject:
+          type: string
+          enum: [physics, chemistry, biology, general]
+        syllabusSubjectId:
+          type: string
+          nullable: true
+        syllabusChapterId:
+          type: string
+          nullable: true
+        chapter:
+          type: string
+          nullable: true
+          description: Chapter label
+        difficulty:
+          type: string
+          nullable: true
+          enum: [easy, medium, hard, null]
+        readMinutes:
+          type: integer
+        examYears:
+          type: array
+          description: Target exam years
+          items:
+            type: integer
+        pages:
+          type: integer
+          nullable: true
+        pdfSizeBytes:
+          type: integer
+          nullable: true
+        isDownloadable:
+          type: boolean
+        sourceName:
+          type: string
+        authorName:
+          type: string
+          nullable: true
+        edition:
+          type: string
+          nullable: true
+        language:
+          type: string
+        rights:
+          type: string
+        accessibility:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [current, archived]
+        access:
+          type: string
+          enum: [free, plan]
+        isVerified:
+          type: boolean
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    StudyResourceList:
+      type: object
+      required: [items, total, page, limit, filterCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudyResource'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        filterCounts:
+          type: object
+          required: [formats, subjects, actions, difficulties, status, access, years]
+          description: Value key to resource count per group (only values with resources appear)
+          properties:
+            formats:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {mind-map: 1, notes: 1}
+            subjects:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {biology: 1, physics: 1}
+            actions:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {pdf: 1, read: 1}
+            difficulties:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {easy: 1, medium: 1}
+            status:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {current: 2}
+            access:
+              type: object
+              additionalProperties:
+                type: integer
+              example:
+                {free: 2}
+            years:
+              type: object
+              description: Target year (as string key) to resource count
+              additionalProperties:
+                type: integer
+              example:
+                {'2026': 2, '2027': 2}
+    StudyResourceDetail:
+      type: object
+      required: [resource, related]
+      properties:
+        resource:
+          allOf:
+            - $ref: '#/components/schemas/StudyResource'
+            - type: object
+              required: [viewer]
+              properties:
+                viewer:
+                  type: object
+                  nullable: true
+                  description: |
+                    `pdf`: signed S3 PDF (valid 1 hour). `read`: markdown body. Null for `plan`
+                    resources when no token is sent, and when the resource has no PDF or body.
+                  oneOf:
+                    - $ref: '#/components/schemas/StudyResourcePdfViewer'
+                    - $ref: '#/components/schemas/StudyResourceReadViewer'
+                  discriminator:
+                    propertyName: kind
+                    mapping:
+                      pdf: '#/components/schemas/StudyResourcePdfViewer'
+                      read: '#/components/schemas/StudyResourceReadViewer'
+        related:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/StudyResource'
+    StudyResourcePdfViewer:
+      type: object
+      required: [kind, pdfUrl, pageCount, expiresAt]
+      properties:
+        kind:
+          type: string
+          enum: [pdf]
+        pdfUrl:
+          type: string
+        pageCount:
+          type: integer
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+    StudyResourceReadViewer:
+      type: object
+      required: [kind, bodyMarkdown]
+      properties:
+        kind:
+          type: string
+          enum: [read]
+        bodyMarkdown:
+          type: string
     Phase:
       type: string
       enum: [pre, post]
