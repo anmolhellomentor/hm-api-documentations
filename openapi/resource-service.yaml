@@ -13,7 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/v2/resources/start-here`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/v2/resources/start-here`, `/v2/resources/saved`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -48,7 +48,9 @@ tags:
   - name: formula-quick-revision
     description: Formula and quick revision PDFs for the Resources Hub (list public; detail takes optional auth)
   - name: start-here
-    description: Curated Start here picks across Resources Hub sections (public, no auth)
+    description: Curated Start here picks across Resources Hub sections (optional auth fills isSaved)
+  - name: saved
+    description: The student's saved Resources Hub items across the eight section collections (auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -2141,9 +2143,15 @@ paths:
         a year-specific pick comes before an all-years pick.
 
         `thumbnailUrl` is an S3 URL signed for 24 hours for `video`, `book`, `paper`, `study` and
-        `formula` items; for `link` and `notice` items it is the stored thumbnail URL. `isSaved`
-        is always false.
-      security: []
+        `formula` items; for `link` and `notice` items it is the stored thumbnail URL.
+
+        Optional Bearer token. With a valid token, `isSaved` is true for items the caller has
+        saved (see `/v2/resources/saved`); anonymous callers always get false. A malformed,
+        invalid or expired token, or one without a user id, returns 401 INVALID_TOKEN (it is not
+        ignored).
+      security:
+        - {}
+        - bearerAuth: []
       parameters:
         - name: exam
           in: query
@@ -2221,6 +2229,8 @@ paths:
                 errors: []
         '400':
           $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -2446,21 +2456,47 @@ paths:
           $ref: '#/components/responses/ValidationError'
   /v2/resources/saved:
     get:
-      tags: [resources-hub]
-      operationId: listSavedResources
-      x-status: planned
-      x-build-step: B3
-      summary: List the student's saved resources, newest first (planned)
-      description: 'Planned. Sent with `Cache-Control: no-store`.'
+      tags: [saved]
+      operationId: listSavedController
+      summary: List the student's saved resources
+      description: |
+        Bearer token required (401 UNAUTHORIZED without one, 401 INVALID_TOKEN for a bad token).
+        The caller's saved items across the eight section collections, newest `savedAt` first
+        (ties by resource id), paginated with `page` / `limit`. Each item is a `HubCard` with
+        `isSaved: true` plus `savedAt`.
+
+        A save whose resource was removed or switched off is kept but hidden: it is not listed
+        and not counted in `total` or `sectionCounts`. `sectionCounts` always has all eight
+        section keys and ignores the `section` filter; `total` is the count for the selected
+        section, or the sum of all sections when `section` is omitted.
       security:
         - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/Phase'
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
+        - name: section
+          in: query
+          required: false
+          description: Only items from this section
+          schema:
+            type: string
+            enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
       responses:
         '200':
-          description: Saved resources
+          description: Saved resources fetched successfully
           content:
             application/json:
               schema:
@@ -2469,7 +2505,137 @@ paths:
                   - type: object
                     properties:
                       data:
-                        $ref: '#/components/schemas/ResourceList'
+                        $ref: '#/components/schemas/SavedList'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Saved resources fetched successfully
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000051
+                    slug: electrostatics-quick-revision
+                    section: formula-quick-revision
+                    type: formula
+                    title: Electrostatics quick revision
+                    summary: null
+                    thumbnailUrl: https://example.com/signed/cover.jpg
+                    badges: [hm-verified]
+                    ctaUrl: null
+                    isSaved: true
+                    savedAt: '2026-12-14T06:30:00.000Z'
+                  total: 1
+                  page: 1
+                  limit: 20
+                  sectionCounts:
+                    official-exam-links: 0
+                    news-updates: 0
+                    learning-library: 0
+                    reference-books: 0
+                    pyqs-papers: 0
+                    study-resources: 0
+                    formula-quick-revision: 1
+                    hm-communities: 0
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v2/resources/saved/{section}/{resourceId}:
+    parameters:
+      - name: section
+        in: path
+        required: true
+        description: Section collection the resource belongs to
+        schema:
+          type: string
+          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+      - name: resourceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      tags: [saved]
+      operationId: savedSaveResourceController
+      summary: Save a resource
+      description: |
+        Handler `saveResourceController` in `saved.controller.ts` (operationId prefixed because
+        the resources-hub `POST /v2/resources/{id}/save` handler has the same name).
+
+        Bearer token required. Idempotent: saving again returns 200 and keeps the original
+        `savedAt`, so the item does not move to the top of the list. 404 RESOURCE_NOT_FOUND when
+        the resource does not exist, is inactive, or is not in `section`. 400 VALIDATION_ERROR
+        for an unknown `section` or a non-UUID `resourceId`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Resource saved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SaveResult'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Resource saved
+                data:
+                  section: formula-quick-revision
+                  resourceId: 00000000-0000-0000-0000-000000000051
+                  isSaved: true
+                  savedAt: '2026-12-14T06:30:00.000Z'
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: RESOURCE_NOT_FOUND (missing, inactive, or not in this section)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags: [saved]
+      operationId: unsaveResourceController
+      summary: Remove a resource from saved
+      description: |
+        Bearer token required. Idempotent: returns 200 with `isSaved: false` even when the
+        resource was not saved or no longer exists. 400 VALIDATION_ERROR for an unknown
+        `section` or a non-UUID `resourceId`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Resource removed from saved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SaveResult'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Resource removed from saved
+                data:
+                  section: formula-quick-revision
+                  resourceId: 00000000-0000-0000-0000-000000000051
+                  isSaved: false
+                  savedAt: null
+                errors: []
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -2625,7 +2791,7 @@ components:
           schema:
             $ref: '#/components/schemas/ApiError'
     Unauthorized:
-      description: Missing or invalid access token
+      description: UNAUTHORIZED (no token) or INVALID_TOKEN (malformed, invalid or expired token)
       content:
         application/json:
           schema:
@@ -2797,6 +2963,7 @@ components:
                 - VALIDATION_ERROR
                 - INVALID_FILTER
                 - UNAUTHORIZED
+                - INVALID_TOKEN
                 - RESOURCE_UNAVAILABLE
                 - RESOURCE_NOT_FOUND
                 - INVALID_SOURCE
@@ -4038,7 +4205,7 @@ components:
         updatedAt:
           type: string
           format: date-time
-    StartHereItem:
+    HubCard:
       type: object
       required: [id, slug, section, type, title, summary, thumbnailUrl, badges, ctaUrl, isSaved]
       properties:
@@ -4077,7 +4244,72 @@ components:
             communities, external URL for official reference books; null otherwise.
         isSaved:
           type: boolean
-          description: Always false
+          description: |
+            True when the authenticated caller has saved the item; always false for anonymous
+            callers. Always true in the saved list.
+    SavedCard:
+      allOf:
+        - $ref: '#/components/schemas/HubCard'
+        - type: object
+          required: [savedAt]
+          properties:
+            savedAt:
+              type: string
+              format: date-time
+              description: ISO 8601 UTC with milliseconds, e.g. 2026-12-14T06:30:00.000Z
+    SavedList:
+      type: object
+      required: [items, total, page, limit, sectionCounts]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedCard'
+        total:
+          type: integer
+          description: Visible saves in the selected section, or in all sections when unfiltered
+        page:
+          type: integer
+        limit:
+          type: integer
+        sectionCounts:
+          type: object
+          description: Visible saves per section; all eight keys, ignores the section filter
+          required: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+          properties:
+            official-exam-links:
+              type: integer
+            news-updates:
+              type: integer
+            learning-library:
+              type: integer
+            reference-books:
+              type: integer
+            pyqs-papers:
+              type: integer
+            study-resources:
+              type: integer
+            formula-quick-revision:
+              type: integer
+            hm-communities:
+              type: integer
+    SaveResult:
+      type: object
+      required: [section, resourceId, isSaved, savedAt]
+      properties:
+        section:
+          type: string
+          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+        resourceId:
+          type: string
+          format: uuid
+        isSaved:
+          type: boolean
+        savedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: First save time (ISO 8601 UTC); null after unsave
     StartHereResponse:
       type: object
       required: [exam, phase, year, items]
@@ -4095,7 +4327,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/StartHereItem'
+            $ref: '#/components/schemas/HubCard'
     StudyResourceList:
       type: object
       required: [items, total, page, limit, filterCounts]

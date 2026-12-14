@@ -2,6 +2,25 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-14 · feat/resources-hub-sections (working tree): saved
+### resource-service
+- Added `GET /v2/resources/saved` (Bearer; query `section` one of the eight collection keys,
+  `page` default 1, `limit` 1-50 default 20). Returns `{items, total, page, limit,
+  sectionCounts}`; items are `HubCard` + `savedAt` (ISO UTC), newest first; saves whose
+  resource is removed or inactive are hidden and not counted. Replaces the planned
+  resources-hub `GET /v2/resources/saved` (B3, `ResourceList` + cursor), which was never built.
+  (pending: not committed yet; saved module and app.ts mount; schema 8c96c99, migration 50f4988)
+- Added `PUT /v2/resources/saved/{section}/{resourceId}` (Bearer; idempotent, keeps the first
+  `savedAt`; 404 `RESOURCE_NOT_FOUND` if missing, inactive or not in that section). (pending)
+- Added `DELETE /v2/resources/saved/{section}/{resourceId}` (Bearer; idempotent, 200 with
+  `isSaved: false`, `savedAt: null`). (pending)
+- Changed `GET /v2/resources/start-here`: optional Bearer token; with a valid token
+  `items[].isSaved` reflects the caller's saves, without one it is false; a bad token returns
+  401 `INVALID_TOKEN`. (pending: start-here router/controller/service and hub-cards module)
+- `StartHereItem` renamed to shared `HubCard`; new schemas `SavedCard`, `SavedList`,
+  `SaveResult`. `ApiError.status` enum gains `INVALID_TOKEN`. Postman folder "Saved"
+  (SV1-SV3); B3 planned item removed.
+
 ## 2026-12-14 · feat/resources-hub-sections (working tree): start-here
 ### resource-service
 - Added `GET /v2/resources/start-here` (public; query `exam` NEET UG|NEET PG default NEET UG,
@@ -9,8 +28,8 @@ Each entry cites the HelloMentor/hm commit that changed the API.
   `VALIDATION_ERROR` on invalid values). Returns `{exam, phase, year, items}`; items come from
   `start_here_picks` joined to the eight section collections. Without `year` only all-years
   picks return. `thumbnailUrl` is S3-signed for 24h for video/book/paper/study/formula.
-  Postman folder "Start here" (SH1). (pending: not committed yet; start-here module and
-  app.ts mount; schema f13eb2b, migration 54b3e16)
+  Postman folder "Start here" (SH1). (8167923 feat: start-here resource-service add start
+  here endpoint; schema f13eb2b, migration 54b3e16)
 
 ## 2026-12-14 · feat/resources-hub-sections (working tree): formula-quick-revision
 ### resource-service

@@ -327,44 +327,6 @@
           "response": []
         },
         {
-          "_postman_id": "504c0710-a11f-590f-a9ad-94d20ffbff55",
-          "name": "B3 Saved resources (planned)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/v2/resources/saved?phase=pre&limit=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v2",
-                "resources",
-                "saved"
-              ],
-              "query": [
-                {
-                  "key": "phase",
-                  "value": "pre",
-                  "disabled": false
-                },
-                {
-                  "key": "cursor",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "limit",
-                  "value": "20",
-                  "disabled": false
-                }
-              ]
-            },
-            "description": "PLANNED, not yet implemented. Student token. Newest first. Returns {total, items, nextCursor}."
-          },
-          "response": []
-        },
-        {
           "_postman_id": "89f2a9ee-126f-5db1-ac89-2e6904f74f15",
           "name": "B4 Communities (planned)",
           "request": {
@@ -3423,7 +3385,7 @@
     },
     {
       "name": "Start here",
-      "description": "Curated Start here rail for the Resources Hub: admin-picked resources from the eight section collections, filtered by exam, phase and optional year. Public, no auth.",
+      "description": "Curated Start here rail for the Resources Hub: admin-picked resources from the eight section collections, filtered by exam, phase and optional year. Optional Bearer token fills isSaved.",
       "item": [
         {
           "_postman_id": "b9aaaee9-bda7-5672-949e-8f304b321d41",
@@ -3469,7 +3431,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public, no auth. Curated Start here picks for exam + phase. With year: that year's picks plus all-years picks; without year: all-years picks only (data.year null). thumbnailUrl is S3-signed for 24h for video/book/paper/study/formula. isSaved is always false. 400 VALIDATION_ERROR on invalid exam, phase, year or limit."
+            "description": "Optional Bearer token (this request sends none; switch auth to inherit to send {{accessToken}}). Curated Start here picks for exam + phase. With year: that year's picks plus all-years picks; without year: all-years picks only (data.year null). thumbnailUrl is S3-signed for 24h for video/book/paper/study/formula. isSaved reflects the caller's saves with a valid token, false without one; a bad token returns 401 INVALID_TOKEN. 400 VALIDATION_ERROR on invalid exam, phase, year or limit."
           },
           "response": [
             {
@@ -3576,6 +3538,287 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"limit\",\n      \"message\": \"limit must be between 1 and 12\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saved",
+      "description": "The student's saved Resources Hub items across the eight section collections. Bearer token required on every request (401 UNAUTHORIZED / INVALID_TOKEN).",
+      "item": [
+        {
+          "_postman_id": "bd573200-0f3d-5db9-89bc-755437f3be1d",
+          "name": "SV1 List saved resources",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved"
+              ],
+              "query": [
+                {
+                  "key": "section",
+                  "value": "formula-quick-revision",
+                  "disabled": true,
+                  "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "1-50, default 20"
+                }
+              ]
+            },
+            "description": "Bearer token. Newest savedAt first, paginated (page default 1, limit 1-50 default 20), optional section filter. Items are HubCards with isSaved true + savedAt (ISO UTC). Saves whose resource is removed/inactive are hidden and not counted. sectionCounts always has all 8 keys and ignores the section filter; total is the selected section's count or the sum. 400 VALIDATION_ERROR on bad section/page/limit."
+          },
+          "response": [
+            {
+              "name": "200 Saved list",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved?page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved"
+                  ],
+                  "query": [
+                    {
+                      "key": "section",
+                      "value": "formula-quick-revision",
+                      "disabled": true,
+                      "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Saved resources fetched successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000051\",\n        \"slug\": \"electrostatics-quick-revision\",\n        \"section\": \"formula-quick-revision\",\n        \"type\": \"formula\",\n        \"title\": \"Electrostatics quick revision\",\n        \"summary\": null,\n        \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n        \"badges\": [\n          \"hm-verified\"\n        ],\n        \"ctaUrl\": null,\n        \"isSaved\": true,\n        \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"sectionCounts\": {\n      \"official-exam-links\": 0,\n      \"news-updates\": 0,\n      \"learning-library\": 0,\n      \"reference-books\": 0,\n      \"pyqs-papers\": 0,\n      \"study-resources\": 0,\n      \"formula-quick-revision\": 1,\n      \"hm-communities\": 0\n    }\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "401 No token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved?page=1&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved"
+                  ],
+                  "query": [
+                    {
+                      "key": "section",
+                      "value": "formula-quick-revision",
+                      "disabled": true,
+                      "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"UNAUTHORIZED\",\n  \"message\": \"No token provided\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"No token provided\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "2deb8ec1-b0cb-507d-a2ad-fb3fdb61487d",
+          "name": "SV2 Save resource",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/formula-quick-revision/00000000-0000-0000-0000-000000000051",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "formula-quick-revision",
+                "00000000-0000-0000-0000-000000000051"
+              ]
+            },
+            "description": "Bearer token. Idempotent; saving again keeps the original savedAt. 404 RESOURCE_NOT_FOUND if the resource is missing, inactive or not in that section. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 8 collection keys), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Saved",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/formula-quick-revision/00000000-0000-0000-0000-000000000051",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "formula-quick-revision",
+                    "00000000-0000-0000-0000-000000000051"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource saved\",\n  \"data\": {\n    \"section\": \"formula-quick-revision\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000051\",\n    \"isSaved\": true,\n    \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 Not in section",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/formula-quick-revision/00000000-0000-0000-0000-000000000051",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "formula-quick-revision",
+                    "00000000-0000-0000-0000-000000000051"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"RESOURCE_NOT_FOUND\",\n  \"message\": \"Resource not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Resource not found\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "1a5b8627-7d36-5019-9c4a-aa30a0e25eb4",
+          "name": "SV3 Remove saved resource",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/formula-quick-revision/00000000-0000-0000-0000-000000000051",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "formula-quick-revision",
+                "00000000-0000-0000-0000-000000000051"
+              ]
+            },
+            "description": "Bearer token. Idempotent; 200 with isSaved false and savedAt null even if it was not saved. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 8 collection keys), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/formula-quick-revision/00000000-0000-0000-0000-000000000051",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "formula-quick-revision",
+                    "00000000-0000-0000-0000-000000000051"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource removed from saved\",\n  \"data\": {\n    \"section\": \"formula-quick-revision\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000051\",\n    \"isSaved\": false,\n    \"savedAt\": null\n  },\n  \"errors\": []\n}"
             }
           ]
         }
