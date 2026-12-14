@@ -13,7 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -45,6 +45,8 @@ tags:
     description: NEET previous-year question papers and answer keys (list public; detail takes optional auth)
   - name: study-resources
     description: Study resources (notes, mind maps, sheets) for the Resources Hub (list public; detail takes optional auth)
+  - name: formula-quick-revision
+    description: Formula and quick revision PDFs for the Resources Hub (list public; detail takes optional auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -1848,6 +1850,279 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/StudyResourceNotFound'
+  /v2/resources/formula-quick-revision:
+    get:
+      tags: [formula-quick-revision]
+      operationId: listFormulaRevisionController
+      summary: List formula and quick revision resources
+      description: |
+        No auth. Same filters, pagination, `filterCounts` and item shape as
+        `GET /v2/resources/study-resources`, but only rows in the `formula` collection
+        (`study_resources.collection = 'formula'`) with `action = 'pdf'` are returned, so items
+        have `type: formula` and `action: pdf`.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
+        - name: search
+          in: query
+          required: false
+          description: Trimmed; at most 100 characters
+          schema:
+            type: string
+            maxLength: 100
+        - name: formats
+          in: query
+          required: false
+          description: |
+            CSV of `mind-map`, `notes`, `checklist`, `concept-sheet`, `strategy`, `formula-sheet`,
+            `reactions-sheet`, `quick-revision`. Empty means all.
+          schema:
+            type: string
+            example: mind-map,notes
+        - name: subjects
+          in: query
+          required: false
+          description: CSV of `physics`, `chemistry`, `biology`, `general`. Empty means all.
+          schema:
+            type: string
+            example: biology
+        - name: actions
+          in: query
+          required: false
+          description: CSV of `pdf`, `read`. Empty means all.
+          schema:
+            type: string
+            example: pdf
+        - name: difficulty
+          in: query
+          required: false
+          description: CSV of `easy`, `medium`, `hard`. Empty means all.
+          schema:
+            type: string
+            example: easy,medium
+        - name: status
+          in: query
+          required: false
+          description: CSV of `current`, `archived`. Empty means all.
+          schema:
+            type: string
+            example: current
+        - name: access
+          in: query
+          required: false
+          description: CSV of `free`, `plan`. Empty means all.
+          schema:
+            type: string
+            example: free
+        - name: years
+          in: query
+          required: false
+          description: CSV of 4-digit target years. A resource matches if any of its `examYears` overlap.
+          schema:
+            type: string
+            pattern: '^\d{4}(,\d{4})*$'
+            example: '2026'
+        - name: chapterId
+          in: query
+          required: false
+          description: Syllabus chapter id (matches `syllabusChapterId`)
+          schema:
+            type: string
+            format: uuid
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Formula revision resources retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/StudyResourceList'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Formula revision resources retrieved successfully
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000051
+                    slug: electrostatics-quick-revision
+                    type: formula
+                    title: Electrostatics quick revision
+                    summary: null
+                    description: Electrostatics formulas for last-minute NEET UG revision.
+                    thumbnailUrl: null
+                    badges: [hm-verified]
+                    ctaUrl: null
+                    isSaved: false
+                    phase: pre
+                    format: quick-revision
+                    formatLabel: Quick revision
+                    action: pdf
+                    subject: physics
+                    syllabusSubjectId: null
+                    syllabusChapterId: null
+                    chapter: Electrostatics
+                    difficulty: easy
+                    readMinutes: 5
+                    examYears: [2026, 2027]
+                    pages: 2
+                    pdfSizeBytes: 320000
+                    isDownloadable: true
+                    sourceName: HelloMentor
+                    authorName: null
+                    edition: null
+                    language: English
+                    rights: HelloMentor original
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: true
+                    lastVerifiedAt: null
+                    reviewedAt: null
+                    publishedAt: '2026-11-18T06:30:00Z'
+                    version: 1
+                    updatedAt: '2026-12-14T06:30:00Z'
+                  total: 1
+                  page: 1
+                  limit: 20
+                  filterCounts:
+                    formats: {quick-revision: 1}
+                    subjects: {physics: 1}
+                    actions: {pdf: 1}
+                    difficulties: {easy: 1}
+                    status: {current: 1}
+                    access: {free: 1}
+                    years: {'2026': 1, '2027': 1}
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/formula-quick-revision/{slug}:
+    get:
+      tags: [formula-quick-revision]
+      operationId: getFormulaRevisionController
+      summary: Get a formula or quick revision resource
+      description: |
+        Optional Bearer token (a bad token returns 401). One active `formula`-collection PDF
+        resource by slug, plus up to 3 `related` resources from the formula collection only (same
+        exam and phase, status `current`, PDF only; same chapter first, then same subject, then
+        the Relevance order). `resource.viewer` is always `kind: pdf` (signed PDF valid for 1
+        hour) or `null` (for `plan` resources when no token is sent, or when there is no S3 PDF).
+        Unknown slugs, inactive rows, study-collection slugs and non-PDF rows return 404
+        FORMULA_REVISION_NOT_FOUND.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/StudyResourceSlug'
+      responses:
+        '200':
+          description: Formula revision resource retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/StudyResourceDetail'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Formula revision resource retrieved successfully
+                data:
+                  resource:
+                    id: 00000000-0000-0000-0000-000000000051
+                    slug: electrostatics-quick-revision
+                    type: formula
+                    title: Electrostatics quick revision
+                    summary: null
+                    description: Electrostatics formulas for last-minute NEET UG revision.
+                    thumbnailUrl: null
+                    badges: [hm-verified]
+                    ctaUrl: null
+                    isSaved: false
+                    phase: pre
+                    format: quick-revision
+                    formatLabel: Quick revision
+                    action: pdf
+                    subject: physics
+                    syllabusSubjectId: null
+                    syllabusChapterId: null
+                    chapter: Electrostatics
+                    difficulty: easy
+                    readMinutes: 5
+                    examYears: [2026, 2027]
+                    pages: 2
+                    pdfSizeBytes: 320000
+                    isDownloadable: true
+                    sourceName: HelloMentor
+                    authorName: null
+                    edition: null
+                    language: English
+                    rights: HelloMentor original
+                    accessibility: null
+                    status: current
+                    access: free
+                    isVerified: true
+                    lastVerifiedAt: null
+                    reviewedAt: null
+                    publishedAt: '2026-11-18T06:30:00Z'
+                    version: 1
+                    updatedAt: '2026-12-14T06:30:00Z'
+                    viewer:
+                      kind: pdf
+                      pdfUrl: https://example-bucket.s3.amazonaws.com/formula/electrostatics-quick-revision.pdf?X-Amz-Signature=placeholder
+                      pageCount: 2
+                      expiresAt: '2026-12-14T07:30:00.000Z'
+                  related: []
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/FormulaRevisionNotFound'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -2323,6 +2598,21 @@ components:
             errors:
               - field: null
                 message: Study resource not found
+    FormulaRevisionNotFound:
+      description: FORMULA_REVISION_NOT_FOUND (no active formula-collection PDF with this slug)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            success: false
+            code: 404
+            status: FORMULA_REVISION_NOT_FOUND
+            message: Formula revision resource not found
+            data: null
+            errors:
+              - field: null
+                message: Formula revision resource not found
     AdminUnauthorized:
       description: UNAUTHORIZED (missing or invalid `x-admin-key`)
       content:
@@ -2422,6 +2712,7 @@ components:
                 - REFERENCE_BOOK_NOT_FOUND
                 - PYQ_PAPER_NOT_FOUND
                 - STUDY_RESOURCE_NOT_FOUND
+                - FORMULA_REVISION_NOT_FOUND
                 - INTERNAL_SERVER_ERROR
     ErrorItem:
       type: object
@@ -3537,7 +3828,10 @@ components:
           example: electrostatics-formula-sheet
         type:
           type: string
-          enum: [study]
+          enum: [study, formula]
+          description: |
+            `study` from `/v2/resources/study-resources`, `formula` from
+            `/v2/resources/formula-quick-revision` (the row's `study_resources.collection`).
         title:
           type: string
         summary:
@@ -3724,6 +4018,7 @@ components:
                   description: |
                     `pdf`: signed S3 PDF (valid 1 hour). `read`: markdown body. Null for `plan`
                     resources when no token is sent, and when the resource has no PDF or body.
+                    Formula & quick revision resources are PDF-only, so only `pdf` or null.
                   oneOf:
                     - $ref: '#/components/schemas/StudyResourcePdfViewer'
                     - $ref: '#/components/schemas/StudyResourceReadViewer'

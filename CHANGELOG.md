@@ -2,6 +2,21 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-14 · feat/resources-hub-sections (working tree): formula-quick-revision
+### resource-service
+- Added `GET /v2/resources/formula-quick-revision` (public; same filters, pagination and
+  `filterCounts` as study-resources) and `GET /v2/resources/formula-quick-revision/{slug}`
+  (optional Bearer token). Only `study_resources` rows with `collection = 'formula'` and
+  `action = 'pdf'` are returned, so `resource.viewer` is `{kind: 'pdf', ...}` or null
+  (plan-locked / no PDF), and `related` comes from the formula collection only. 404
+  `FORMULA_REVISION_NOT_FOUND`. Postman folder "Formula & quick revision" (F1, F2).
+  (working tree, not committed yet: formula-quick-revision.router.ts, controller factories in
+  study-resources.controller.ts, COLLECTION_RULES in study-resources.service.ts; schema from
+  e2e686e, migration 0010_ordinary_hobgoblin in 4e45ee4)
+- Changed `StudyResource.type` enum to `study | formula`; study-resources items still return
+  `study` (now read from `study_resources.collection`).
+- `ApiError.status` enum gains `FORMULA_REVISION_NOT_FOUND`.
+
 ## 2026-12-12 · feat/learning-library (working tree): study-resources
 ### resource-service
 - Added `GET /v2/resources/study-resources` (public; filters `exam`, `phase`, `search`, CSV

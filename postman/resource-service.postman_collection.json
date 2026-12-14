@@ -2928,6 +2928,498 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Formula & quick revision",
+      "description": "Formula and quick revision PDFs for the Resources Hub (study_resources rows in the formula collection, action pdf only; items have type 'formula'). List is public; detail takes an optional Bearer token (anonymous by default; switch to inherit to send {{accessToken}}; a bad token is rejected).",
+      "item": [
+        {
+          "_postman_id": "8febdc41-19b8-5399-8832-45d65de415b8",
+          "name": "F1 List formula & quick revision",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/formula-quick-revision?phase=pre&subjects=physics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "formula-quick-revision"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "description": "pre | post (default pre)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars (title, description, chapter label)"
+                },
+                {
+                  "key": "formats",
+                  "value": "quick-revision,formula-sheet",
+                  "description": "CSV: mind-map,notes,checklist,concept-sheet,strategy,formula-sheet,reactions-sheet,quick-revision",
+                  "disabled": true
+                },
+                {
+                  "key": "subjects",
+                  "value": "physics",
+                  "description": "CSV: physics,chemistry,biology,general"
+                },
+                {
+                  "key": "actions",
+                  "value": "pdf",
+                  "disabled": true,
+                  "description": "CSV: pdf,read (only pdf rows exist in this collection)"
+                },
+                {
+                  "key": "difficulty",
+                  "value": "easy",
+                  "disabled": true,
+                  "description": "CSV: easy,medium,hard"
+                },
+                {
+                  "key": "status",
+                  "value": "current",
+                  "disabled": true,
+                  "description": "CSV: current,archived"
+                },
+                {
+                  "key": "access",
+                  "value": "free",
+                  "disabled": true,
+                  "description": "CSV: free,plan"
+                },
+                {
+                  "key": "years",
+                  "value": "2026",
+                  "description": "CSV of 4-digit target years (overlap match)",
+                  "disabled": true
+                },
+                {
+                  "key": "chapterId",
+                  "value": "00000000-0000-0000-0000-000000000000",
+                  "disabled": true,
+                  "description": "uuid, syllabus chapter"
+                },
+                {
+                  "key": "sort",
+                  "value": "relevance",
+                  "description": "relevance | newest | a-z (default relevance)",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": ">=1, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true,
+                  "description": "1-50, default 20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public, no auth. Same filters, pagination and filterCounts as study-resources, but only formula-collection rows with action pdf; items have type 'formula'. 400 VALIDATION_ERROR on unknown filter values."
+          },
+          "response": [
+            {
+              "name": "200 pre, physics",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision?phase=pre&subjects=physics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars (title, description, chapter label)"
+                    },
+                    {
+                      "key": "formats",
+                      "value": "quick-revision,formula-sheet",
+                      "description": "CSV: mind-map,notes,checklist,concept-sheet,strategy,formula-sheet,reactions-sheet,quick-revision",
+                      "disabled": true
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "physics",
+                      "description": "CSV: physics,chemistry,biology,general"
+                    },
+                    {
+                      "key": "actions",
+                      "value": "pdf",
+                      "disabled": true,
+                      "description": "CSV: pdf,read (only pdf rows exist in this collection)"
+                    },
+                    {
+                      "key": "difficulty",
+                      "value": "easy",
+                      "disabled": true,
+                      "description": "CSV: easy,medium,hard"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "description": "CSV of 4-digit target years (overlap match)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "chapterId",
+                      "value": "00000000-0000-0000-0000-000000000000",
+                      "disabled": true,
+                      "description": "uuid, syllabus chapter"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "relevance",
+                      "description": "relevance | newest | a-z (default relevance)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Formula revision resources retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000051\",\n        \"slug\": \"electrostatics-quick-revision\",\n        \"type\": \"formula\",\n        \"title\": \"Electrostatics quick revision\",\n        \"summary\": null,\n        \"description\": \"Electrostatics formulas for last-minute NEET UG revision.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"hm-verified\"\n        ],\n        \"ctaUrl\": null,\n        \"isSaved\": false,\n        \"phase\": \"pre\",\n        \"format\": \"quick-revision\",\n        \"formatLabel\": \"Quick revision\",\n        \"action\": \"pdf\",\n        \"subject\": \"physics\",\n        \"syllabusSubjectId\": null,\n        \"syllabusChapterId\": null,\n        \"chapter\": \"Electrostatics\",\n        \"difficulty\": \"easy\",\n        \"readMinutes\": 5,\n        \"examYears\": [\n          2026,\n          2027\n        ],\n        \"pages\": 2,\n        \"pdfSizeBytes\": 320000,\n        \"isDownloadable\": true,\n        \"sourceName\": \"HelloMentor\",\n        \"authorName\": null,\n        \"edition\": null,\n        \"language\": \"English\",\n        \"rights\": \"HelloMentor original\",\n        \"accessibility\": null,\n        \"status\": \"current\",\n        \"access\": \"free\",\n        \"isVerified\": true,\n        \"lastVerifiedAt\": null,\n        \"reviewedAt\": null,\n        \"publishedAt\": \"2026-11-18T06:30:00Z\",\n        \"version\": 1,\n        \"updatedAt\": \"2026-12-14T06:30:00Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"formats\": {\n        \"quick-revision\": 1\n      },\n      \"subjects\": {\n        \"physics\": 1\n      },\n      \"actions\": {\n        \"pdf\": 1\n      },\n      \"difficulties\": {\n        \"easy\": 1\n      },\n      \"status\": {\n        \"current\": 1\n      },\n      \"access\": {\n        \"free\": 1\n      },\n      \"years\": {\n        \"2026\": 1,\n        \"2027\": 1\n      }\n    }\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "400 unknown format",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision?phase=pre&subjects=physics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars (title, description, chapter label)"
+                    },
+                    {
+                      "key": "formats",
+                      "value": "quick-revision,formula-sheet",
+                      "description": "CSV: mind-map,notes,checklist,concept-sheet,strategy,formula-sheet,reactions-sheet,quick-revision",
+                      "disabled": true
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "physics",
+                      "description": "CSV: physics,chemistry,biology,general"
+                    },
+                    {
+                      "key": "actions",
+                      "value": "pdf",
+                      "disabled": true,
+                      "description": "CSV: pdf,read (only pdf rows exist in this collection)"
+                    },
+                    {
+                      "key": "difficulty",
+                      "value": "easy",
+                      "disabled": true,
+                      "description": "CSV: easy,medium,hard"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "description": "CSV of 4-digit target years (overlap match)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "chapterId",
+                      "value": "00000000-0000-0000-0000-000000000000",
+                      "disabled": true,
+                      "description": "uuid, syllabus chapter"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "relevance",
+                      "description": "relevance | newest | a-z (default relevance)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"formats\",\n      \"message\": \"formats must be from: mind-map, notes, checklist, concept-sheet, strategy, formula-sheet, reactions-sheet, quick-revision\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "638f9265-3725-50c1-8339-e9ba0ceba728",
+          "name": "F2 Get formula & quick revision resource (pdf)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/formula-quick-revision/electrostatics-quick-revision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "formula-quick-revision",
+                "electrostatics-quick-revision"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "PDF-only: viewer is {kind:'pdf', pdfUrl, pageCount, expiresAt} (signed, 1 hour), or null for plan resources without a token or when there is no S3 PDF. related holds up to 3 current formula-collection PDFs (same chapter, then same subject). Study-collection or non-PDF slugs return 404 FORMULA_REVISION_NOT_FOUND. Optional Bearer token: noauth here is anonymous. Switch auth to inherit to send {{accessToken}}. A bad token returns 401 INVALID_TOKEN."
+          },
+          "response": [
+            {
+              "name": "200 pdf viewer",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision/electrostatics-quick-revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision",
+                    "electrostatics-quick-revision"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Formula revision resource retrieved successfully\",\n  \"data\": {\n    \"resource\": {\n      \"id\": \"00000000-0000-0000-0000-000000000051\",\n      \"slug\": \"electrostatics-quick-revision\",\n      \"type\": \"formula\",\n      \"title\": \"Electrostatics quick revision\",\n      \"summary\": null,\n      \"description\": \"Electrostatics formulas for last-minute NEET UG revision.\",\n      \"thumbnailUrl\": null,\n      \"badges\": [\n        \"hm-verified\"\n      ],\n      \"ctaUrl\": null,\n      \"isSaved\": false,\n      \"phase\": \"pre\",\n      \"format\": \"quick-revision\",\n      \"formatLabel\": \"Quick revision\",\n      \"action\": \"pdf\",\n      \"subject\": \"physics\",\n      \"syllabusSubjectId\": null,\n      \"syllabusChapterId\": null,\n      \"chapter\": \"Electrostatics\",\n      \"difficulty\": \"easy\",\n      \"readMinutes\": 5,\n      \"examYears\": [\n        2026,\n        2027\n      ],\n      \"pages\": 2,\n      \"pdfSizeBytes\": 320000,\n      \"isDownloadable\": true,\n      \"sourceName\": \"HelloMentor\",\n      \"authorName\": null,\n      \"edition\": null,\n      \"language\": \"English\",\n      \"rights\": \"HelloMentor original\",\n      \"accessibility\": null,\n      \"status\": \"current\",\n      \"access\": \"free\",\n      \"isVerified\": true,\n      \"lastVerifiedAt\": null,\n      \"reviewedAt\": null,\n      \"publishedAt\": \"2026-11-18T06:30:00Z\",\n      \"version\": 1,\n      \"updatedAt\": \"2026-12-14T06:30:00Z\",\n      \"viewer\": {\n        \"kind\": \"pdf\",\n        \"pdfUrl\": \"https://example-bucket.s3.amazonaws.com/formula/electrostatics-quick-revision.pdf?X-Amz-Signature=placeholder\",\n        \"pageCount\": 2,\n        \"expiresAt\": \"2026-12-14T07:30:00.000Z\"\n      }\n    },\n    \"related\": []\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision/does-not-exist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision",
+                    "does-not-exist"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"FORMULA_REVISION_NOT_FOUND\",\n  \"message\": \"Formula revision resource not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Formula revision resource not found\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 invalid slug",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision/Bad_Slug",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision",
+                    "Bad_Slug"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"slug\",\n      \"message\": \"Invalid slug\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-token"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision/electrostatics-quick-revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision",
+                    "electrostatics-quick-revision"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
