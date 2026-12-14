@@ -2,21 +2,22 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
-## 2026-12-14 · feat/resources-hub-sections (working tree): saved
+## 2026-12-14 · feat/resources-hub-sections (ff1971a): saved
 ### resource-service
 - Added `GET /v2/resources/saved` (Bearer; query `section` one of the eight collection keys,
   `page` default 1, `limit` 1-50 default 20). Returns `{items, total, page, limit,
   sectionCounts}`; items are `HubCard` + `savedAt` (ISO UTC), newest first; saves whose
   resource is removed or inactive are hidden and not counted. Replaces the planned
   resources-hub `GET /v2/resources/saved` (B3, `ResourceList` + cursor), which was never built.
-  (pending: not committed yet; saved module and app.ts mount; schema 8c96c99, migration 50f4988)
+  (ff1971a feat: saved resource-service add saved resources endpoints; schema 8c96c99,
+  migration 50f4988)
 - Added `PUT /v2/resources/saved/{section}/{resourceId}` (Bearer; idempotent, keeps the first
-  `savedAt`; 404 `RESOURCE_NOT_FOUND` if missing, inactive or not in that section). (pending)
+  `savedAt`; 404 `RESOURCE_NOT_FOUND` if missing, inactive or not in that section). (ff1971a)
 - Added `DELETE /v2/resources/saved/{section}/{resourceId}` (Bearer; idempotent, 200 with
-  `isSaved: false`, `savedAt: null`). (pending)
+  `isSaved: false`, `savedAt: null`). (ff1971a)
 - Changed `GET /v2/resources/start-here`: optional Bearer token; with a valid token
   `items[].isSaved` reflects the caller's saves, without one it is false; a bad token returns
-  401 `INVALID_TOKEN`. (pending: start-here router/controller/service and hub-cards module)
+  401 `INVALID_TOKEN`. (ff1971a; start-here router/controller/service and hub-cards module)
 - `StartHereItem` renamed to shared `HubCard`; new schemas `SavedCard`, `SavedList`,
   `SaveResult`. `ApiError.status` enum gains `INVALID_TOKEN`. Postman folder "Saved"
   (SV1-SV3); B3 planned item removed.
