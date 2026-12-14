@@ -2,6 +2,15 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-14 · post-exam phase (worktree, uncommitted)
+### resource-service
+- Changed `GET /v2/resources/official-exam-links`, `GET /v2/resources/news-updates`,
+  `GET /v2/resources/hm-communities`: optional query `phase` (`pre` | `post`, default `pre`)
+  filters rows by exam phase; list items (and detail/related items) now include `phase`.
+  Omitting `phase` keeps the Pre-exam results unchanged. Migration 0013_solid_secret_warriors
+  adds the column (50783bc). Endpoint commit not made yet.
+- Added: none. Removed: none.
+
 ## 2026-12-14 · feat/resources-hub-sections (ff1971a): saved
 ### resource-service
 - Added `GET /v2/resources/saved` (Bearer; query `section` one of the eight collection keys,

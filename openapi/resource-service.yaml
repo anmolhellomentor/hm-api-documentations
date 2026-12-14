@@ -133,6 +133,14 @@ paths:
             type: string
             enum: [NEET UG, NEET PG]
             default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          description: Exam phase of the hub. Omit (or `pre`) for the Pre-exam hub, `post` for Post-exam.
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
         - name: search
           in: query
           required: false
@@ -264,6 +272,14 @@ paths:
             type: string
             enum: [NEET UG, NEET PG]
             default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          description: Exam phase of the hub. Omit (or `pre`) for the Pre-exam hub, `post` for Post-exam.
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
         - name: search
           in: query
           required: false
@@ -409,6 +425,14 @@ paths:
             type: string
             enum: [NEET UG, NEET PG]
             default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          description: Exam phase of the hub. Omit (or `pre`) for the Pre-exam hub, `post` for Post-exam.
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
         - name: search
           in: query
           required: false
@@ -2990,7 +3014,7 @@ components:
           type: boolean
     OfficialExamLink:
       type: object
-      required: [id, slug, type, title, summary, description, thumbnailUrl, badges, ctaUrl, isSaved,
+      required: [id, slug, phase, type, title, summary, description, thumbnailUrl, badges, ctaUrl, isSaved,
         authority, authorityShort, sourceDomain, status, period, yearBadge, examYears, language,
         rights, publishedAt, lastVerifiedAt]
       properties:
@@ -2999,6 +3023,9 @@ components:
           format: uuid
         slug:
           type: string
+        phase:
+          type: string
+          enum: [pre, post]
         type:
           type: string
           enum: [link]
@@ -3106,7 +3133,7 @@ components:
             $ref: '#/components/schemas/OfficialExamLink'
     NewsUpdate:
       type: object
-      required: [id, slug, type, title, summary, description, meta, tags, thumbnailUrl, badges, ctaUrl,
+      required: [id, slug, phase, type, title, summary, description, meta, tags, thumbnailUrl, badges, ctaUrl,
         isSaved, noticeType, source, status, examYears, authority, authorityShort, sourceDomain,
         language, rights, officialPublishedAt, publishedAt, lastVerifiedAt, reviewedAt]
       properties:
@@ -3115,6 +3142,9 @@ components:
           format: uuid
         slug:
           type: string
+        phase:
+          type: string
+          enum: [pre, post]
         type:
           type: string
           enum: [notice]
@@ -3269,7 +3299,7 @@ components:
             $ref: '#/components/schemas/NewsUpdate'
     HmCommunity:
       type: object
-      required: [id, slug, type, title, summary, description, thumbnailUrl, badges, ctaUrl, isSaved,
+      required: [id, slug, phase, type, title, summary, description, thumbnailUrl, badges, ctaUrl, isSaved,
         platform, scope, scopeKey, isHmManaged, memberCount, examYears, language, rights, publishedAt,
         lastVerifiedAt]
       properties:
@@ -3278,6 +3308,9 @@ components:
           format: uuid
         slug:
           type: string
+        phase:
+          type: string
+          enum: [pre, post]
         type:
           type: string
           enum: [link]
