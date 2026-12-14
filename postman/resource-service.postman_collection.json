@@ -3420,6 +3420,166 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Start here",
+      "description": "Curated Start here rail for the Resources Hub: admin-picked resources from the eight section collections, filtered by exam, phase and optional year. Public, no auth.",
+      "item": [
+        {
+          "_postman_id": "b9aaaee9-bda7-5672-949e-8f304b321d41",
+          "name": "SH1 List Start here picks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/start-here?phase=pre&year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "start-here"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "description": "pre | post (default pre)"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "2000-2100; omit for all-years picks only"
+                },
+                {
+                  "key": "limit",
+                  "value": "4",
+                  "disabled": true,
+                  "description": "1-12, default 4"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public, no auth. Curated Start here picks for exam + phase. With year: that year's picks plus all-years picks; without year: all-years picks only (data.year null). thumbnailUrl is S3-signed for 24h for video/book/paper/study/formula. isSaved is always false. 400 VALIDATION_ERROR on invalid exam, phase, year or limit."
+          },
+          "response": [
+            {
+              "name": "200 NEET UG pre 2026",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/start-here?phase=pre&year=2026",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "start-here"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "year",
+                      "value": "2026",
+                      "description": "2000-2100; omit for all-years picks only"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "4",
+                      "disabled": true,
+                      "description": "1-12, default 4"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Start here picks fetched successfully\",\n  \"data\": {\n    \"exam\": \"NEET UG\",\n    \"phase\": \"pre\",\n    \"year\": 2026,\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000061\",\n        \"slug\": \"neet-ug-information-bulletin\",\n        \"section\": \"official-exam-links\",\n        \"type\": \"link\",\n        \"title\": \"NEET UG information bulletin\",\n        \"summary\": \"Official bulletin from the exam authority.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"official\"\n        ],\n        \"ctaUrl\": \"https://example.com/bulletin\",\n        \"isSaved\": false\n      },\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000051\",\n        \"slug\": \"electrostatics-quick-revision\",\n        \"section\": \"formula-quick-revision\",\n        \"type\": \"formula\",\n        \"title\": \"Electrostatics quick revision\",\n        \"summary\": null,\n        \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n        \"badges\": [\n          \"hm-verified\"\n        ],\n        \"ctaUrl\": null,\n        \"isSaved\": false\n      }\n    ]\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "400 limit out of range",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/start-here?phase=pre&year=2026&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "start-here"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "year",
+                      "value": "2026",
+                      "description": "2000-2100; omit for all-years picks only"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "description": "1-12, default 4"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"limit\",\n      \"message\": \"limit must be between 1 and 12\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

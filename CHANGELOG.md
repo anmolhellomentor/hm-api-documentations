@@ -2,6 +2,16 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-14 · feat/resources-hub-sections (working tree): start-here
+### resource-service
+- Added `GET /v2/resources/start-here` (public; query `exam` NEET UG|NEET PG default NEET UG,
+  `phase` pre|post default pre, optional `year` 2000-2100, `limit` 1-12 default 4; 400
+  `VALIDATION_ERROR` on invalid values). Returns `{exam, phase, year, items}`; items come from
+  `start_here_picks` joined to the eight section collections. Without `year` only all-years
+  picks return. `thumbnailUrl` is S3-signed for 24h for video/book/paper/study/formula.
+  Postman folder "Start here" (SH1). (pending: not committed yet; start-here module and
+  app.ts mount; schema f13eb2b, migration 54b3e16)
+
 ## 2026-12-14 · feat/resources-hub-sections (working tree): formula-quick-revision
 ### resource-service
 - Added `GET /v2/resources/formula-quick-revision` (public; same filters, pagination and

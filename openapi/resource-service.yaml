@@ -13,7 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
+    `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/v2/resources/start-here`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
 
@@ -47,6 +47,8 @@ tags:
     description: Study resources (notes, mind maps, sheets) for the Resources Hub (list public; detail takes optional auth)
   - name: formula-quick-revision
     description: Formula and quick revision PDFs for the Resources Hub (list public; detail takes optional auth)
+  - name: start-here
+    description: Curated Start here picks across Resources Hub sections (public, no auth)
 paths:
   /api/v5/webinar/upcomingwebinars/get-upcomingwebinars:
     get:
@@ -2123,6 +2125,102 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/FormulaRevisionNotFound'
+  /v2/resources/start-here:
+    get:
+      tags: [start-here]
+      operationId: listStartHereController
+      summary: List Start here picks
+      description: |
+        No auth. Curated "Start here" rail for the Resources Hub. Returns active
+        `start_here_picks` for the given `exam` and `phase`, joined to the active resource in its
+        section table (a pick whose resource is removed or inactive drops out). Picks with an
+        `active_from` / `active_to` window are returned only inside it.
+
+        `year` given: picks for that exam year plus all-years picks. `year` omitted: only
+        all-years picks (`data.year` is null). Ordered by `sort_order`; at the same `sort_order`
+        a year-specific pick comes before an all-years pick.
+
+        `thumbnailUrl` is an S3 URL signed for 24 hours for `video`, `book`, `paper`, `study` and
+        `formula` items; for `link` and `notice` items it is the stored thumbnail URL. `isSaved`
+        is always false.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: pre
+        - name: year
+          in: query
+          required: false
+          description: Exam year. When omitted only all-years picks are returned.
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+            example: 2026
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+            default: 4
+      responses:
+        '200':
+          description: Start here picks fetched successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/StartHereResponse'
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Start here picks fetched successfully
+                data:
+                  exam: NEET UG
+                  phase: pre
+                  year: 2026
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000061
+                    slug: neet-ug-information-bulletin
+                    section: official-exam-links
+                    type: link
+                    title: NEET UG information bulletin
+                    summary: Official bulletin from the exam authority.
+                    thumbnailUrl: null
+                    badges: [official]
+                    ctaUrl: https://example.com/bulletin
+                    isSaved: false
+                  - id: 00000000-0000-0000-0000-000000000051
+                    slug: electrostatics-quick-revision
+                    section: formula-quick-revision
+                    type: formula
+                    title: Electrostatics quick revision
+                    summary: null
+                    thumbnailUrl: https://example.com/signed/cover.jpg
+                    badges: [hm-verified]
+                    ctaUrl: null
+                    isSaved: false
+                errors: []
+        '400':
+          $ref: '#/components/responses/ValidationError'
   /v2/resources/sources:
     post:
       tags: [resources-hub]
@@ -3940,6 +4038,64 @@ components:
         updatedAt:
           type: string
           format: date-time
+    StartHereItem:
+      type: object
+      required: [id, slug, section, type, title, summary, thumbnailUrl, badges, ctaUrl, isSaved]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        section:
+          type: string
+          description: Resources Hub section the resource belongs to
+          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+        type:
+          type: string
+          enum: [video, book, paper, link, notice, study, formula]
+        title:
+          type: string
+        summary:
+          type: string
+          nullable: true
+        thumbnailUrl:
+          type: string
+          nullable: true
+          description: |
+            S3 URL signed for 24 hours for video, book, paper, study and formula items; stored
+            thumbnail URL for link and notice items.
+        badges:
+          type: array
+          items:
+            type: string
+        ctaUrl:
+          type: string
+          nullable: true
+          description: |
+            Source URL for official exam links, news updates and PYQ papers, invite URL for HM
+            communities, external URL for official reference books; null otherwise.
+        isSaved:
+          type: boolean
+          description: Always false
+    StartHereResponse:
+      type: object
+      required: [exam, phase, year, items]
+      properties:
+        exam:
+          type: string
+          enum: [NEET UG, NEET PG]
+        phase:
+          type: string
+          enum: [pre, post]
+        year:
+          type: integer
+          nullable: true
+          description: The requested year, or null when omitted
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StartHereItem'
     StudyResourceList:
       type: object
       required: [items, total, page, limit, filterCounts]
