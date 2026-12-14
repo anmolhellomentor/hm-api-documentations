@@ -2457,7 +2457,7 @@ paths:
   /v2/resources/saved:
     get:
       tags: [saved]
-      operationId: listSavedController
+      operationId: listSavedResourcesController
       summary: List the student's saved resources
       description: |
         Bearer token required (401 UNAUTHORIZED without one, 401 INVALID_TOKEN for a bad token).
@@ -2558,12 +2558,9 @@ paths:
           format: uuid
     put:
       tags: [saved]
-      operationId: savedSaveResourceController
+      operationId: saveHubResourceController
       summary: Save a resource
       description: |
-        Handler `saveResourceController` in `saved.controller.ts` (operationId prefixed because
-        the resources-hub `POST /v2/resources/{id}/save` handler has the same name).
-
         Bearer token required. Idempotent: saving again returns 200 and keeps the original
         `savedAt`, so the item does not move to the top of the list. 404 RESOURCE_NOT_FOUND when
         the resource does not exist, is inactive, or is not in `section`. 400 VALIDATION_ERROR
@@ -2605,7 +2602,7 @@ paths:
                 $ref: '#/components/schemas/ApiError'
     delete:
       tags: [saved]
-      operationId: unsaveResourceController
+      operationId: unsaveHubResourceController
       summary: Remove a resource from saved
       description: |
         Bearer token required. Idempotent: returns 200 with `isSaved: false` even when the
