@@ -2,6 +2,16 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-15 · post-exam counselling guides (worktree, uncommitted)
+### resource-service
+- Added `GET /v2/resources/counselling-guides`: query `exam`, `year`, `scope`
+  (`state` | `mcc` | `aaccc`), `states`, `sort`, `search`, `page`, `limit`; returns `{ year,
+  items, total, matchedCount, page, limit, scopeCounts, filterCounts: { states, years } }`.
+  Migration 0016_motionless_ben_parker (schema 900d19d1).
+- Added `GET /v2/resources/counselling-guides/{slug}` (optional auth): guide + description,
+  rights, accessibility, gated signed `pdfUrl`, up to 3 related (same scope).
+- Changed: none. Removed: none. Endpoint commit not made yet.
+
 ## 2026-12-15 · post-exam counselling notice types (b1fe25b7)
 ### resource-service
 - Changed `GET /v2/resources/news-updates`: `noticeTypes` accepts `round-schedule`,

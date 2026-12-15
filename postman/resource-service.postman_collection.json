@@ -793,6 +793,106 @@
       ]
     },
     {
+      "name": "Counselling guides",
+      "item": [
+        {
+          "name": "CG1 List counselling guides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/counselling-guides?year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "counselling-guides"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "disabled": false,
+                  "description": "cycle year; default latest with active guides"
+                },
+                {
+                  "key": "scope",
+                  "value": "state",
+                  "disabled": true,
+                  "description": "state | mcc | aaccc; omit for All"
+                },
+                {
+                  "key": "states",
+                  "value": "karnataka",
+                  "disabled": true,
+                  "description": "CSV of state keys"
+                },
+                {
+                  "key": "sort",
+                  "value": "relevance",
+                  "disabled": true,
+                  "description": "relevance | newest | a-z (default relevance)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars; title, summary, authority"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true,
+                  "description": ">=1, default 1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true,
+                  "description": "1-50, default 20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "CG2 Get counselling guide",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; plan guides return pdfUrl only when signed in"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/counselling-guides/sample-kea-2026-ug-guide",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "counselling-guides",
+                "sample-kea-2026-ug-guide"
+              ],
+              "query": []
+            }
+          }
+        }
+      ]
+    },
+    {
       "_postman_id": "c21e8692-798e-5052-ac16-eff201bf579b",
       "name": "News updates",
       "item": [
