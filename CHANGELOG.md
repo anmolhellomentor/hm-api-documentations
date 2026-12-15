@@ -2,6 +2,17 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-15 · post-exam counselling timeline (worktree, uncommitted)
+### resource-service
+- Added `GET /v2/resources/counselling-timeline`: query `exam`, `year`, `authority`, `states`,
+  `sort`, `search`, `activeLimit`; returns `{ year, active, finished, finishedCount,
+  matchedCount, total, authorityCounts, filterCounts: { states, years } }` with status computed
+  from server time (PRD 8.2). Migration 0014_big_susan_delgado (a5188785).
+- Added `GET /v2/resources/counselling-timeline/{slug}`: event + `details` + up to 4 related.
+- Changed `GET /v2/resources/official-exam-links`: optional query `authority` (key; `all` = no
+  filter) and new `authorityCounts` in the response. Defaults unchanged.
+- Removed: none. Endpoint commit not made yet.
+
 ## 2026-12-14 · post-exam phase (worktree, uncommitted)
 ### resource-service
 - Changed `GET /v2/resources/official-exam-links`, `GET /v2/resources/news-updates`,

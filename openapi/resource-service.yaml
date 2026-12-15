@@ -13,6 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
+    `/v2/resources/counselling-timeline`,
     `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/v2/resources/start-here`, `/v2/resources/saved`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
@@ -33,6 +34,8 @@ tags:
     description: Legacy v5 webinar routes ported from dev-aws-portfolio-backend (public, no auth)
   - name: official-exam-links
     description: Official exam links for the Resources Hub (public, no auth)
+  - name: counselling-timeline
+    description: Post-exam counselling deadlines with server-computed status (public, no auth)
   - name: news-updates
     description: News and updates notices for the Resources Hub (public, no auth)
   - name: hm-communities
@@ -122,6 +125,8 @@ paths:
         Public. Active official links for one exam, paginated. `filterCounts` per group ignore that
         group's own selection (status counts apply `years` but not `status`; year counts apply
         `status` but not `years`). `total` is the sum of the selected status counts.
+        `authorityCounts` (Important Portals tabs) apply every filter except `authority` and
+        skip rows without an `authority_key`.
         Mounted before the `/v2/resources` router, so it is not shadowed by it.
         Source: 029217fb.
       security: []
@@ -148,6 +153,15 @@ paths:
           schema:
             type: string
             maxLength: 100
+        - name: authority
+          in: query
+          required: false
+          description: Authority key (e.g. `mcc`, `aaccc`, `nmc`). `all` or omitted = no filter.
+          schema:
+            type: string
+            maxLength: 64
+            pattern: '^[a-z0-9]+(?:[-_][a-z0-9]+)*$'
+            example: mcc
         - name: status
           in: query
           required: false
@@ -252,6 +266,135 @@ paths:
                 errors:
                   - field: null
                     message: Official exam link not found
+  /v2/resources/counselling-timeline:
+    get:
+      tags: [counselling-timeline]
+      operationId: listCounsellingTimelineController
+      summary: List the counselling timeline
+      description: |
+        Public. Counselling events for one exam cycle. `status` is computed per request from the
+        server clock (PRD 8.2): cancelled -> `cancelled`; missing start or end -> `unverified`;
+        tentative -> `tentative`; before start -> `upcoming`; inside the window -> `closing-soon`
+        when the end is within 48 h, else `open`; after the end -> `closed`.
+        `active` = every non-finished event (capped by `activeLimit`); `finished` = all `closed`
+        and `cancelled` events. Sort `relevance` = status priority (closing-soon, open, upcoming,
+        tentative, unverified, closed, cancelled), then `startsAt` asc (nulls last).
+        Counts ignore their own group: `authorityCounts` ignore `authority`, `filterCounts.states`
+        ignore `states`, `filterCounts.years` ignore `year`. `total` = sum of `authorityCounts`
+        (the "All Authorities" tab); `matchedCount` = events matching every filter.
+        Central / All India rows have no state and are grouped as state `central`.
+        With no active rows at all, `year` is null and every list is empty.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: year
+          in: query
+          required: false
+          description: Cycle year. Default = latest cycle year with active rows.
+          schema:
+            type: integer
+            minimum: 2000
+            maximum: 2100
+            example: 2026
+        - name: authority
+          in: query
+          required: false
+          description: Authority key. `all` or omitted = every authority.
+          schema:
+            type: string
+            maxLength: 64
+            pattern: '^[a-z0-9]+(?:[-_][a-z0-9]+)*$'
+            example: mcc
+        - name: states
+          in: query
+          required: false
+          description: CSV of state keys (`central` = All India rows), up to 40
+          schema:
+            type: string
+            example: central,karnataka
+        - name: sort
+          in: query
+          required: false
+          description: '`relevance` (see above), `newest` = startsAt desc, `a-z` = title'
+          schema:
+            type: string
+            enum: [relevance, newest, a-z]
+            default: relevance
+        - name: search
+          in: query
+          required: false
+          description: Case-insensitive match on title, activity, authority name/short, round
+          schema:
+            type: string
+            maxLength: 100
+        - name: activeLimit
+          in: query
+          required: false
+          description: Max `active` rows (hub preview uses 2)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 50
+      responses:
+        '200':
+          description: Counselling timeline retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CounsellingTimeline'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/counselling-timeline/{slug}:
+    get:
+      tags: [counselling-timeline]
+      operationId: getCounsellingEventController
+      summary: Get a counselling event
+      description: |
+        Public. One active event (with `details` and `cycleYear`) for the Details drawer, plus up
+        to 4 related events (same exam, cycle year and authority; relevance order).
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 160
+            pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+            example: sample-mcc-2026-r1-choice-filling
+      responses:
+        '200':
+          description: Counselling event retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CounsellingEventDetail'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          description: COUNSELLING_EVENT_NOT_FOUND (no active event with this slug)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
   /v2/resources/news-updates:
     get:
       tags: [news-updates]
@@ -3085,9 +3228,163 @@ components:
           nullable: true
           description: ISO 8601 UTC, second precision
           example: '2026-12-01T10:00:00Z'
+    AuthorityCount:
+      type: object
+      required: [key, short, name, count]
+      properties:
+        key:
+          type: string
+          example: mcc
+        short:
+          type: string
+          example: MCC
+        name:
+          type: string
+          example: Medical Counselling Committee
+        count:
+          type: integer
+    CounsellingEvent:
+      type: object
+      required: [id, slug, authorityKey, authorityName, authorityShort, roundLabel, activity, title,
+        courseLabel, quota, stateKey, stateLabel, startsAt, endsAt, datePrecision, status,
+        isTentative, officialScheduleUrl, noticeUrl, lastVerifiedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        authorityKey:
+          type: string
+        authorityName:
+          type: string
+        authorityShort:
+          type: string
+        roundLabel:
+          type: string
+          example: Round 1
+        activity:
+          type: string
+          example: Choice filling and locking
+        title:
+          type: string
+        courseLabel:
+          type: string
+          example: MBBS / BDS
+        quota:
+          type: string
+          example: All India Quota
+        stateKey:
+          type: string
+          nullable: true
+          description: null = central / All India
+        stateLabel:
+          type: string
+          nullable: true
+        startsAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: ISO UTC; render in IST
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+        datePrecision:
+          type: string
+          enum: [datetime, date]
+          description: '`date` = show the day only, never a time'
+        status:
+          type: string
+          enum: [closing-soon, open, upcoming, tentative, unverified, closed, cancelled]
+        isTentative:
+          type: boolean
+        officialScheduleUrl:
+          type: string
+        noticeUrl:
+          type: string
+          nullable: true
+        lastVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+    CounsellingTimeline:
+      type: object
+      required: [year, active, finished, finishedCount, matchedCount, total, authorityCounts,
+        filterCounts]
+      properties:
+        year:
+          type: integer
+          nullable: true
+        active:
+          type: array
+          items:
+            $ref: '#/components/schemas/CounsellingEvent'
+        finished:
+          type: array
+          items:
+            $ref: '#/components/schemas/CounsellingEvent'
+        finishedCount:
+          type: integer
+        matchedCount:
+          type: integer
+        total:
+          type: integer
+        authorityCounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthorityCount'
+        filterCounts:
+          type: object
+          required: [states, years]
+          properties:
+            states:
+              type: array
+              items:
+                type: object
+                required: [value, label, count]
+                properties:
+                  value:
+                    type: string
+                    example: central
+                  label:
+                    type: string
+                    example: All India
+                  count:
+                    type: integer
+            years:
+              type: array
+              items:
+                type: object
+                required: [value, count]
+                properties:
+                  value:
+                    type: integer
+                  count:
+                    type: integer
+    CounsellingEventDetail:
+      type: object
+      required: [event, related]
+      properties:
+        event:
+          allOf:
+            - $ref: '#/components/schemas/CounsellingEvent'
+            - type: object
+              required: [details, cycleYear]
+              properties:
+                details:
+                  type: string
+                  nullable: true
+                cycleYear:
+                  type: integer
+        related:
+          type: array
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/CounsellingEvent'
     OfficialExamLinkList:
       type: object
-      required: [items, total, page, limit, filterCounts]
+      required: [items, total, page, limit, authorityCounts, filterCounts]
       properties:
         items:
           type: array
@@ -3099,6 +3396,11 @@ components:
           type: integer
         limit:
           type: integer
+        authorityCounts:
+          type: array
+          description: Per-authority counts ignoring the `authority` filter, largest first
+          items:
+            $ref: '#/components/schemas/AuthorityCount'
         filterCounts:
           type: object
           required: [status, years]

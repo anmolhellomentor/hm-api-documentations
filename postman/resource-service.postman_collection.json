@@ -505,6 +505,12 @@
                   "description": "<=100 chars; title, description or authority"
                 },
                 {
+                  "key": "authority",
+                  "value": "all",
+                  "disabled": true,
+                  "description": "authority key (mcc, aaccc, nmc) or all"
+                },
+                {
                   "key": "status",
                   "value": "current",
                   "description": "CSV: current,historical"
@@ -696,6 +702,93 @@
               "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"OFFICIAL_EXAM_LINK_NOT_FOUND\",\n  \"message\": \"Official exam link not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Official exam link not found\"\n    }\n  ]\n}"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Counselling timeline",
+      "item": [
+        {
+          "name": "CT1 List counselling timeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/counselling-timeline?year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "counselling-timeline"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "disabled": false,
+                  "description": "cycle year; default latest with active rows"
+                },
+                {
+                  "key": "authority",
+                  "value": "all",
+                  "disabled": true,
+                  "description": "authority key or all"
+                },
+                {
+                  "key": "states",
+                  "value": "central",
+                  "disabled": true,
+                  "description": "CSV of state keys; central = All India"
+                },
+                {
+                  "key": "sort",
+                  "value": "relevance",
+                  "disabled": true,
+                  "description": "relevance | newest | a-z (default relevance)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "<=100 chars; title, activity, authority, round"
+                },
+                {
+                  "key": "activeLimit",
+                  "value": "2",
+                  "disabled": true,
+                  "description": "1-50, default 50 (hub preview: 2)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "CT2 Get counselling event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/counselling-timeline/sample-mcc-2026-r1-choice-filling",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "counselling-timeline",
+                "sample-mcc-2026-r1-choice-filling"
+              ],
+              "query": []
+            }
+          }
         }
       ]
     },
