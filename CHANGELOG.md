@@ -2,6 +2,14 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-15 · post-exam counselling notice types (b1fe25b7)
+### resource-service
+- Changed `GET /v2/resources/news-updates`: `noticeTypes` accepts `round-schedule`,
+  `seat-matrix`, `allotment-result`; item `noticeType` and `filterCounts.noticeTypes` include
+  them. Migration 0015_serious_king_cobra (b1fe25b7 feat: post-exam resource-service accept
+  counselling notice types in news updates).
+- Added: none. Removed: none.
+
 ## 2026-12-15 · post-exam counselling timeline (worktree, uncommitted)
 ### resource-service
 - Added `GET /v2/resources/counselling-timeline`: query `exam`, `year`, `authority`, `states`,

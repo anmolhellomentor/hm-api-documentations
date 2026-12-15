@@ -834,7 +834,7 @@
                 {
                   "key": "noticeTypes",
                   "value": "results,policy",
-                  "description": "CSV: answer-key,fraud-advisory,policy,results"
+                  "description": "CSV: answer-key,fraud-advisory,policy,results,round-schedule,seat-matrix,allotment-result"
                 },
                 {
                   "key": "sources",
@@ -875,7 +875,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. Active news notices for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now. Timestamps are ISO 8601 UTC."
+            "description": "Public. Active news notices for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now. Timestamps are ISO 8601 UTC. Post-exam notice types: round-schedule, seat-matrix, allotment-result (use phase=post); filterCounts.noticeTypes includes all 7 keys."
           },
           "response": [
             {
@@ -909,7 +909,7 @@
                     {
                       "key": "noticeTypes",
                       "value": "results,policy",
-                      "description": "CSV: answer-key,fraud-advisory,policy,results"
+                      "description": "CSV: answer-key,fraud-advisory,policy,results,round-schedule,seat-matrix,allotment-result"
                     },
                     {
                       "key": "sources",

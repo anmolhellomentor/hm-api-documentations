@@ -433,7 +433,10 @@ paths:
         - name: noticeTypes
           in: query
           required: false
-          description: CSV of `answer-key`, `fraud-advisory`, `policy`, `results`. Empty means all.
+          description: >-
+            CSV of `answer-key`, `fraud-advisory`, `policy`, `results`, `round-schedule`,
+            `seat-matrix`, `allotment-result` (the last three are Post-exam counselling notices).
+            Empty means all.
           schema:
             type: string
             example: results,policy
@@ -3486,7 +3489,8 @@ components:
           description: Always false for now (saving is not wired for news updates)
         noticeType:
           type: string
-          enum: [answer-key, fraud-advisory, policy, results]
+          enum:
+            [answer-key, fraud-advisory, policy, results, round-schedule, seat-matrix, allotment-result]
         source:
           type: string
           enum: [hello-mentor, official]
@@ -3551,7 +3555,8 @@ components:
           properties:
             noticeTypes:
               type: object
-              required: [answer-key, fraud-advisory, policy, results]
+              required:
+                [answer-key, fraud-advisory, policy, results, round-schedule, seat-matrix, allotment-result]
               properties:
                 answer-key:
                   type: integer
@@ -3560,6 +3565,12 @@ components:
                 policy:
                   type: integer
                 results:
+                  type: integer
+                round-schedule:
+                  type: integer
+                seat-matrix:
+                  type: integer
+                allotment-result:
                   type: integer
             sources:
               type: object
