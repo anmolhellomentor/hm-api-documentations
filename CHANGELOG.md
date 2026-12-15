@@ -2,6 +2,13 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-15 · post-exam advisories (41f70b79..60cdc7f3, worktree)
+### resource-service
+- Added `GET /v2/resources/advisories` (public): query `exam`, `phase` (`pre` | `post`,
+  default `post`); returns the single best live `Advisory` or `data: null` (200, no 404);
+  400 `VALIDATION_ERROR` on bad params. Schemas `Advisory`, `AdvisorySeverity`; Postman folder
+  "Advisories" (AD1-AD3, with tests). Migration 0018 (99fb7094, schema 41f70b79).
+
 ## 2026-12-15 · post-exam medical guidebook (worktree, uncommitted)
 ### resource-service
 - Added `GET /v2/resources/medical-guidebook` (optional auth): query `exam`; current edition

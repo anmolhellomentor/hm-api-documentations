@@ -958,6 +958,294 @@
       ]
     },
     {
+      "name": "Advisories",
+      "description": "Post-exam advisory strip. GET /v2/resources/advisories returns the single best live advisory or data: null (no 404). Public, no auth. Implements hm-docs/resource-service/advisories-api-contract.md (15 Dec 2026).",
+      "item": [
+        {
+          "_postman_id": "3ae886aa-4376-5b98-851e-ef647f51e381",
+          "name": "AD1 Get active advisory (post)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/advisories?phase=post",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "advisories"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "phase",
+                  "value": "post",
+                  "description": "pre | post (default post)"
+                }
+              ]
+            },
+            "description": "Returns the best live advisory for the exam and phase (highest priority, then newest reviewedAt, then newest createdAt)."
+          },
+          "auth": {
+            "type": "noauth"
+          },
+          "response": [
+            {
+              "name": "200 advisory found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/advisories?phase=post",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "advisories"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "post",
+                      "description": "pre | post (default post)"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Advisory retrieved successfully\",\n  \"data\": {\n    \"slug\": \"fake-counselling-notice-whatsapp-2026\",\n    \"title\": \"Advisory: fake counselling notice circulating on WhatsApp.\",\n    \"body\": \"A forged “special round” notice is being shared. It does not appear on MCC or any state authority website.\",\n    \"severity\": \"critical\",\n    \"reviewedBy\": \"HM editors\",\n    \"reviewedAt\": \"2026-11-13T04:30:00Z\",\n    \"expiresAt\": \"2026-12-31T18:29:59Z\",\n    \"newsSlug\": \"advisory-fake-counselling-notice-whatsapp\",\n    \"readUrl\": \"https://mcc.nic.in/ug-medical-counselling/\",\n    \"factCheckRefs\": [\n      \"https://mcc.nic.in/ug-medical-counselling/\",\n      \"MCC public notice dated 11 Nov 2026\"\n    ]\n  },\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 (endpoint implemented)', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('envelope success', () => pm.expect(body.success).to.eql(true));",
+                  "pm.test('data is an advisory or null', () => pm.expect(body.data === null || typeof body.data === 'object').to.be.true);",
+                  "if (body.data) {",
+                  "  pm.test('advisory shape', () => {",
+                  "    pm.expect(body.data).to.include.keys('slug','title','body','severity','reviewedBy','reviewedAt','expiresAt','newsSlug','readUrl','factCheckRefs');",
+                  "    pm.expect(['critical','warning','info']).to.include(body.data.severity);",
+                  "    pm.expect(body.data.factCheckRefs.length).to.be.at.least(1);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "_postman_id": "f5cb154f-10f0-55a0-8c8f-0d408d3bef44",
+          "name": "AD2 Pre phase → null",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/advisories?phase=pre",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "advisories"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "phase",
+                  "value": "pre",
+                  "description": "pre | post (default post)"
+                }
+              ]
+            },
+            "description": "No live advisory for the phase: 200 with data null."
+          },
+          "auth": {
+            "type": "noauth"
+          },
+          "response": [
+            {
+              "name": "200 nothing live",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/advisories?phase=pre",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "advisories"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default post)"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"No active advisory\",\n  \"data\": null,\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 (endpoint implemented)', () => pm.response.to.have.status(200));",
+                  "pm.test('pre phase returns null', () => pm.expect(pm.response.json().data).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "_postman_id": "dc143f73-70ab-5040-90f9-032c903349d3",
+          "name": "AD3 Bad phase → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/advisories?phase=bad",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "advisories"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                },
+                {
+                  "key": "phase",
+                  "value": "bad",
+                  "description": "pre | post (default post)"
+                }
+              ]
+            },
+            "description": "Invalid phase fails validation."
+          },
+          "auth": {
+            "type": "noauth"
+          },
+          "response": [
+            {
+              "name": "400 bad parameter",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/advisories?phase=bad",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "advisories"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "bad",
+                      "description": "pre | post (default post)"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"phase\",\n      \"message\": \"phase must be pre or post\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400 on bad phase', () => pm.response.to.have.status(400));",
+                  "pm.test('error envelope', () => pm.expect(pm.response.json().success).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "_postman_id": "c21e8692-798e-5052-ac16-eff201bf579b",
       "name": "News updates",
       "item": [

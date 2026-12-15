@@ -40,6 +40,8 @@ tags:
     description: Post-exam State & Central counselling e-guides (list public; detail takes optional auth)
   - name: medical-guidebook
     description: Post-exam HM Medical Guidebook (current edition takes optional auth; editions public)
+  - name: advisories
+    description: Post-exam advisory strip (public, no auth)
   - name: news-updates
     description: News and updates notices for the Resources Hub (public, no auth)
   - name: hm-communities
@@ -600,6 +602,62 @@ paths:
                         $ref: '#/components/schemas/GuidebookEditions'
         '400':
           $ref: '#/components/responses/ValidationError'
+  /v2/resources/advisories:
+    get:
+      tags: [advisories]
+      operationId: getAdvisoryController
+      summary: Get the active advisory
+      description: |
+        Implements `hm-docs/resource-service/advisories-api-contract.md` (15 Dec 2026).
+        Public. Returns the single best live advisory for `exam` and `phase`, or `data: null`
+        (status 200, no 404). Live = active, not retracted, started and not expired. Best =
+        highest priority, then newest `reviewedAt` (nulls last), then newest `createdAt`.
+        v1 returns only `audience = all` advisories. Unknown parameters are ignored.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+        - name: phase
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pre, post]
+            default: post
+      responses:
+        '200':
+          description: Advisory retrieved successfully (or "No active advisory" with data null)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        allOf:
+                          - $ref: '#/components/schemas/Advisory'
+                        type: object
+                        nullable: true
+              examples:
+                found:
+                  summary: Advisory found
+                  value: {"success": true, "code": 200, "status": "OK", "message": "Advisory retrieved successfully", "data": {"slug": "fake-counselling-notice-whatsapp-2026", "title": "Advisory: fake counselling notice circulating on WhatsApp.", "body": "A forged “special round” notice is being shared. It does not appear on MCC or any state authority website.", "severity": "critical", "reviewedBy": "HM editors", "reviewedAt": "2026-11-13T04:30:00Z", "expiresAt": "2026-12-31T18:29:59Z", "newsSlug": "advisory-fake-counselling-notice-whatsapp", "readUrl": "https://mcc.nic.in/ug-medical-counselling/", "factCheckRefs": ["https://mcc.nic.in/ug-medical-counselling/", "MCC public notice dated 11 Nov 2026"]}, "errors": []}
+                none:
+                  summary: Nothing live
+                  value: {"success": true, "code": 200, "status": "OK", "message": "No active advisory", "data": null, "errors": []}
+        '400':
+          description: Validation failed (e.g. phase must be pre or post)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example: {"success": false, "code": 400, "status": "VALIDATION_ERROR", "message": "Validation Error", "data": null, "errors": [{"field": "phase", "message": "phase must be pre or post"}]}
   /v2/resources/news-updates:
     get:
       tags: [news-updates]
@@ -3712,6 +3770,26 @@ components:
       required: [editions]
       properties:
         editions: { type: array, items: { $ref: '#/components/schemas/GuidebookEditionSummary' } }
+    AdvisorySeverity:
+      type: string
+      enum: [critical, warning, info]
+      description: 'critical = danger (red), warning = amber, info = blue'
+    Advisory:
+      type: object
+      description: Single advisory for the post-exam strip.
+      required: [slug, title, body, severity, reviewedBy, reviewedAt, expiresAt, newsSlug, readUrl,
+        factCheckRefs]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        body: { type: string }
+        severity: { $ref: '#/components/schemas/AdvisorySeverity' }
+        reviewedBy: { type: string, nullable: true }
+        reviewedAt: { type: string, format: date-time, nullable: true, description: ISO 8601 UTC }
+        expiresAt: { type: string, format: date-time, nullable: true, description: ISO 8601 UTC }
+        newsSlug: { type: string, nullable: true, description: Opens the News drawer when set }
+        readUrl: { type: string, nullable: true, description: Opened in a new tab when newsSlug is null }
+        factCheckRefs: { type: array, minItems: 1, items: { type: string } }
     CounsellingEventDetail:
       type: object
       required: [event, related]
