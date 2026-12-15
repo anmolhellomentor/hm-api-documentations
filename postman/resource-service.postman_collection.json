@@ -893,6 +893,71 @@
       ]
     },
     {
+      "name": "Medical guidebook",
+      "item": [
+        {
+          "name": "MG1 Get current medical guidebook",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; plan edition returns the full PDF (readScope full) only when signed in"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/medical-guidebook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "medical-guidebook"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "MG2 List medical guidebook editions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/medical-guidebook/editions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "medical-guidebook",
+                "editions"
+              ],
+              "query": [
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "disabled": true,
+                  "description": "NEET UG | NEET PG (default NEET UG)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "_postman_id": "c21e8692-798e-5052-ac16-eff201bf579b",
       "name": "News updates",
       "item": [

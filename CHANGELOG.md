@@ -2,6 +2,16 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-15 · post-exam medical guidebook (worktree, uncommitted)
+### resource-service
+- Added `GET /v2/resources/medical-guidebook` (optional auth): query `exam`; current edition
+  with chapters, `freeChapterNumbers`, signed `readUrl` + `readScope` (`full` | `preview` |
+  `none`), `editionCount`; `data: null` when no current edition. Migration 0017 (37a184b0,
+  schema 14003281).
+- Added `GET /v2/resources/medical-guidebook/editions`: query `exam`; `{ editions }` newest
+  `publishedAt` first, with `changeNotes` and `isCurrent`.
+- Changed: none. Removed: none. Endpoint commit not made yet.
+
 ## 2026-12-15 · post-exam counselling guides (worktree, uncommitted)
 ### resource-service
 - Added `GET /v2/resources/counselling-guides`: query `exam`, `year`, `scope`

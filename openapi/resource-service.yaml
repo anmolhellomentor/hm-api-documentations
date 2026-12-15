@@ -13,7 +13,7 @@ info:
     shapes come from the Resources Hub backend plan, so they may change.
 
     Service mounts: `/v2/resources`, `/v2/resources/official-exam-links`,
-    `/v2/resources/counselling-timeline`, `/v2/resources/counselling-guides`,
+    `/v2/resources/counselling-timeline`, `/v2/resources/counselling-guides`, `/v2/resources/medical-guidebook`,
     `/v2/resources/news-updates`, `/v2/resources/hm-communities`, `/v2/resources/learning-library`, `/v2/resources/reference-books`, `/v2/resources/pyq-papers`, `/v2/resources/study-resources`, `/v2/resources/formula-quick-revision`, `/v2/resources/start-here`, `/v2/resources/saved`, `/api/v5/webinar/upcomingwebinars`. Through the gateway the prefix is `/resource-service`
     (e.g. `/resource-service/v2/resources`), so set `baseUrl` to the gateway URL ending in
     `/resource-service`.
@@ -38,6 +38,8 @@ tags:
     description: Post-exam counselling deadlines with server-computed status (public, no auth)
   - name: counselling-guides
     description: Post-exam State & Central counselling e-guides (list public; detail takes optional auth)
+  - name: medical-guidebook
+    description: Post-exam HM Medical Guidebook (current edition takes optional auth; editions public)
   - name: news-updates
     description: News and updates notices for the Resources Hub (public, no auth)
   - name: hm-communities
@@ -530,6 +532,74 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+  /v2/resources/medical-guidebook:
+    get:
+      tags: [medical-guidebook]
+      operationId: getCurrentGuidebookController
+      summary: Get the current HM Medical Guidebook edition
+      description: |
+        Optional auth. The active edition with `is_current = true` for the exam, with chapters
+        (ordered by number). `data` is null when there is no current edition (no 404).
+        `readUrl` is signed for 1 hour: the full PDF when the edition has one and is `free`, or
+        `plan` with a signed-in viewer (paid-plan check not wired yet, same as learning-library);
+        else the preview PDF; else null. `readScope` says which (`full` | `preview` | `none`).
+        `editionCount` counts all active editions for the exam.
+      security:
+        - {}
+        - bearerAuth: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+      responses:
+        '200':
+          description: Medical guidebook retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        allOf:
+                          - $ref: '#/components/schemas/MedicalGuidebook'
+                        nullable: true
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /v2/resources/medical-guidebook/editions:
+    get:
+      tags: [medical-guidebook]
+      operationId: listGuidebookEditionsController
+      summary: List HM Medical Guidebook editions
+      description: Public. All active editions for the exam, newest `publishedAt` first.
+      security: []
+      parameters:
+        - name: exam
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [NEET UG, NEET PG]
+            default: NEET UG
+      responses:
+        '200':
+          description: Medical guidebook editions retrieved successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/GuidebookEditions'
+        '400':
+          $ref: '#/components/responses/ValidationError'
   /v2/resources/news-updates:
     get:
       tags: [news-updates]
@@ -3586,6 +3656,62 @@ components:
           type: array
           maxItems: 3
           items: { $ref: '#/components/schemas/CounsellingGuide' }
+    GuidebookChapter:
+      type: object
+      required: [number, title, startPage, isFreePreview]
+      properties:
+        number: { type: integer }
+        title: { type: string }
+        startPage: { type: integer, nullable: true }
+        isFreePreview: { type: boolean }
+    MedicalGuidebook:
+      type: object
+      required: [slug, title, summary, description, editionLabel, version, cycleYear, pageCount,
+        coverUrl, access, language, rights, accessibility, sourceLabel, isVerified, lastVerifiedAt,
+        reviewedAt, publishedAt, chapters, freeChapterNumbers, readUrl, readScope, editionCount]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        editionLabel: { type: string, example: 2026 edition }
+        version: { type: string, example: '1.3' }
+        cycleYear: { type: integer }
+        pageCount: { type: integer, nullable: true }
+        coverUrl: { type: string, nullable: true, description: Signed S3 URL (24 h) }
+        access: { type: string, enum: [free, plan] }
+        language: { type: string }
+        rights: { type: string, nullable: true }
+        accessibility: { type: string, nullable: true }
+        sourceLabel: { type: string, nullable: true }
+        isVerified: { type: boolean }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        chapters: { type: array, items: { $ref: '#/components/schemas/GuidebookChapter' } }
+        freeChapterNumbers: { type: array, items: { type: integer } }
+        readUrl: { type: string, nullable: true, description: Signed S3 URL (1 h) }
+        readScope: { type: string, enum: [full, preview, none] }
+        editionCount: { type: integer }
+    GuidebookEditionSummary:
+      type: object
+      required: [slug, editionLabel, version, cycleYear, pageCount, publishedAt, reviewedAt,
+        changeNotes, isCurrent]
+      properties:
+        slug: { type: string }
+        editionLabel: { type: string }
+        version: { type: string }
+        cycleYear: { type: integer }
+        pageCount: { type: integer, nullable: true }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+        changeNotes: { type: string, nullable: true }
+        isCurrent: { type: boolean }
+    GuidebookEditions:
+      type: object
+      required: [editions]
+      properties:
+        editions: { type: array, items: { $ref: '#/components/schemas/GuidebookEditionSummary' } }
     CounsellingEventDetail:
       type: object
       required: [event, related]
