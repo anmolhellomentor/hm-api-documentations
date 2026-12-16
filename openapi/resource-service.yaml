@@ -2911,7 +2911,7 @@ paths:
           description: Only items from this section
           schema:
             type: string
-            enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+            enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook]
         - name: page
           in: query
           required: false
@@ -2969,6 +2969,9 @@ paths:
                     study-resources: 0
                     formula-quick-revision: 1
                     hm-communities: 0
+                    counselling-timeline: 0
+                    counselling-guides: 0
+                    medical-guidebook: 0
                 errors: []
         '400':
           $ref: '#/components/responses/ValidationError'
@@ -2982,7 +2985,7 @@ paths:
         description: Section collection the resource belongs to
         schema:
           type: string
-          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook]
       - name: resourceId
         in: path
         required: true
@@ -3513,8 +3516,9 @@ components:
       type: object
       required: [id, slug, authorityKey, authorityName, authorityShort, roundLabel, activity, title,
         courseLabel, quota, stateKey, stateLabel, startsAt, endsAt, datePrecision, status,
-        isTentative, officialScheduleUrl, noticeUrl, lastVerifiedAt]
+        isTentative, officialScheduleUrl, noticeUrl, lastVerifiedAt, isSaved]
       properties:
+        isSaved: { type: boolean, description: True when the caller (optional Bearer token) saved it }
         id:
           type: string
           format: uuid
@@ -3630,10 +3634,12 @@ components:
                     type: integer
     CounsellingGuide:
       type: object
-      required: [slug, scope, authorityKey, authorityShort, authorityName, stateKey, title, summary,
+      required: [id, isSaved, slug, scope, authorityKey, authorityShort, authorityName, stateKey, title, summary,
         editionLabel, cycleYear, courseLabel, pageCount, coverUrl, hasPdf, videoSlug, officialUrl,
         isVerified, lastVerifiedAt, reviewedAt, access]
       properties:
+        id: { type: string, format: uuid, description: resourceId for PUT/DELETE /v2/resources/saved }
+        isSaved: { type: boolean, description: True when the caller (optional Bearer token) saved it }
         slug: { type: string }
         scope: { type: string, enum: [state, mcc, aaccc] }
         authorityKey: { type: string }
@@ -3724,10 +3730,12 @@ components:
         isFreePreview: { type: boolean }
     MedicalGuidebook:
       type: object
-      required: [slug, title, summary, description, editionLabel, version, cycleYear, pageCount,
+      required: [id, isSaved, slug, title, summary, description, editionLabel, version, cycleYear, pageCount,
         coverUrl, access, language, rights, accessibility, sourceLabel, isVerified, lastVerifiedAt,
         reviewedAt, publishedAt, chapters, freeChapterNumbers, readUrl, readScope, editionCount]
       properties:
+        id: { type: string, format: uuid, description: resourceId for PUT/DELETE /v2/resources/saved }
+        isSaved: { type: boolean, description: True when the caller (optional Bearer token) saved it }
         slug: { type: string }
         title: { type: string }
         summary: { type: string, nullable: true }
@@ -3753,9 +3761,11 @@ components:
         editionCount: { type: integer }
     GuidebookEditionSummary:
       type: object
-      required: [slug, editionLabel, version, cycleYear, pageCount, publishedAt, reviewedAt,
+      required: [id, isSaved, slug, editionLabel, version, cycleYear, pageCount, publishedAt, reviewedAt,
         changeNotes, isCurrent]
       properties:
+        id: { type: string, format: uuid, description: resourceId for PUT/DELETE /v2/resources/saved }
+        isSaved: { type: boolean, description: True when the caller (optional Bearer token) saved it }
         slug: { type: string }
         editionLabel: { type: string }
         version: { type: string }
@@ -4985,10 +4995,10 @@ components:
         section:
           type: string
           description: Resources Hub section the resource belongs to
-          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook]
         type:
           type: string
-          enum: [video, book, paper, link, notice, study, formula]
+          enum: [video, book, paper, link, notice, study, formula, deadline, guide, guidebook]
         title:
           type: string
         summary:
@@ -5043,7 +5053,7 @@ components:
         sectionCounts:
           type: object
           description: Visible saves per section; all eight keys, ignores the section filter
-          required: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+          required: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook]
           properties:
             official-exam-links:
               type: integer
@@ -5067,7 +5077,7 @@ components:
       properties:
         section:
           type: string
-          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities]
+          enum: [official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook]
         resourceId:
           type: string
           format: uuid

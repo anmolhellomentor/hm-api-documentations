@@ -2,6 +2,19 @@
 
 Each entry cites the HelloMentor/hm commit that changed the API.
 
+## 2026-12-16 · post-exam saved keys + isSaved (worktree, uncommitted)
+### resource-service
+- Changed `GET/PUT/DELETE /v2/resources/saved`: `section` also accepts `counselling-timeline`,
+  `counselling-guides`, `medical-guidebook`; `sectionCounts` has those 3 keys; `HubCard.type`
+  adds `deadline`, `guide`, `guidebook`. Needs the `resource_collection_key` enum migration.
+- Changed every section list/detail GET (official-exam-links, news-updates, hm-communities,
+  learning-library, reference-books, pyq-papers, study-resources, formula-quick-revision,
+  counselling-timeline, counselling-guides, medical-guidebook incl. `/editions`): optional
+  Bearer token; `isSaved` is now real (false when anonymous). A bad token now returns 401
+  `INVALID_TOKEN` on routes that were fully public.
+- Added `id` + `isSaved` to `CounsellingGuide`, `MedicalGuidebook`, `GuidebookEditionSummary`;
+  `isSaved` to `CounsellingEvent`.
+
 ## 2026-12-15 · post-exam advisories (41f70b79..60cdc7f3, worktree)
 ### resource-service
 - Added `GET /v2/resources/advisories` (public): query `exam`, `phase` (`pre` | `post`,
