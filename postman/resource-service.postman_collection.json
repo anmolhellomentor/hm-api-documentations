@@ -474,7 +474,14 @@
           "name": "E1 List official exam links",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/official-exam-links?status=current&years=2027&sort=newest",
               "host": [
@@ -542,7 +549,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. Active official exam links for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Active official exam links for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now."
           },
           "response": [
             {
@@ -614,6 +621,95 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Official exam links retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000000\",\n        \"slug\": \"neet-ug-2027-information-bulletin\",\n        \"type\": \"link\",\n        \"title\": \"NEET UG 2027 Information Bulletin\",\n        \"summary\": \"Official bulletin with eligibility, dates and syllabus.\",\n        \"description\": \"Information bulletin published by the exam authority.\",\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"Official\"\n        ],\n        \"ctaUrl\": \"https://example.com/neet-ug-2027-bulletin.pdf\",\n        \"isSaved\": false,\n        \"authority\": \"National Testing Agency\",\n        \"authorityShort\": \"NTA\",\n        \"sourceDomain\": \"example.com\",\n        \"status\": \"available\",\n        \"period\": \"current\",\n        \"yearBadge\": 2027,\n        \"examYears\": [\n          2027\n        ],\n        \"language\": \"English\",\n        \"rights\": \"Official public document\",\n        \"publishedAt\": \"2026-11-20\",\n        \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"status\": {\n        \"current\": 1,\n        \"historical\": 0\n      },\n      \"years\": {\n        \"2026\": 2,\n        \"2027\": 1\n      }\n    }\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/official-exam-links?status=current&years=2027&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "official-exam-links"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "disabled": true,
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description or authority"
+                    },
+                    {
+                      "key": "authority",
+                      "value": "all",
+                      "disabled": true,
+                      "description": "authority key (mcc, aaccc, nmc) or all"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "description": "CSV: current,historical"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2027",
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -622,7 +718,14 @@
           "name": "E2 Get official exam link",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/official-exam-links/neet-ug-2027-registration",
               "host": [
@@ -638,7 +741,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. One active official exam link by slug (1-160 chars, lowercase kebab-case) plus up to 3 related links (same exam, active, same period first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 OFFICIAL_EXAM_LINK_NOT_FOUND for unknown or inactive slugs."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. One active official exam link by slug (1-160 chars, lowercase kebab-case) plus up to 3 related links (same exam, active, same period first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 OFFICIAL_EXAM_LINK_NOT_FOUND for unknown or inactive slugs."
           },
           "response": [
             {
@@ -712,7 +815,14 @@
           "name": "CT1 List counselling timeline",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/counselling-timeline?year=2026",
               "host": [
@@ -767,14 +877,107 @@
                   "description": "1-50, default 50 (hub preview: 2)"
                 }
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN."
+          },
+          "response": [
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/counselling-timeline?year=2026",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "counselling-timeline"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "year",
+                      "value": "2026",
+                      "disabled": false,
+                      "description": "cycle year; default latest with active rows"
+                    },
+                    {
+                      "key": "authority",
+                      "value": "all",
+                      "disabled": true,
+                      "description": "authority key or all"
+                    },
+                    {
+                      "key": "states",
+                      "value": "central",
+                      "disabled": true,
+                      "description": "CSV of state keys; central = All India"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "relevance",
+                      "disabled": true,
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, activity, authority, round"
+                    },
+                    {
+                      "key": "activeLimit",
+                      "value": "2",
+                      "disabled": true,
+                      "description": "1-50, default 50 (hub preview: 2)"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
-          }
+          ]
         },
         {
           "name": "CT2 Get counselling event",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/counselling-timeline/sample-mcc-2026-r1-choice-filling",
               "host": [
@@ -787,7 +990,11 @@
                 "sample-mcc-2026-r1-choice-filling"
               ],
               "query": []
-            }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN."
           }
         }
       ]
@@ -799,7 +1006,14 @@
           "name": "CG1 List counselling guides",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/counselling-guides?year=2026",
               "host": [
@@ -860,8 +1074,100 @@
                   "description": "1-50, default 20"
                 }
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN."
+          },
+          "response": [
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/counselling-guides?year=2026",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "counselling-guides"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "year",
+                      "value": "2026",
+                      "disabled": false,
+                      "description": "cycle year; default latest with active guides"
+                    },
+                    {
+                      "key": "scope",
+                      "value": "state",
+                      "disabled": true,
+                      "description": "state | mcc | aaccc; omit for All"
+                    },
+                    {
+                      "key": "states",
+                      "value": "karnataka",
+                      "disabled": true,
+                      "description": "CSV of state keys"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "relevance",
+                      "disabled": true,
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, summary, authority"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
-          }
+          ]
         },
         {
           "name": "CG2 Get counselling guide",
@@ -872,7 +1178,7 @@
                 "key": "Authorization",
                 "value": "Bearer {{accessToken}}",
                 "disabled": true,
-                "description": "optional; plan guides return pdfUrl only when signed in"
+                "description": "optional; plan guides return pdfUrl only when signed in; also makes isSaved real"
               }
             ],
             "url": {
@@ -887,7 +1193,11 @@
                 "sample-kea-2026-ug-guide"
               ],
               "query": []
-            }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN."
           }
         }
       ]
@@ -904,7 +1214,7 @@
                 "key": "Authorization",
                 "value": "Bearer {{accessToken}}",
                 "disabled": true,
-                "description": "optional; plan edition returns the full PDF (readScope full) only when signed in"
+                "description": "optional; plan edition returns the full PDF (readScope full) only when signed in; also makes isSaved real"
               }
             ],
             "url": {
@@ -925,14 +1235,71 @@
                   "description": "NEET UG | NEET PG (default NEET UG)"
                 }
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN."
+          },
+          "response": [
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; plan edition returns the full PDF (readScope full) only when signed in; also makes isSaved real"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/medical-guidebook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "medical-guidebook"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
-          }
+          ]
         },
         {
           "name": "MG2 List medical guidebook editions",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/medical-guidebook/editions",
               "host": [
@@ -952,7 +1319,11 @@
                   "description": "NEET UG | NEET PG (default NEET UG)"
                 }
               ]
-            }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN."
           }
         }
       ]
@@ -1254,7 +1625,14 @@
           "name": "N1 List news updates",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/news-updates?noticeTypes=results,policy&status=current&sort=newest",
               "host": [
@@ -1328,7 +1706,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. Active news notices for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now. Timestamps are ISO 8601 UTC. Post-exam notice types: round-schedule, seat-matrix, allotment-result (use phase=post); filterCounts.noticeTypes includes all 7 keys."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Active news notices for one exam, paginated. filterCounts per group ignore that group's own selection; total = sum of selected status counts. 400 VALIDATION_ERROR with errors [{field,message}]. isSaved is always false for now. Timestamps are ISO 8601 UTC. Post-exam notice types: round-schedule, seat-matrix, allotment-result (use phase=post); filterCounts.noticeTypes includes all 7 keys."
           },
           "response": [
             {
@@ -1412,6 +1790,101 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"News updates retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000000\",\n        \"slug\": \"neet-ug-2026-final-result-declared\",\n        \"type\": \"notice\",\n        \"title\": \"NEET UG 2026 final result declared\",\n        \"summary\": \"Scorecards are available on the official website.\",\n        \"description\": \"The exam authority has published the final result and scorecards.\",\n        \"meta\": \"Result notice\",\n        \"tags\": [\n          {\n            \"label\": \"Official\",\n            \"tone\": \"success\"\n          }\n        ],\n        \"thumbnailUrl\": null,\n        \"badges\": [\n          \"Official\"\n        ],\n        \"ctaUrl\": \"https://example.com/neet-ug-2026-result\",\n        \"isSaved\": false,\n        \"noticeType\": \"results\",\n        \"source\": \"official\",\n        \"status\": \"current\",\n        \"examYears\": [\n          2026\n        ],\n        \"authority\": \"National Testing Agency\",\n        \"authorityShort\": \"NTA\",\n        \"sourceDomain\": \"example.com\",\n        \"language\": \"English\",\n        \"rights\": \"Official public document\",\n        \"officialPublishedAt\": \"2026-06-14T10:00:00Z\",\n        \"publishedAt\": \"2026-06-14T12:00:00Z\",\n        \"lastVerifiedAt\": \"2026-12-01T10:00:00Z\",\n        \"reviewedAt\": \"2026-12-01T10:00:00Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"filterCounts\": {\n      \"noticeTypes\": {\n        \"answer-key\": 0,\n        \"fraud-advisory\": 0,\n        \"policy\": 0,\n        \"results\": 1\n      },\n      \"sources\": {\n        \"hello-mentor\": 0,\n        \"official\": 1\n      },\n      \"status\": {\n        \"current\": 1,\n        \"historical\": 0,\n        \"superseded\": 0\n      },\n      \"years\": {\n        \"2026\": 1\n      }\n    }\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/news-updates?noticeTypes=results,policy&status=current&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "news-updates"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "disabled": true,
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description, meta or authority"
+                    },
+                    {
+                      "key": "noticeTypes",
+                      "value": "results,policy",
+                      "description": "CSV: answer-key,fraud-advisory,policy,results,round-schedule,seat-matrix,allotment-result"
+                    },
+                    {
+                      "key": "sources",
+                      "value": "official",
+                      "disabled": true,
+                      "description": "CSV: hello-mentor,official"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "description": "CSV: current,historical,superseded"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "disabled": true,
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -1420,7 +1893,14 @@
           "name": "N2 Get news update",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/news-updates/neet-ug-2026-re-exam-result",
               "host": [
@@ -1436,7 +1916,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. One active news update by slug (1-160 chars, lowercase kebab-case) plus up to 3 related updates (same exam, active, same status first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 NEWS_UPDATE_NOT_FOUND for unknown or inactive slugs."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. One active news update by slug (1-160 chars, lowercase kebab-case) plus up to 3 related updates (same exam, active, same status first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 NEWS_UPDATE_NOT_FOUND for unknown or inactive slugs."
           },
           "response": [
             {
@@ -1512,7 +1992,14 @@
           "name": "H1 List HM communities",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/hm-communities?scopes=karnataka,all-india&years=2027&sort=newest",
               "host": [
@@ -1574,7 +2061,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. Active HM community groups for one exam, paginated. filterCounts per group ignore that group's own selection; total counts every row matching all filters. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown scope, sort, exam or a bad year/page/limit."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Active HM community groups for one exam, paginated. filterCounts per group ignore that group's own selection; total counts every row matching all filters. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown scope, sort, exam or a bad year/page/limit."
           },
           "response": [
             {
@@ -1681,6 +2168,89 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"scopes\",\n      \"message\": \"scopes must be from: aaccc, all-india, chhattisgarh, gujarat, karnataka, kerala, maharashtra, mcc, nmc, tamil-nadu, uttar-pradesh, west-bengal\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/hm-communities?scopes=karnataka,all-india&years=2027&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "hm-communities"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "disabled": true,
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description or scope label"
+                    },
+                    {
+                      "key": "scopes",
+                      "value": "karnataka,all-india",
+                      "description": "CSV: aaccc,all-india,chhattisgarh,gujarat,karnataka,kerala,maharashtra,mcc,nmc,tamil-nadu,uttar-pradesh,west-bengal"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2027",
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -1689,7 +2259,14 @@
           "name": "H2 Get HM community",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/hm-communities/hm-neet-2027-aspirants-karnataka",
               "host": [
@@ -1705,7 +2282,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public. One active community group by slug (1-160 chars, lowercase kebab-case) plus up to 3 related groups (same exam, active, same scope first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 HM_COMMUNITY_NOT_FOUND for unknown or inactive slugs."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. One active community group by slug (1-160 chars, lowercase kebab-case) plus up to 3 related groups (same exam, active, same scope first, then relevance order). 400 VALIDATION_ERROR for an invalid slug; 404 HM_COMMUNITY_NOT_FOUND for unknown or inactive slugs."
           },
           "response": [
             {
@@ -1781,7 +2358,14 @@
           "name": "L1 List learning library",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/learning-library?phase=pre&subjects=biology,chemistry&sort=newest",
               "host": [
@@ -2014,6 +2598,101 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/learning-library?phase=pre&subjects=biology,chemistry&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "learning-library"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars; title, description, presenter or category"
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "biology,chemistry",
+                      "description": "CSV: biology,chemistry,physics,general"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,historical"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "disabled": true,
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -2022,7 +2701,14 @@
           "name": "L2 Get learning video",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/learning-library/kangaroo-test-sample",
               "host": [
@@ -2256,7 +2942,14 @@
           "name": "R1 List reference books",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/reference-books?phase=pre&sources=official&classes=xi&sort=newest",
               "host": [
@@ -2347,7 +3040,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown source, subject, class, status, access, phase, sort, exam, a non-kebab-case state or a bad year/page/limit."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown source, subject, class, status, access, phase, sort, exam, a non-kebab-case state or a bad year/page/limit."
           },
           "response": [
             {
@@ -2489,6 +3182,118 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"subjects\",\n      \"message\": \"subjects must be from: physics, chemistry, biology, general\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/reference-books?phase=pre&sources=official&classes=xi&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "reference-books"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars"
+                    },
+                    {
+                      "key": "sources",
+                      "value": "official",
+                      "description": "CSV: official,hm"
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "biology,chemistry",
+                      "disabled": true,
+                      "description": "CSV: physics,chemistry,biology,general"
+                    },
+                    {
+                      "key": "classes",
+                      "value": "xi",
+                      "description": "CSV: xi,xii"
+                    },
+                    {
+                      "key": "states",
+                      "value": "tamil-nadu",
+                      "disabled": true,
+                      "description": "CSV of kebab-case state keys"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "disabled": true,
+                      "description": "CSV of 4-digit years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -2497,7 +3302,14 @@
           "name": "R2 Get reference book (official)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/reference-books/ncert-biology-class-xi",
               "host": [
@@ -2618,7 +3430,14 @@
           "name": "R3 Get reference book (HM flipbook)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/reference-books/karnataka-ug-counselling-ebook",
               "host": [
@@ -2680,7 +3499,14 @@
           "name": "P1 List PYQ papers",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/pyq-papers?phase=pre&kinds=question-paper&years=2026&sort=newest",
               "host": [
@@ -2759,7 +3585,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. A paper replaced by a newer key reads as status superseded. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown kind, status, access, phase, sort, exam, a non-4-digit year or a bad page/limit."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. A paper replaced by a newer key reads as status superseded. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown kind, status, access, phase, sort, exam, a non-4-digit year or a bad page/limit."
           },
           "response": [
             {
@@ -2889,6 +3715,106 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"kinds\",\n      \"message\": \"kinds must be from: question-paper, answer-key, final-answer-key\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/pyq-papers?phase=pre&kinds=question-paper&years=2026&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "pyq-papers"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars (title, description, source name)"
+                    },
+                    {
+                      "key": "kinds",
+                      "value": "question-paper",
+                      "description": "CSV: question-paper,answer-key,final-answer-key"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,superseded,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "examYears",
+                      "value": "2025,2024",
+                      "disabled": true,
+                      "description": "CSV of 4-digit exam years"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "description": "CSV of 4-digit target years (overlap match)"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -2897,7 +3823,14 @@
           "name": "P2 Get PYQ paper (superseded answer key)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/pyq-papers/neet-ug-2025-provisional-answer-key",
               "host": [
@@ -3054,7 +3987,14 @@
           "name": "S1 List study resources",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/study-resources?phase=pre&formats=mind-map,formula-sheet&years=2026&sort=newest",
               "host": [
@@ -3151,7 +4091,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. search matches title, description and chapter label. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown format, subject, action, difficulty, status, access, phase, sort, exam, a non-4-digit year, a non-uuid chapterId or a bad page/limit."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Public, no auth. filterCounts per group ignore that group's own selection; total counts every row matching all filters. search matches title, description and chapter label. 400 VALIDATION_ERROR with errors [{field,message}] for an unknown format, subject, action, difficulty, status, access, phase, sort, exam, a non-4-digit year, a non-uuid chapterId or a bad page/limit."
           },
           "response": [
             {
@@ -3299,6 +4239,124 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"formats\",\n      \"message\": \"formats must be from: mind-map, notes, checklist, concept-sheet, strategy, formula-sheet, reactions-sheet, quick-revision\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/study-resources?phase=pre&formats=mind-map,formula-sheet&years=2026&sort=newest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "study-resources"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars (title, description, chapter label)"
+                    },
+                    {
+                      "key": "formats",
+                      "value": "mind-map,formula-sheet",
+                      "description": "CSV: mind-map,notes,checklist,concept-sheet,strategy,formula-sheet,reactions-sheet,quick-revision"
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "biology",
+                      "disabled": true,
+                      "description": "CSV: physics,chemistry,biology,general"
+                    },
+                    {
+                      "key": "actions",
+                      "value": "pdf",
+                      "disabled": true,
+                      "description": "CSV: pdf,read"
+                    },
+                    {
+                      "key": "difficulty",
+                      "value": "easy",
+                      "disabled": true,
+                      "description": "CSV: easy,medium,hard"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "description": "CSV of 4-digit target years (overlap match)"
+                    },
+                    {
+                      "key": "chapterId",
+                      "value": "00000000-0000-0000-0000-000000000000",
+                      "disabled": true,
+                      "description": "uuid, syllabus chapter"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "description": "relevance | newest | a-z (default relevance)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -3307,7 +4365,14 @@
           "name": "S2 Get study resource (read in app)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/study-resources/electrostatics-formula-sheet",
               "host": [
@@ -3464,7 +4529,14 @@
           "name": "F1 List formula & quick revision",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/formula-quick-revision?phase=pre&subjects=physics",
               "host": [
@@ -3563,7 +4635,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Public, no auth. Same filters, pagination and filterCounts as study-resources, but only formula-collection rows with action pdf; items have type 'formula'. 400 VALIDATION_ERROR on unknown filter values."
+            "description": "Optional Bearer token: with a valid token isSaved reflects the caller's saved_resources; without one isSaved is always false. A malformed, non-Bearer or expired token returns 401 INVALID_TOKEN. Public, no auth. Same filters, pagination and filterCounts as study-resources, but only formula-collection rows with action pdf; items have type 'formula'. 400 VALIDATION_ERROR on unknown filter values."
           },
           "response": [
             {
@@ -3791,6 +4863,126 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": 400,\n  \"status\": \"VALIDATION_ERROR\",\n  \"message\": \"Validation Error\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": \"formats\",\n      \"message\": \"formats must be from: mind-map, notes, checklist, concept-sheet, strategy, formula-sheet, reactions-sheet, quick-revision\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Invalid token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer invalid-or-expired-token",
+                    "disabled": false,
+                    "description": "optional; makes isSaved real (false without a token)"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/formula-quick-revision?phase=pre&subjects=physics",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "formula-quick-revision"
+                  ],
+                  "query": [
+                    {
+                      "key": "exam",
+                      "value": "NEET UG",
+                      "disabled": true,
+                      "description": "NEET UG | NEET PG (default NEET UG)"
+                    },
+                    {
+                      "key": "phase",
+                      "value": "pre",
+                      "description": "pre | post (default pre)"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "<=100 chars (title, description, chapter label)"
+                    },
+                    {
+                      "key": "formats",
+                      "value": "quick-revision,formula-sheet",
+                      "description": "CSV: mind-map,notes,checklist,concept-sheet,strategy,formula-sheet,reactions-sheet,quick-revision",
+                      "disabled": true
+                    },
+                    {
+                      "key": "subjects",
+                      "value": "physics",
+                      "description": "CSV: physics,chemistry,biology,general"
+                    },
+                    {
+                      "key": "actions",
+                      "value": "pdf",
+                      "disabled": true,
+                      "description": "CSV: pdf,read (only pdf rows exist in this collection)"
+                    },
+                    {
+                      "key": "difficulty",
+                      "value": "easy",
+                      "disabled": true,
+                      "description": "CSV: easy,medium,hard"
+                    },
+                    {
+                      "key": "status",
+                      "value": "current",
+                      "disabled": true,
+                      "description": "CSV: current,archived"
+                    },
+                    {
+                      "key": "access",
+                      "value": "free",
+                      "disabled": true,
+                      "description": "CSV: free,plan"
+                    },
+                    {
+                      "key": "years",
+                      "value": "2026",
+                      "description": "CSV of 4-digit target years (overlap match)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "chapterId",
+                      "value": "00000000-0000-0000-0000-000000000000",
+                      "disabled": true,
+                      "description": "uuid, syllabus chapter"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "relevance",
+                      "description": "relevance | newest | a-z (default relevance)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true,
+                      "description": ">=1, default 1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true,
+                      "description": "1-50, default 20"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 401,\n  \"status\": \"INVALID_TOKEN\",\n  \"message\": \"Invalid or expired token\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Invalid or expired token\"\n    }\n  ]\n}"
             }
           ]
         },
@@ -3799,7 +4991,14 @@
           "name": "F2 Get formula & quick revision resource (pdf)",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "disabled": true,
+                "description": "optional; makes isSaved real (false without a token)"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/v2/resources/formula-quick-revision/electrostatics-quick-revision",
               "host": [
@@ -4109,7 +5308,7 @@
     },
     {
       "name": "Saved",
-      "description": "The student's saved Resources Hub items across the eight section collections. Bearer token required on every request (401 UNAUTHORIZED / INVALID_TOKEN).",
+      "description": "The student's saved Resources Hub items across the eleven saveable sections (advisories excluded). Bearer token required on every request (401 UNAUTHORIZED / INVALID_TOKEN).",
       "item": [
         {
           "_postman_id": "bd573200-0f3d-5db9-89bc-755437f3be1d",
@@ -4132,7 +5331,7 @@
                   "key": "section",
                   "value": "formula-quick-revision",
                   "disabled": true,
-                  "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities"
+                  "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook (advisories are not saveable)"
                 },
                 {
                   "key": "page",
@@ -4146,7 +5345,7 @@
                 }
               ]
             },
-            "description": "Bearer token. Newest savedAt first, paginated (page default 1, limit 1-50 default 20), optional section filter. Items are HubCards with isSaved true + savedAt (ISO UTC). Saves whose resource is removed/inactive are hidden and not counted. sectionCounts always has all 8 keys and ignores the section filter; total is the selected section's count or the sum. 400 VALIDATION_ERROR on bad section/page/limit."
+            "description": "Bearer token. Newest savedAt first, paginated (page default 1, limit 1-50 default 20), optional section filter. Items are HubCards (type adds deadline | guide | guidebook for the post-exam sections) with isSaved true + savedAt (ISO UTC). Saves whose resource is removed/inactive are hidden and not counted. sectionCounts always has all 11 keys and ignores the section filter; total is the selected section's count or the sum. 400 VALIDATION_ERROR on bad section/page/limit."
           },
           "response": [
             {
@@ -4169,7 +5368,7 @@
                       "key": "section",
                       "value": "formula-quick-revision",
                       "disabled": true,
-                      "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities"
+                      "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook (advisories are not saveable)"
                     },
                     {
                       "key": "page",
@@ -4194,7 +5393,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Saved resources fetched successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000051\",\n        \"slug\": \"electrostatics-quick-revision\",\n        \"section\": \"formula-quick-revision\",\n        \"type\": \"formula\",\n        \"title\": \"Electrostatics quick revision\",\n        \"summary\": null,\n        \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n        \"badges\": [\n          \"hm-verified\"\n        ],\n        \"ctaUrl\": null,\n        \"isSaved\": true,\n        \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"sectionCounts\": {\n      \"official-exam-links\": 0,\n      \"news-updates\": 0,\n      \"learning-library\": 0,\n      \"reference-books\": 0,\n      \"pyqs-papers\": 0,\n      \"study-resources\": 0,\n      \"formula-quick-revision\": 1,\n      \"hm-communities\": 0\n    }\n  },\n  \"errors\": []\n}"
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Saved resources fetched successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"00000000-0000-0000-0000-000000000051\",\n        \"slug\": \"electrostatics-quick-revision\",\n        \"section\": \"formula-quick-revision\",\n        \"type\": \"formula\",\n        \"title\": \"Electrostatics quick revision\",\n        \"summary\": null,\n        \"thumbnailUrl\": \"https://example.com/signed/cover.jpg\",\n        \"badges\": [\n          \"hm-verified\"\n        ],\n        \"ctaUrl\": null,\n        \"isSaved\": true,\n        \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n      }\n    ],\n    \"total\": 1,\n    \"page\": 1,\n    \"limit\": 20,\n    \"sectionCounts\": {\n      \"official-exam-links\": 0,\n      \"news-updates\": 0,\n      \"learning-library\": 0,\n      \"reference-books\": 0,\n      \"pyqs-papers\": 0,\n      \"study-resources\": 0,\n      \"formula-quick-revision\": 1,\n      \"hm-communities\": 0,\n      \"counselling-timeline\": 0,\n      \"counselling-guides\": 0,\n      \"medical-guidebook\": 0\n    }\n  },\n  \"errors\": []\n}"
             },
             {
               "name": "401 No token",
@@ -4216,7 +5415,7 @@
                       "key": "section",
                       "value": "formula-quick-revision",
                       "disabled": true,
-                      "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities"
+                      "description": "one of: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook (advisories are not saveable)"
                     },
                     {
                       "key": "page",
@@ -4264,7 +5463,7 @@
                 "00000000-0000-0000-0000-000000000051"
               ]
             },
-            "description": "Bearer token. Idempotent; saving again keeps the original savedAt. 404 RESOURCE_NOT_FOUND if the resource is missing, inactive or not in that section. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 8 collection keys), resourceId (uuid)."
+            "description": "Bearer token. Idempotent; saving again keeps the original savedAt. 404 RESOURCE_NOT_FOUND if the resource is missing, inactive or not in that section. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
           },
           "response": [
             {
@@ -4350,7 +5549,7 @@
                 "00000000-0000-0000-0000-000000000051"
               ]
             },
-            "description": "Bearer token. Idempotent; 200 with isSaved false and savedAt null even if it was not saved. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 8 collection keys), resourceId (uuid)."
+            "description": "Bearer token. Idempotent; 200 with isSaved false and savedAt null even if it was not saved. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
           },
           "response": [
             {
@@ -4383,6 +5582,429 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource removed from saved\",\n  \"data\": {\n    \"section\": \"formula-quick-revision\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000051\",\n    \"isSaved\": false,\n    \"savedAt\": null\n  },\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "05dbd787-be17-5459-9f1c-9692f42bfba2",
+          "name": "SV4 Save counselling-timeline",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/counselling-timeline/00000000-0000-0000-0000-000000000101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "counselling-timeline",
+                "00000000-0000-0000-0000-000000000101"
+              ]
+            },
+            "description": "Bearer token. Idempotent; saving again keeps the original savedAt. 404 RESOURCE_NOT_FOUND if the resource is missing, inactive or not in that section. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Saved",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/counselling-timeline/00000000-0000-0000-0000-000000000101",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "counselling-timeline",
+                    "00000000-0000-0000-0000-000000000101"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource saved\",\n  \"data\": {\n    \"section\": \"counselling-timeline\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000101\",\n    \"isSaved\": true,\n    \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 Not in section",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/counselling-timeline/00000000-0000-0000-0000-000000000101",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "counselling-timeline",
+                    "00000000-0000-0000-0000-000000000101"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"RESOURCE_NOT_FOUND\",\n  \"message\": \"Resource not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Resource not found\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "110abcb0-0743-5d97-aafc-b9b63f2f539e",
+          "name": "SV5 Save counselling-guides",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/counselling-guides/00000000-0000-0000-0000-000000000102",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "counselling-guides",
+                "00000000-0000-0000-0000-000000000102"
+              ]
+            },
+            "description": "Bearer token. Idempotent; saving again keeps the original savedAt. 404 RESOURCE_NOT_FOUND if the resource is missing, inactive or not in that section. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Saved",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/counselling-guides/00000000-0000-0000-0000-000000000102",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "counselling-guides",
+                    "00000000-0000-0000-0000-000000000102"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource saved\",\n  \"data\": {\n    \"section\": \"counselling-guides\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000102\",\n    \"isSaved\": true,\n    \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 Not in section",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/counselling-guides/00000000-0000-0000-0000-000000000102",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "counselling-guides",
+                    "00000000-0000-0000-0000-000000000102"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"RESOURCE_NOT_FOUND\",\n  \"message\": \"Resource not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Resource not found\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "f26c455e-d828-577f-867a-087964b7c0e0",
+          "name": "SV6 Save medical-guidebook",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/medical-guidebook/00000000-0000-0000-0000-000000000103",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "medical-guidebook",
+                "00000000-0000-0000-0000-000000000103"
+              ]
+            },
+            "description": "Bearer token. Idempotent; saving again keeps the original savedAt. 404 RESOURCE_NOT_FOUND if the resource is missing, inactive or not in that section. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Saved",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/medical-guidebook/00000000-0000-0000-0000-000000000103",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "medical-guidebook",
+                    "00000000-0000-0000-0000-000000000103"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource saved\",\n  \"data\": {\n    \"section\": \"medical-guidebook\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000103\",\n    \"isSaved\": true,\n    \"savedAt\": \"2026-12-14T06:30:00.000Z\"\n  },\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 Not in section",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/medical-guidebook/00000000-0000-0000-0000-000000000103",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "medical-guidebook",
+                    "00000000-0000-0000-0000-000000000103"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": 404,\n  \"status\": \"RESOURCE_NOT_FOUND\",\n  \"message\": \"Resource not found\",\n  \"data\": null,\n  \"errors\": [\n    {\n      \"field\": null,\n      \"message\": \"Resource not found\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "d11e3716-a0ae-5d1c-8391-09b34cad89ce",
+          "name": "SV7 Remove saved counselling-timeline",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/counselling-timeline/00000000-0000-0000-0000-000000000101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "counselling-timeline",
+                "00000000-0000-0000-0000-000000000101"
+              ]
+            },
+            "description": "Bearer token. Idempotent; 200 with isSaved false and savedAt null even if it was not saved. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/counselling-timeline/00000000-0000-0000-0000-000000000101",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "counselling-timeline",
+                    "00000000-0000-0000-0000-000000000101"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource removed from saved\",\n  \"data\": {\n    \"section\": \"counselling-timeline\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000101\",\n    \"isSaved\": false,\n    \"savedAt\": null\n  },\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "bdc4ef81-d053-56ac-8414-77a62133ecc9",
+          "name": "SV8 Remove saved counselling-guides",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/counselling-guides/00000000-0000-0000-0000-000000000102",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "counselling-guides",
+                "00000000-0000-0000-0000-000000000102"
+              ]
+            },
+            "description": "Bearer token. Idempotent; 200 with isSaved false and savedAt null even if it was not saved. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/counselling-guides/00000000-0000-0000-0000-000000000102",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "counselling-guides",
+                    "00000000-0000-0000-0000-000000000102"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource removed from saved\",\n  \"data\": {\n    \"section\": \"counselling-guides\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000102\",\n    \"isSaved\": false,\n    \"savedAt\": null\n  },\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "_postman_id": "a5392d8b-3a67-572f-a981-86a78b1c090c",
+          "name": "SV9 Remove saved medical-guidebook",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/saved/medical-guidebook/00000000-0000-0000-0000-000000000103",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "saved",
+                "medical-guidebook",
+                "00000000-0000-0000-0000-000000000103"
+              ]
+            },
+            "description": "Bearer token. Idempotent; 200 with isSaved false and savedAt null even if it was not saved. 400 VALIDATION_ERROR on bad section or uuid. Path: section (one of the 11 saveable keys: official-exam-links, news-updates, learning-library, reference-books, pyqs-papers, study-resources, formula-quick-revision, hm-communities, counselling-timeline, counselling-guides, medical-guidebook; advisories not saveable), resourceId (uuid)."
+          },
+          "response": [
+            {
+              "name": "200 Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v2/resources/saved/medical-guidebook/00000000-0000-0000-0000-000000000103",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v2",
+                    "resources",
+                    "saved",
+                    "medical-guidebook",
+                    "00000000-0000-0000-0000-000000000103"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"code\": 200,\n  \"status\": \"OK\",\n  \"message\": \"Resource removed from saved\",\n  \"data\": {\n    \"section\": \"medical-guidebook\",\n    \"resourceId\": \"00000000-0000-0000-0000-000000000103\",\n    \"isSaved\": false,\n    \"savedAt\": null\n  },\n  \"errors\": []\n}"
             }
           ]
         }
