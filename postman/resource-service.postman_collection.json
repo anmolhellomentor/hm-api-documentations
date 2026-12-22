@@ -361,6 +361,42 @@
             }
           },
           "response": []
+        },
+        {
+          "_postman_id": "1bccf83e-c2dc-520d-beab-d92547f3db70",
+          "name": "B5 Official sources last checked",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/resources/sources-last-verified?phase=post&exam=NEET UG",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "resources",
+                "sources-last-verified"
+              ],
+              "query": [
+                {
+                  "key": "phase",
+                  "value": "post",
+                  "description": "pre | post; omit for both"
+                },
+                {
+                  "key": "exam",
+                  "value": "NEET UG",
+                  "description": "NEET UG | NEET PG; omit for all"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public. data.lastVerifiedAt = latest ISO last_verified_at across active hub section rows (phase-less counselling/guidebook rows count for both phases), or null when nothing is verified (PRD 8.1: hide the label)."
+          },
+          "response": []
         }
       ]
     },

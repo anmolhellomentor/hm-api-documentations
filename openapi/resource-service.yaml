@@ -2664,6 +2664,45 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /v2/resources/sources-last-verified:
+    get:
+      tags: [resources-hub]
+      operationId: getSourcesLastVerifiedController
+      summary: Official sources last checked
+      description: |
+        Public (no auth). Backs the hub header label "Official sources last checked <date>".
+        Returns the latest `last_verified_at` across active rows of official_exam_links,
+        news_updates, learning_library_videos, reference_books, pyq_papers, study_resources,
+        hm_communities, counselling_guides, counselling_events and guidebook_editions.
+        Future timestamps are ignored. `phase` filters tables that have a phase column;
+        counselling and guidebook tables have none and count for both phases. `exam` filters
+        every table. PRD §8.1: no fake global stamp, so `lastVerifiedAt` is null when no
+        matching row has been verified (hide the label).
+      parameters:
+        - name: phase
+          in: query
+          required: false
+          schema: { type: string, enum: [pre, post] }
+          description: Omit for both phases.
+        - name: exam
+          in: query
+          required: false
+          schema: { type: string, enum: [NEET UG, NEET PG] }
+          description: Omit for all exams.
+      responses:
+        '200':
+          description: Latest verification time, or null.
+          content:
+            application/json:
+              example:
+                success: true
+                code: 200
+                status: OK
+                message: Sources last verified fetched successfully
+                data: { lastVerifiedAt: '2026-12-15T04:30:00.000Z' }
+                errors: []
+        '400':
+          description: VALIDATION_ERROR for a bad phase or exam.
   /v2/resources/sources:
     post:
       tags: [resources-hub]
